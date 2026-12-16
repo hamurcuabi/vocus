@@ -425,6 +425,15 @@ ${own.map((r, i) => `${i} | ${r.rating} | ${clip(oneLine(r.original_text!), 320)
 }
 
 /**
+ * Keys are "<App Store id>|<Google Play id>". One half can be missing in one run and found in the next,
+ * because the other store is looked up by name, so one shared id is enough.
+ */
+export function isSameSelection(a: { key: string }[], b: { key: string }[]): boolean {
+  const ids = (app: { key: string }) => app.key.split('|').filter(Boolean);
+  return a.length === b.length && a.every((x) => b.some((y) => ids(x).some((id) => ids(y).includes(id))));
+}
+
+/**
  * The AI does not list exactly the same features every time. When the same apps are compared again,
  * earlier suggestions stay unless the new list has the same one, perhaps under another name.
  */
@@ -481,8 +490,7 @@ export async function analyzeCompetitors(projectId: string, chosen: AppCandidate
   failed.forEach((p) => console.warn('[Competitors] One part failed:', p.reason));
   // A part that failed keeps its previous result when the same apps are compared again.
   const before = readCompetitors(projectId);
-  const appKeys = (apps: { key: string }[] = []) => apps.map((a) => a.key).sort().join();
-  const sameApps = appKeys(before.report?.apps) === appKeys(selected);
+  const sameApps = isSameSelection(before.report?.apps ?? [], selected);
   const order: FeatureKind[] = ['offered', 'wanted', 'loved', 'broken'];
   const found = parts.flatMap((p, i) => (p.status === 'fulfilled' ? p.value : sameApps ? (before.report?.features ?? []).filter((f) => f.kind === order[i]) : []));
   let incomplete = failed.length > 0;

@@ -83,3 +83,11 @@ test('without AI, reviews are sorted but nothing is made up', async () => {
   assert.equal(analyze('Harika bir uygulama', 5).primary_category, 'PRAISE');
   assert.equal(analyze('The app crashes when I open it', 1).pm_insight.key_takeaway, '');
 });
+
+test('Feature Lab recognises the same apps when one store is missing', async () => {
+  const { isSameSelection } = await import('../src/lib/competitors');
+  const keys = (...list: string[]) => list.map((key) => ({ key }));
+  assert.equal(isSameSelection(keys('1|', '2|com.b'), keys('2|', '1|com.a')), true);
+  assert.equal(isSameSelection(keys('1|com.a'), keys('3|com.c')), false);
+  assert.equal(isSameSelection(keys('1|'), keys('1|', '2|')), false);
+});
