@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Script from "next/script";
+import "./globals.css";
+import { AppFrame } from "@/components/shell/app-frame";
+import { ToastProvider } from "@/components/toast-provider";
+
+export const metadata: Metadata = {
+  title: "VoCus · Mağaza yorumları analizi",
+  description: "App Store ve Google Play yorumlarını toplayan, AI ile sınıflandıran ve ekibin işine dönüştüren platform.",
+};
+
+// Runs before first paint so the saved theme is applied without a flash of the dark theme.
+// Also prints in the light theme: dark text on white paper, whatever the screen theme is.
+const themeInitScript = `(function(){var r=document.documentElement;try{var t=localStorage.getItem('vocus-theme');if(t==='light'){r.classList.remove('dark');r.classList.add('light');}}catch(e){}var wasDark=false;addEventListener('beforeprint',function(){wasDark=!r.classList.contains('light');r.classList.add('light');r.classList.remove('dark');});addEventListener('afterprint',function(){if(wasDark){r.classList.remove('light');r.classList.add('dark');}});})();`;
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="tr" suppressHydrationWarning className="dark h-full antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
+      <head>
+        <Script id="theme-init" strategy="beforeInteractive">{themeInitScript}</Script>
+      </head>
+      <body className="min-h-full flex flex-col bg-[var(--background)] text-slate-100 font-sans relative overflow-x-hidden">
+        {/* Subtle engineering grid & high-end ambient accents */}
+        <div className="fixed inset-0 pointer-events-none -z-10 print:hidden">
+          <div className="absolute top-[-15%] left-[20%] w-[55vw] h-[40vw] rounded-full bg-emerald-500/[0.03] blur-[160px]" />
+          <div className="absolute top-[40%] right-[-10%] w-[45vw] h-[45vw] rounded-full bg-teal-500/[0.025] blur-[160px]" />
+          <div className="absolute bottom-[-10%] left-[-5%] w-[40vw] h-[40vw] rounded-full bg-blue-600/[0.02] blur-[150px]" />
+        </div>
+
+        <ToastProvider>
+          <Suspense fallback={<div className="h-14 border-b border-slate-800 bg-slate-950/80" />}>
+            <AppFrame>
+              <Suspense fallback={<div className="flex items-center justify-center min-h-[50vh]"><div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" /></div>}>
+                {children}
+              </Suspense>
+            </AppFrame>
+          </Suspense>
+        </ToastProvider>
+      </body>
+    </html>
+  );
+}
+
