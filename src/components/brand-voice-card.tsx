@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, MessageCircle } from 'lucide-react';
 import type { VoiceStatus } from '@/lib/brand-voice';
 import { Card } from '@/components/ui/primitives';

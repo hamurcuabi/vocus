@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader, PageTabs, overviewTabs } from '@/components/shell/page-header';
@@ -10,6 +10,28 @@ import type { AnalyzedReview } from '@/lib/types';
 import { buildExecutiveReport, monthPeriod } from '@/lib/executive-report';
 import { useStoreListing } from '@/components/store-ratings';
 import { ExecutiveReport } from '@/components/executive-report';
+import {
+Calendar,
+Sparkles,
+TrendingUp,
+TrendingDown,
+AlertTriangle, Copy,
+Check,
+Printer,
+RefreshCw,
+Star,
+ChevronRight,
+ShieldAlert, Target,
+Users,
+Compass,
+Layers,
+ThumbsUp
+} from 'lucide-react';
+import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
+import { Card } from '@/components/ui/primitives';
+import { useToast } from '@/components/toast-provider';
+import { MonthlyReport } from '@/lib/monthly-reports';
+import { locale, percent, t } from '@/lib/i18n';
 
 const TEAM_LABEL: Record<string, string> = {
   get Product() { return t('Ürün'); },
@@ -18,35 +40,6 @@ const TEAM_LABEL: Record<string, string> = {
   get 'CX / Support'() { return t('Müşteri deneyimi'); },
 };
 const RISK_LABEL: Record<string, string> = { get HIGH() { return t('Yüksek risk'); }, get MEDIUM() { return t('Orta risk'); }, get LOW() { return t('Düşük risk'); } };
-import {
-  Calendar,
-  Sparkles,
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
-  CheckCircle2,
-  Copy,
-  Check,
-  Printer,
-  RefreshCw,
-  Star,
-  ChevronRight,
-  ShieldAlert,
-  ArrowRight,
-  Target,
-  Users,
-  Compass,
-  Layers,
-  ThumbsUp,
-  ThumbsDown,
-  Info,
-  Loader2,
-} from 'lucide-react';
-import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '@/components/ui/primitives';
-import { useToast } from '@/components/toast-provider';
-import { MonthlyReport } from '@/lib/monthly-reports';
-import { locale, percent, t } from '@/lib/i18n';
 
 export default function MonthlyReportsPage() {
   const params = useParams();

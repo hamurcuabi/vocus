@@ -1,22 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { AnalyzedReview } from '@/lib/types';
 import { PM_PERSONAS, PMPersonaId, DeepDiveResponse } from '@/lib/pm-personas';
 import {
-  Sparkles,
-  X,
-  Copy,
-  Check,
-  Loader2,
-  FileText,
-  Target,
-  ArrowRight,
-  ExternalLink,
-  ShieldCheck,
-  CheckCircle2,
-  BookmarkPlus
+Sparkles,
+X,
+Copy,
+Check,
+Loader2, Target, CheckCircle2
 } from 'lucide-react';
 import { useToast } from './toast-provider';
 import { t } from '@/lib/i18n';

@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { CustomerPersona } from '@/lib/customer-personas';
 import type { ChatTopic } from '@/lib/chat-topic';
 import type { SavedChat } from '@/lib/lab-history';
 import { PersonaFigure } from '@/components/persona/persona-figure';
-import { X, Send, Loader2, Sparkles, User, Bot, HelpCircle } from 'lucide-react';
+import { X, Send, Loader2, HelpCircle } from 'lucide-react';
 import { locale, t } from '@/lib/i18n';
 
 interface PersonaChatModalProps {

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Keyboard } from 'lucide-react';
 import { Popover } from './filter-menu';
 import { t } from '@/lib/i18n';

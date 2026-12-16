@@ -1,13 +1,12 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import {
-  PROJECT_NAV,
-  PROJECT_SETTINGS_NAV,
-  projectHref,
-  isNavItemActive,
-  type ProjectNavItem,
+PROJECT_NAV,
+PROJECT_SETTINGS_NAV,
+projectHref,
+isNavItemActive,
+type ProjectNavItem,
 } from './project-nav';
 import { t } from '@/lib/i18n';
 

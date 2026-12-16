@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { HelpCircle, Menu, Settings } from 'lucide-react';
 import { LogoAlt } from '../logo-alt';

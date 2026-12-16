@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { t } from '@/lib/i18n';

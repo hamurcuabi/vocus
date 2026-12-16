@@ -1,16 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Cpu, Inbox, Loader2, RefreshCw, SearchX } from 'lucide-react';
 import type { AnalyzedReview, ReviewStatus } from '@/lib/types';
 import { STATUS_LABEL, STATUS_ORDER } from '@/lib/review-labels';
 import {
-  EMPTY_FILTERS,
-  INBOX_VIEWS,
-  applyInboxFilters,
-  filterIgnoringStatus,
-  type InboxFilterState,
+EMPTY_FILTERS,
+INBOX_VIEWS,
+applyInboxFilters,
+filterIgnoringStatus,
+type InboxFilterState,
 } from '@/lib/inbox-filter';
 import { InboxFilters } from '@/components/inbox/inbox-filters';
 import { ReviewList } from '@/components/inbox/review-list';

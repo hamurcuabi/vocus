@@ -4,20 +4,20 @@ import React, { useMemo } from 'react';
 import { ArrowDownUp, Search, X } from 'lucide-react';
 import type { AnalyzedReview, Platform, PrimaryCategory, UrgencyScore } from '@/lib/types';
 import {
-  CATEGORY_LABEL,
-  CATEGORY_ORDER,
-  CATEGORY_TONE,
-  URGENCY_LABEL,
-  versionLabel,
-  isKnownVersion,
+CATEGORY_LABEL,
+CATEGORY_ORDER,
+CATEGORY_TONE,
+URGENCY_LABEL,
+versionLabel,
+isKnownVersion,
 } from '@/lib/review-labels';
 import {
-  EMPTY_FILTERS,
-  INBOX_VIEWS,
-  activeFilterCount,
-  matchingView,
-  type InboxFilterState,
-  type InboxSort,
+EMPTY_FILTERS,
+INBOX_VIEWS,
+activeFilterCount,
+matchingView,
+type InboxFilterState,
+type InboxSort,
 } from '@/lib/inbox-filter';
 import { MultiSelectFilter, Popover, FilterButton } from './filter-menu';
 import { t } from '@/lib/i18n';

@@ -5,34 +5,26 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader, PageTabs, overviewTabs } from '@/components/shell/page-header';
 import { AnalyzedReview, ProjectSettings } from '@/lib/types';
-import { clusterReviews, ReviewCluster } from '@/lib/clustering';
+import { clusterReviews } from '@/lib/clustering';
 import { computeOverviewInsights } from '@/lib/overview-insights';
 import { buildExecutiveReport } from '@/lib/executive-report';
 import { formatRating, formatRatingCount, useStoreListing } from '@/components/store-ratings';
 import { ExecutiveReport } from '@/components/executive-report';
 import { urgencyLabel } from '@/lib/review-labels';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '@/components/ui/primitives';
 import {
-  BarChart3,
-  TrendingUp,
-  TrendingDown,
-  ShieldAlert,
-  Sparkles,
-  Lightbulb,
-  CheckCircle2,
-  AlertTriangle,
-  Printer,
-  Copy,
-  Check,
-  Calendar,
-  Layers,
-  ArrowRight,
-  ShieldCheck,
-  Star,
-  Users,
-  Compass,
-  Zap,
-  Info,
+ShieldAlert,
+Sparkles,
+Lightbulb,
+CheckCircle2,
+AlertTriangle,
+Printer,
+Copy,
+Check, Layers,
+ArrowRight,
+ShieldCheck,
+Star,
+Users, Zap,
+Info
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import { locale, percent, t } from '@/lib/i18n';
@@ -97,7 +89,7 @@ export default function ExecutiveSummaryPage() {
     // Quick presets or custom date filter
     const now = new Date();
     let effectiveStart = startDate;
-    let effectiveEnd = endDate;
+    const effectiveEnd = endDate;
 
     if (!startDate && !endDate && quickDatePreset !== 'all') {
       const days = quickDatePreset === '7d' ? 7 : quickDatePreset === '90d' ? 90 : 30;

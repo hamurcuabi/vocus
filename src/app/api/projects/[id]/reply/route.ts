@@ -20,7 +20,7 @@ export async function POST(
 
 
     let review = directReview;
-    let reviewsList = readProjectReviews(id);
+    const reviewsList = readProjectReviews(id);
     if (!review && review_id) {
       review = reviewsList.find(r => r.review_id === review_id);
     }

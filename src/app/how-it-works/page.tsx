@@ -1,18 +1,17 @@
-import React from 'react';
 import Link from 'next/link';
 import {
-  BellRing,
-  Check,
-  GitBranch,
-  Inbox,
-  LayoutDashboard,
-  Lightbulb,
-  Lock,
-  MessageCircleReply,
-  Search,
-  Sparkles,
-  FlaskConical,
-  Users,
+BellRing,
+Check,
+GitBranch,
+Inbox,
+LayoutDashboard,
+Lightbulb,
+Lock,
+MessageCircleReply,
+Search,
+Sparkles,
+FlaskConical,
+Users,
 } from 'lucide-react';
 import { t } from '@/lib/i18n';
 

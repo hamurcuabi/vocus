@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ArrowRight, Check, Copy, Loader2, Sparkles } from 'lucide-react';
 import type { AnalyzedReview } from '@/lib/types';
 import { useToast } from '../toast-provider';

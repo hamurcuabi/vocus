@@ -2,7 +2,7 @@ import { t } from './i18n';
 import fs from 'fs';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
-import { AnalyzedReview, ProjectSettings } from './types';
+import { AnalyzedReview } from './types';
 import { readProjectReviews, getProjectById } from './storage';
 import { askAi, isAiReady } from './ai';
 import type { PersonaProfile } from './persona-profile';

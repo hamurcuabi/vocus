@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import { useId } from 'react';
 import { t } from '@/lib/i18n';
 
 export function LogoAlt({ className }: { className?: string }) {

@@ -1,4 +1,3 @@
-import React from 'react';
 import type { CompetitorFeature, FeatureDecision, FeatureKind } from '@/lib/competitors';
 import type { SavedSimulation } from '@/lib/lab-history';
 import { formatDate } from '@/lib/utils';

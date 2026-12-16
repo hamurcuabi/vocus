@@ -1,4 +1,4 @@
-import { RawReview, ProjectSettings, AppStoreConnectConfig, GooglePlayApiConfig } from './types';
+import { RawReview, ProjectSettings, AppStoreConnectConfig } from './types';
 import { t } from './i18n';
 
 

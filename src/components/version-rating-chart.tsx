@@ -1,9 +1,8 @@
 'use client';
 
 import { isKnownVersion, versionLabel } from '@/lib/review-labels';
-import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent } from './ui/primitives';
-import { Star, TrendingUp, TrendingDown, ArrowRight } from 'lucide-react';
+import { Card } from './ui/primitives';
+import { Star, TrendingUp, TrendingDown } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import { t } from '@/lib/i18n';
 

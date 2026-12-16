@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlaskConical, Loader2, MessageSquare, Search, Trash2 } from 'lucide-react';
 import type { LabHistory, SavedChat, SavedSimulation } from '@/lib/lab-history';
 import { PersonaFigure } from './persona-figure';

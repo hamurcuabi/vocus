@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server';
 import { getProjectById } from '@/lib/storage';
 import { sendWebhookAlert } from '@/lib/webhook';
 import { isMasked } from '@/lib/secrets';
-import { AnalyzedReview } from '@/lib/types';
 import { t } from '@/lib/i18n';
 
 export async function POST(

@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  readProjectPersonas,
-  saveProjectPersonas,
-  calibratePersonasWithReviews,
-  localizePersona,
-  EXTENDED_CUSTOMER_PERSONAS,
-  discoverNewPersonasWithAI,
-  CustomerPersona
+readProjectPersonas,
+saveProjectPersonas,
+calibratePersonasWithReviews,
+localizePersona,
+EXTENDED_CUSTOMER_PERSONAS,
+discoverNewPersonasWithAI,
+CustomerPersona
 } from '@/lib/customer-personas';
 import { readProjectReviews } from '@/lib/storage';
 import { t } from '@/lib/i18n';

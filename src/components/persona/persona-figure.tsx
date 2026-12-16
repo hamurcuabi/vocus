@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useId } from 'react';
+import { useId } from 'react';
 import type { CustomerPersona } from '@/lib/customer-personas';
 import { getPersonaLook, type HairStyle, type PersonaLook } from '@/lib/persona-profile';
 

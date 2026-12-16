@@ -1,19 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { AnalyzedReview, ProjectSettings } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardContent, Badge } from '@/components/ui/primitives';
+import { Card, Badge } from '@/components/ui/primitives';
 import {
-  Bug,
-  Flame,
-  GitCompare,
-  Terminal,
-  Activity,
-  Cpu,
-  ArrowLeft
+Cpu
 } from 'lucide-react';
 import { VersionRatingChart } from '@/components/version-rating-chart';
 import { formatFeatureSet } from '@/lib/utils';

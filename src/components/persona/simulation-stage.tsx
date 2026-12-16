@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CustomerPersona } from '@/lib/customer-personas';
 import { getLocalProfile } from '@/lib/persona-profile';
 import { PersonaFigure, type PersonaMood } from './persona-figure';

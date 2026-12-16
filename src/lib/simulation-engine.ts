@@ -4,7 +4,6 @@ import { topicBrief, type ChatTopic } from './chat-topic';
 import { profileBrief } from './persona-profile';
 import { getProjectById } from './storage';
 import { getAppContext } from './store-listing';
-import { ProjectSettings } from './types';
 import { t } from './i18n';
 
 export interface PersonaSimulationResult {

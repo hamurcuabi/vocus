@@ -1,6 +1,5 @@
-// @ts-ignore
 import gplay from 'google-play-scraper';
-// @ts-ignore
+// @ts-expect-error -- package ships without type definitions
 import appStore from 'app-store-scraper';
 import { RawReview } from './types';
 

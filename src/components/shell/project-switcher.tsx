@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronsUpDown, Plus } from 'lucide-react';
 import { ProjectAvatar } from './project-avatar';

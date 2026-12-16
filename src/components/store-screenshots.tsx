@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { X } from 'lucide-react';
 import type { StoreListing } from '@/lib/store-listing';

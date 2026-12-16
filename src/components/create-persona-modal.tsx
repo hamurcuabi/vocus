@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { CustomerPersona, PersonaCategoryGroup } from '@/lib/customer-personas';
-import { X, Plus, Sparkles, UserPlus } from 'lucide-react';
+import { X, UserPlus } from 'lucide-react';
 import { t } from '@/lib/i18n';
 
 interface CreatePersonaModalProps {

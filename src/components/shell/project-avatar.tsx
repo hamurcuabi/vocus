@@ -1,4 +1,3 @@
-import React from 'react';
 
 /** App icon from the stores when it is a URL, otherwise the emoji/initial stored on the project. */
 export function ProjectAvatar({ icon, name, size = 'md' }: { icon?: string; name: string; size?: 'sm' | 'md' }) {

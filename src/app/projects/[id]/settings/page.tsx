@@ -3,37 +3,23 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProjectSettings } from '@/lib/types';
-import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui/primitives';
+import { Card, Button } from '@/components/ui/primitives';
 import {
-  Settings,
-  Cloud,
-  Cpu,
-  Calendar,
-  Save,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowLeft,
-  Key,
-  Bell,
-  Send,
-  Activity,
-  Radio,
-  RefreshCw,
-  Trash2,
-  ExternalLink,
-  HelpCircle,
-  Info,
-  Lock,
-  Eye,
-  XCircle,
-  ShieldCheck,
-  Sparkles,
+Cloud, Save,
+CheckCircle2,
+AlertTriangle, Bell,
+Send,
+Activity,
+Radio,
+RefreshCw,
+Trash2,
+ExternalLink,
+HelpCircle, ShieldCheck
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 
 
 
-import Link from 'next/link';
 import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import { BrandVoiceCard } from '@/components/brand-voice-card';
 import { formatRating, formatRatingCount, useStoreListing } from '@/components/store-ratings';
