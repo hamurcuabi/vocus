@@ -1,5 +1,7 @@
+import { getGeminiKey } from './app-settings';
 import { getAppContext } from './store-listing';
 import fs from 'fs';
+import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { geminiGenerate } from './gemini';
 import { computeOverviewInsights } from './overview-insights';
@@ -7,8 +9,6 @@ import { categoryLabel } from './review-labels';
 import { AnalyzedReview, ProjectSettings } from './types';
 import { readProjectReviews, getProjectById } from './storage';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const PROJECTS_DIR = path.join(DATA_DIR, 'projects');
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -418,7 +418,7 @@ export async function generateMonthlyExecutiveBrief(
   monthReviews: AnalyzedReview[],
   platform: ReportPlatform = 'ALL'
 ): Promise<MonthlyExecutiveBrief> {
-  const apiKey = project.aiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = project.aiApiKey || getGeminiKey();
 
   const sampleReviews = monthReviews.slice(0, 20).map(r => ({
     rating: r.rating,

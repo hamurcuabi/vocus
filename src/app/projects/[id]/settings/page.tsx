@@ -34,7 +34,7 @@ import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 
 
 import Link from 'next/link';
-import { ConfirmResetDialog } from '@/components/confirm-reset-dialog';
+import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import { BrandVoiceCard } from '@/components/brand-voice-card';
 import { formatRating, formatRatingCount, useStoreListing } from '@/components/store-ratings';
 import { StoreScreenshots } from '@/components/store-screenshots';
@@ -63,8 +63,7 @@ export default function ProjectSettingsPage() {
   // Ingestion config & Auto-Poller
   const [ingestionDays, setIngestionDays] = useState(14);
   const [ingestionCount, setIngestionCount] = useState(30);
-  const [autoPollerEnabled, setAutoPollerEnabled] = useState(true);
-  const [pollFrequency, setPollFrequency] = useState<'every_5m' | 'every_15m' | 'every_30m' | 'hourly' | 'daily'>('every_15m');
+  const [frequency, setFrequency] = useState<ProjectSettings['ingestion']['frequency']>('daily');
   const [isTriggeringPoll, setIsTriggeringPoll] = useState(false);
   const [pollStatusMsg, setPollStatusMsg] = useState<string | null>(null);
 
@@ -99,8 +98,7 @@ export default function ProjectSettingsPage() {
           setLanguage(p.language || 'tr');
           setIngestionDays(p.ingestion?.defaultDateRangeDays || 14);
           setIngestionCount(p.ingestion?.defaultFetchCount || 30);
-          setAutoPollerEnabled(p.ingestion?.autoPollerEnabled ?? true);
-          setPollFrequency((p.ingestion?.frequency as any) || 'every_15m');
+          setFrequency(p.ingestion?.frequency || 'daily');
           setSourceMode(p.ingestion?.sourceMode || p.storeApis?.source || 'scraper');
           setAppStoreConnectEnabled(!!p.storeApis?.appStoreConnect?.enabled);
           setAscIssuerId(p.storeApis?.appStoreConnect?.issuerId || '');
@@ -124,24 +122,38 @@ export default function ProjectSettingsPage() {
   const handleTriggerPollNow = async () => {
     setIsTriggeringPoll(true);
     setPollStatusMsg(null);
-    try {
-      const res = await fetch(`/api/projects/${projectId}/poll`, {
-        method: 'POST'
-      });
+    const post = async (path: string) => {
+      const res = await fetch(`/api/projects/${projectId}/${path}`, { method: 'POST' });
       const data = await res.json();
-      if (data.success && data.result) {
-        setPollStatusMsg(`✓ ${data.result.message}`);
-        // Refresh project to get updated lastPolledAt
-        fetch(`/api/projects/${projectId}/settings`)
-          .then(r => r.json())
-          .then(d => { if (d.project) setProject(d.project); });
-      } else {
-        setPollStatusMsg(`Hata: ${data.error || 'Tarama başarısız'}`);
-      }
-    } catch (e: any) {
-      setPollStatusMsg(`Hata: ${e.message}`);
+      if (!data.success) throw new Error(data.error || 'Yorumlar çekilemedi.');
+      return data;
+    };
+    try {
+      const { message } = await post('fetch');
+      while (!(await post('analyze-batch')).completed);
+      setPollStatusMsg(`✓ ${message}`);
+      const { project: updated } = await fetch(`/api/projects/${projectId}/settings`).then((r) => r.json());
+      if (updated) setProject(updated);
+    } catch (e) {
+      setPollStatusMsg((e as Error).message);
     } finally {
       setIsTriggeringPoll(false);
+    }
+  };
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletingApp, setDeletingApp] = useState(false);
+
+  const handleDeleteApp = async () => {
+    setDeletingApp(true);
+    try {
+      const res = await fetch(`/api/projects/${projectId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error);
+      router.push('/');
+    } catch (err) {
+      showError('Uygulama silinemedi', (err as Error).message);
+      setDeletingApp(false);
     }
   };
 
@@ -232,10 +244,9 @@ export default function ProjectSettingsPage() {
             minUrgency: Number(webhookMinUrgency)
           },
           ingestion: {
-            frequency: pollFrequency,
+            frequency,
             defaultDateRangeDays: Number(ingestionDays),
             defaultFetchCount: Number(ingestionCount),
-            autoPollerEnabled: autoPollerEnabled,
             sourceMode: sourceMode
           },
           storeApis: {
@@ -698,10 +709,23 @@ export default function ProjectSettingsPage() {
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            Yeni yorumların ne kadar geriye dönük ve kaçar kaçar çekileceğini belirler.
+            VoCus açıkken yeni yorumlar kendiliğinden çekilir ve AI ile incelenir.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label htmlFor="fetch-frequency" className="block text-slate-400 font-semibold mb-1">Ne sıklıkla çekilsin?</label>
+              <select
+                id="fetch-frequency"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value as typeof frequency)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="every_6h">6 saatte bir</option>
+                <option value="daily">Günde bir</option>
+                <option value="manual">Yalnızca ben istediğimde</option>
+              </select>
+            </div>
             <div>
               <label className="block text-slate-400 font-semibold mb-1">Geriye dönük gün sayısı</label>
               <select
@@ -767,7 +791,7 @@ export default function ProjectSettingsPage() {
           <div className="flex items-center justify-between border-b border-rose-900/30 pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
-              <span>Yorumları silme</span>
+              <span>Silme</span>
             </div>
             {resetSuccessMsg && (
               <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
@@ -795,17 +819,48 @@ export default function ProjectSettingsPage() {
               <span>{resettingReviews ? 'Siliniyor…' : 'Bütün yorumları sil'}</span>
             </Button>
           </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-rose-900/30">
+            <div>
+              <h4 className="text-sm font-semibold text-white">Uygulamayı kaldır</h4>
+              <p className="text-xs text-slate-400 mt-1 max-w-xl">
+                Uygulama listenizden çıkar. Yorumları, raporları, fikirleri ve sohbetleri kalıcı olarak silinir.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDeleteDialogOpen(true)}
+              className="border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/50 hover:text-rose-100 flex items-center gap-2 text-xs font-bold shrink-0 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+              <span>Uygulamayı kaldır</span>
+            </Button>
+          </div>
         </Card>
       </form>
 
-      {/* Custom VoCus Confirmation Dialog for Resetting Reviews */}
-      <ConfirmResetDialog
-        isOpen={showResetDialog}
-        onClose={() => setShowResetDialog(false)}
-        onConfirm={handleResetReviews}
-        projectName={project?.name || projectId.toUpperCase()}
-        isResetting={resettingReviews}
-      />
+      {showResetDialog && (
+        <ConfirmDeleteDialog
+          title="Bütün yorumlar silinsin mi?"
+          description={`${project?.name} için çekilen yorumlar, durumları ve analizleri silinir. Ayarlarınız kalır. Bu işlem geri alınamaz.`}
+          confirmLabel="Yorumları sil"
+          busy={resettingReviews}
+          onClose={() => setShowResetDialog(false)}
+          onConfirm={handleResetReviews}
+        />
+      )}
+      {deleteDialogOpen && (
+        <ConfirmDeleteDialog
+          title={`${project?.name} kaldırılsın mı?`}
+          description="Yorumları, raporları, kaydettiğiniz fikirler ve Müşteri Lab geçmişi de silinir. Mağazadaki uygulamanız etkilenmez. Bu işlem geri alınamaz."
+          confirmLabel="Kaldır"
+          busy={deletingApp}
+          onClose={() => setDeleteDialogOpen(false)}
+          onConfirm={handleDeleteApp}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Type, type Schema } from '@google/genai';
 import crypto from 'crypto';
 import fs from 'fs';
+import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import gplay from 'google-play-scraper';
 // @ts-expect-error -- package ships without type definitions
@@ -77,7 +78,7 @@ export interface CompetitorState {
   decisions: FeatureDecision[];
 }
 
-const statePath = (projectId: string) => path.join(process.cwd(), 'data', 'projects', `${projectId}_competitors.json`);
+const statePath = (projectId: string) => path.join(PROJECTS_DIR, `${projectId}_competitors.json`);
 
 export function readCompetitors(projectId: string): CompetitorState {
   try {

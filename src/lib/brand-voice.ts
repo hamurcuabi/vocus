@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { geminiGenerate, hasGeminiKey } from './gemini';
 import { getProjectById, readProjectFeedbackLogs, readProjectReviews } from './storage';
@@ -43,7 +44,7 @@ interface Corpus {
   fingerprint: string;
 }
 
-const voicePath = (projectId: string) => path.join(process.cwd(), 'data', 'projects', `${projectId}_brand_voice.json`);
+const voicePath = (projectId: string) => path.join(PROJECTS_DIR, `${projectId}_brand_voice.json`);
 
 function readVoice(projectId: string): LearnedVoice | null {
   try {

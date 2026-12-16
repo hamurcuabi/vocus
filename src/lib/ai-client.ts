@@ -1,9 +1,12 @@
+import { getGeminiKey } from './app-settings';
 import { geminiGenerate } from './gemini';
 import { RawReview, AnalyzedReview, AIProvider } from './types';
 import { GENERAL_AREA, findReviewTopic } from './review-topics';
 
 
 export interface AIInferenceConfig {
+  /** Throw when the AI cannot answer, instead of falling back to keyword rules. */
+  aiOnly?: boolean;
   provider?: AIProvider;
   model?: string;
   apiKey?: string;
@@ -240,7 +243,7 @@ export async function analyzeReviewsBatch(
 ): Promise<AnalyzedReview[]> {
   if (!reviews || reviews.length === 0) return [];
 
-  const apiKey = config?.apiKey || process.env.GEMINI_API_KEY;
+  const apiKey = config?.apiKey || getGeminiKey();
   const projectId = config?.projectId || '';
   const customContext = config?.businessContext || '';
 
@@ -382,6 +385,7 @@ ${JSON.stringify(reviews.map((r) => ({
         });
       }
     } catch (llmErr) {
+      if (config?.aiOnly) throw llmErr;
       console.warn('[AI Batch Analyzer] Gemini LLM inference failed, gracefully falling back to deterministic analyzer:', llmErr);
     }
   }

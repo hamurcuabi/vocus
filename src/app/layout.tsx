@@ -3,16 +3,17 @@ import { Suspense } from "react";
 import Script from "next/script";
 import "./globals.css";
 import { AppFrame } from "@/components/shell/app-frame";
+import { AppGate } from "@/components/shell/app-gate";
 import { ToastProvider } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
-  title: "VoCus · Mağaza yorumları analizi",
-  description: "App Store ve Google Play yorumlarını toplayan, AI ile sınıflandıran ve ekibin işine dönüştüren platform.",
+  title: "VoCus",
+  description: "App Store and Google Play reviews, turned into product decisions.",
 };
 
-// Runs before first paint so the saved theme is applied without a flash of the dark theme.
+// Runs before first paint so the language is known and the saved theme is applied without a flash of the dark theme.
 // Also prints in the light theme: dark text on white paper, whatever the screen theme is.
-const themeInitScript = `(function(){var r=document.documentElement;try{var t=localStorage.getItem('vocus-theme');if(t==='light'){r.classList.remove('dark');r.classList.add('light');}}catch(e){}var wasDark=false;addEventListener('beforeprint',function(){wasDark=!r.classList.contains('light');r.classList.add('light');r.classList.remove('dark');});addEventListener('afterprint',function(){if(wasDark){r.classList.remove('light');r.classList.add('dark');}});})();`;
+const themeInitScript = `(function(){var r=document.documentElement;try{var l=localStorage.getItem('vocus-lang')||navigator.language;r.lang=/^tr/i.test(l)?'tr':'en';var t=localStorage.getItem('vocus-theme');if(t==='light'){r.classList.remove('dark');r.classList.add('light');}}catch(e){}var wasDark=false;addEventListener('beforeprint',function(){wasDark=!r.classList.contains('light');r.classList.add('light');r.classList.remove('dark');});addEventListener('afterprint',function(){if(wasDark){r.classList.remove('light');r.classList.add('dark');}});})();`;
 
 export default function RootLayout({
   children,
@@ -33,6 +34,7 @@ export default function RootLayout({
         </div>
 
         <ToastProvider>
+          <AppGate>
           <Suspense fallback={<div className="h-14 border-b border-slate-800 bg-slate-950/80" />}>
             <AppFrame>
               <Suspense fallback={<div className="flex items-center justify-center min-h-[50vh]"><div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" /></div>}>
@@ -40,6 +42,7 @@ export default function RootLayout({
               </Suspense>
             </AppFrame>
           </Suspense>
+          </AppGate>
         </ToastProvider>
       </body>
     </html>

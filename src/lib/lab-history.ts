@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import type { ChatTopic } from './chat-topic';
 import type { CustomerPersona } from './customer-personas';
@@ -37,7 +38,7 @@ export interface LabHistory {
 
 function historyPath(projectId: string): string | null {
   // Only known project ids become part of a file path.
-  return getProjectById(projectId) ? path.join(process.cwd(), 'data', 'projects', `${projectId}_lab_history.json`) : null;
+  return getProjectById(projectId) ? path.join(PROJECTS_DIR, `${projectId}_lab_history.json`) : null;
 }
 
 export function readLabHistory(projectId: string): LabHistory {

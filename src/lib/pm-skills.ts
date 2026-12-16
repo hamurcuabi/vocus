@@ -1,3 +1,4 @@
+import { getGeminiKey } from './app-settings';
 import { geminiGenerate } from './gemini';
 import { AnalyzedReview, AIProvider } from './types';
 import { PM_PERSONAS, PMPersonaId, PMPersonaDef, DeepDiveResponse } from './pm-personas';
@@ -37,7 +38,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
 }`;
 
   const provider = config?.provider || 'gemini';
-  const apiKey = config?.apiKey || process.env.GEMINI_API_KEY;
+  const apiKey = config?.apiKey || getGeminiKey();
 
   if (apiKey) {
     try {

@@ -1,12 +1,12 @@
+import { getGeminiKey } from './app-settings';
 import fs from 'fs';
+import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { AnalyzedReview, ProjectSettings } from './types';
 import { readProjectReviews, getProjectById } from './storage';
 import { geminiGenerate } from './gemini';
 import type { PersonaProfile } from './persona-profile';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-const PROJECTS_DIR = path.join(DATA_DIR, 'projects');
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -754,7 +754,7 @@ export async function discoverNewPersonasWithAI(projectId: string): Promise<Cust
   const reviews = readProjectReviews(projectId);
   const existingPersonas = readProjectPersonas(projectId);
 
-  const apiKey = project?.aiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = project?.aiApiKey || getGeminiKey();
 
   if (apiKey && reviews.length > 0) {
     try {

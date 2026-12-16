@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import gplay from 'google-play-scraper';
 // @ts-expect-error -- package ships without type definitions
@@ -28,7 +29,7 @@ export interface StoreListing {
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const MAX_SCREENSHOTS = 10;
 
-const listingPath = (projectId: string) => path.join(process.cwd(), 'data', 'projects', `${projectId}_store_listing.json`);
+const listingPath = (projectId: string) => path.join(PROJECTS_DIR, `${projectId}_store_listing.json`);
 
 const plainText = (html?: string) =>
   (html ?? '')

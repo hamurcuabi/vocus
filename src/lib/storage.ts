@@ -1,10 +1,9 @@
 import fs from 'fs';
 import path from 'path';
+import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import { ProjectSettings, AnalyzedReview } from './types';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
 const PROJECTS_FILE = path.join(DATA_DIR, 'projects.json');
-const PROJECTS_DIR = path.join(DATA_DIR, 'projects');
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -54,6 +53,23 @@ export function createProject(settings: Omit<ProjectSettings, 'createdAt' | 'upd
   projects.push(newProject);
   saveProjects(projects);
   return newProject;
+}
+
+// One file per kind, named <project id>_<kind>.json. Listed here because ids can share a beginning.
+const PROJECT_FILES = [
+  'reviews',
+  'feedback_logs',
+  'monthly_reports',
+  'customer_personas',
+  'lab_history',
+  'store_listing',
+  'brand_voice',
+  'competitors',
+];
+
+export function deleteProject(id: string): void {
+  saveProjects(getProjects().filter((p) => p.id !== id));
+  for (const kind of PROJECT_FILES) fs.rmSync(path.join(PROJECTS_DIR, `${id}_${kind}.json`), { force: true });
 }
 
 // Project specific reviews storage

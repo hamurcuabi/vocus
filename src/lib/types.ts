@@ -46,10 +46,9 @@ export interface OfficialStoreApiConfig {
 }
 
 export interface IngestionSchedule {
-  frequency: 'manual' | 'every_5m' | 'every_15m' | 'every_30m' | 'hourly' | 'daily';
+  frequency: 'manual' | 'every_6h' | 'daily';
   defaultDateRangeDays: number; // e.g. last 7 days, last 30 days
   defaultFetchCount: number;
-  autoPollerEnabled?: boolean;
   lastPolledAt?: string;
   lastDetectedNewCount?: number;
   sourceMode?: IngestionSource; // 'scraper' | 'official_api' | 'hybrid'

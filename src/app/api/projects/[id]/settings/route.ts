@@ -30,6 +30,8 @@ export async function PUT(
     const current = getProjectById(id);
     if (!current) return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
     const updates = { ...body };
+    // The page sends only what it can edit; keep the rest, such as the time of the last fetch.
+    if (updates.ingestion) updates.ingestion = { ...current.ingestion, ...updates.ingestion };
     for (const field of [...IDENTITY_FIELDS, ...INTERNAL_FIELDS]) delete updates[field];
     if (!current.icon?.startsWith('http')) {
       const { fetchAppIcon } = await import('@/lib/scraper');

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { HelpCircle, Menu } from 'lucide-react';
+import { HelpCircle, Menu, Settings } from 'lucide-react';
 import { LogoAlt } from '../logo-alt';
 import { ThemeToggle } from '../theme-toggle';
 import { ProjectSwitcher } from './project-switcher';
@@ -52,6 +52,14 @@ export function TopBar({
           >
             <HelpCircle className="w-4 h-4" />
             <span className="hidden sm:inline">Nasıl çalışır</span>
+          </Link>
+          <Link
+            href="/app-settings"
+            aria-label="Genel ayarlar"
+            title="Genel ayarlar"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors"
+          >
+            <Settings className="w-4 h-4" />
           </Link>
           <ThemeToggle />
         </div>

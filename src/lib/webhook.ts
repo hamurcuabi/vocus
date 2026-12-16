@@ -48,7 +48,7 @@ export async function sendWebhookAlert(
           '@type': 'OpenUri',
           'name': 'VoCus’ta aç',
           'targets': [
-            { 'os': 'default', 'uri': `http://localhost:3000/projects/${project.id}` }
+            { 'os': 'default', 'uri': `http://localhost:${process.env.PORT || 3000}/projects/${project.id}` }
           ]
         }
       ]

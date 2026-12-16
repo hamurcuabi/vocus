@@ -1,3 +1,4 @@
+import { getGeminiKey } from './app-settings';
 import { geminiGenerate } from './gemini';
 import { getProjectById } from './storage';
 
@@ -23,7 +24,7 @@ function asWritten(text: string): InterpretedIdea {
 export async function interpretIdea(projectId: string, rawText: string): Promise<InterpretedIdea> {
   const text = rawText.trim();
   const project = getProjectById(projectId);
-  const apiKey = project?.aiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = project?.aiApiKey || getGeminiKey();
   if (!apiKey) return asWritten(text);
 
   const prompt = `Bir ürün ekibi üyesi, mobil uygulaması için aklındaki değişikliği gelişigüzel yazdı. Bu metni müşterilere sunulabilecek net bir öneriye çevir.

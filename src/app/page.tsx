@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Loader2, Plus, Settings } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import type { ProjectSettings } from '@/lib/types';
@@ -37,6 +38,8 @@ export default function AppsPage() {
   const [projects, setProjects] = useState<ProjectSettings[]>([]);
   const [loading, setLoading] = useState(true);
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [openingDemo, setOpeningDemo] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +57,13 @@ export default function AppsPage() {
       cancelled = true;
     };
   }, []);
+
+  const openDemo = async () => {
+    setOpeningDemo(true);
+    const res = await fetch('/api/app/demo', { method: 'POST' }).catch(() => null);
+    if (res?.ok) router.push(`/projects/${(await res.json()).id}/summary`);
+    else setOpeningDemo(false);
+  };
 
   const closeWizard = useCallback(() => setWizardOpen(false), []);
 
@@ -96,6 +106,11 @@ export default function AppsPage() {
           >
             <Plus className="w-4 h-4" /> Uygulama ekle
           </button>
+          <div>
+            <button type="button" onClick={openDemo} disabled={openingDemo} className="text-sm text-slate-400 hover:text-slate-100 underline underline-offset-4">
+              Önce örnek bir uygulamayla dene
+            </button>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

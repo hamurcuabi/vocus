@@ -1,9 +1,10 @@
+import { getGeminiKey } from './app-settings';
 import { GoogleGenAI } from '@google/genai';
 
 /**
  * One way to call Gemini for every AI feature.
  *
- * - Tries the project's key first, then GEMINI_API_KEY from the environment.
+ * - Tries the project's key first, then the key from the app settings (or GEMINI_API_KEY).
  * - Tries the configured model first, then fast fallbacks.
  * - A key/model pair that answers 404/403 (e.g. "gemini-2.5-flash is no longer available to new
  *   users") is remembered for the life of the server process and skipped from then on.
@@ -17,7 +18,7 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-lite-latest'];
 const DEFAULT_TIMEOUT_MS = 60_000;
 
-export const NO_KEY_MESSAGE = 'AI anahtarı tanımlı değil. .env.local dosyasına GEMINI_API_KEY ekleyip VoCus’u yeniden başlatın.';
+export const NO_KEY_MESSAGE = 'AI anahtarı eklenmemiş. Sağ üstteki Genel ayarlar’dan Gemini anahtarınızı ekleyin.';
 const RETRY_DELAY_MS = 2_000;
 
 // Models the settings page used to default to; they no longer exist.
@@ -48,11 +49,11 @@ export interface GeminiResult {
 }
 
 export function hasGeminiKey(projectKey?: string) {
-  return !!(projectKey || process.env.GEMINI_API_KEY);
+  return !!(projectKey || getGeminiKey());
 }
 
 export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> {
-  const keys = Array.from(new Set([req.apiKey, process.env.GEMINI_API_KEY].filter(Boolean) as string[]));
+  const keys = Array.from(new Set([req.apiKey, getGeminiKey()].filter(Boolean) as string[]));
   if (keys.length === 0) throw new Error(NO_KEY_MESSAGE);
 
   const preferred = req.model ? RETIRED_MODELS[req.model] || req.model : DEFAULT_GEMINI_MODEL;
@@ -96,7 +97,7 @@ export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> 
           name === 'AbortError' || name === 'TimeoutError'
             ? `timed out after ${timeoutMs / 1000}s`
             : `returned ${status || (err as Error)?.message}`;
-        console.warn(`[${req.label}] ${model} with key ${key.slice(0, 8)}... ${reason}`);
+        console.warn(`[${req.label}] ${model} ${reason}`);
       }
     }
   }

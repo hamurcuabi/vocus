@@ -1,3 +1,4 @@
+import { getGeminiKey } from './app-settings';
 import { geminiGenerate, NO_KEY_MESSAGE } from './gemini';
 import { CustomerPersona, readProjectPersonas } from './customer-personas';
 import { topicBrief, type ChatTopic } from './chat-topic';
@@ -65,7 +66,7 @@ export async function runFocusGroupSimulation(
     ? allPersonas.filter(p => selectedPersonaIds.includes(p.id))
     : allPersonas;
 
-  const apiKey = project.aiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = project.aiApiKey || getGeminiKey();
   if (!apiKey) throw new Error(NO_KEY_MESSAGE);
 
   if (apiKey) {
@@ -203,7 +204,7 @@ export async function chatWithCustomerPersona(
   topic?: ChatTopic | null
 ): Promise<string> {
   const project = getProjectById(projectId);
-  const apiKey = project?.aiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = project?.aiApiKey || getGeminiKey();
 
   // No canned answer on failure: it would be saved and read as something the persona said.
   const model = project?.aiModel || 'gemini-2.5-flash';
