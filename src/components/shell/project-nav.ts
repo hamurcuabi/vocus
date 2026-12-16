@@ -1,12 +1,12 @@
 import {
-LayoutDashboard,
-FlaskConical,
-MessageSquareText,
-Lightbulb,
-GitBranch,
-Users,
-Settings,
-type LucideIcon,
+  LayoutDashboard,
+  FlaskConical,
+  MessageSquareText,
+  Lightbulb,
+  GitBranch,
+  Users,
+  Settings,
+  type LucideIcon,
 } from 'lucide-react';
 import { t } from '@/lib/i18n';
 

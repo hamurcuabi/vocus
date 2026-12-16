@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ChevronDown, Lightbulb, Loader2, MessageSquareQuote, Sparkles, ThumbsUp, TriangleAlert } from 'lucide-react';
+import { useOnReviewsChanged } from '@/components/shell/refresh-status';
 import type { AnalyzedReview } from '@/lib/types';
 import { clusterReviews, neutralTopicName } from '@/lib/clustering';
 import { PageHeader } from '@/components/shell/page-header';
@@ -152,6 +153,9 @@ export default function InsightsPage() {
   const [tab, setTab] = useState<Tab>('problems');
   const [deepDive, setDeepDive] = useState<AnalyzedReview | null>(null);
 
+  const [version, setVersion] = useState(0);
+  useOnReviewsChanged(() => setVersion((v) => v + 1));
+
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/projects/${projectId}/reviews`)
@@ -167,7 +171,7 @@ export default function InsightsPage() {
     return () => {
       cancelled = true;
     };
-  }, [projectId]);
+  }, [projectId, version]);
 
   const { problems, praise, requests, negativeCount, positiveCount } = useMemo(() => {
     const negatives = reviews.filter(isNegative);

@@ -35,7 +35,7 @@ export function ProjectSwitcher({ projectId, segment }: { projectId: string; seg
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [projectId, open]); // also after an app was added or removed, which keeps this component mounted
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +52,7 @@ export function ProjectSwitcher({ projectId, segment }: { projectId: string; seg
   }, [open]);
 
   const current = projects.find((p) => p.id === projectId);
-  const name = current?.name || projectId;
+  const name = current?.name ?? '';
 
   return (
     <div ref={ref} className="relative">

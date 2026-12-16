@@ -1,5 +1,5 @@
 /** VoCus as a desktop app: runs the same server as `npx vocus-app` and shows it in its own window. */
-const { app, BrowserWindow, dialog, Menu, shell, utilityProcess } = require('electron');
+const { app, BrowserWindow, dialog, shell, utilityProcess } = require('electron');
 const net = require('node:net');
 const path = require('node:path');
 
@@ -50,6 +50,7 @@ function openWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'VoCus',
+    autoHideMenuBar: true, // Windows and Linux: the menu and its shortcuts are there, shown with Alt
     backgroundColor: '#020617',
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false },
@@ -87,14 +88,13 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', focus);
   app.on('activate', focus);
-  // On a Mac the app stays open without a window, so automatic fetching goes on.
-  app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit());
+  // The same on every system: closing the window ends VoCus.
+  app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => {
     quitting = true;
     server?.kill();
   });
   app.whenReady().then(async () => {
-    if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
     try {
       await startServer();
       openWindow();

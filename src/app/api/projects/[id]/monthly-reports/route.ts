@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readProjectReviews } from '@/lib/storage';
 import {
-getAvailableMonths,
-getOrGenerateMonthlyReport,
-parseReportPlatform,
-defaultReportPlatform
+  getAvailableMonths,
+  getOrGenerateMonthlyReport,
+  parseReportPlatform,
+  defaultReportPlatform
 } from '@/lib/monthly-reports';
 import { t } from '@/lib/i18n';
 

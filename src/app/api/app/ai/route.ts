@@ -3,7 +3,9 @@ import { listModels } from '@/lib/ai-openai';
 import { findProvider, type AiSettings } from '@/lib/ai-providers';
 import { getAiSettings, updateAppSettings } from '@/lib/app-settings';
 import { t } from '@/lib/i18n';
+import { refreshApp } from '@/lib/refresh-job';
 import { requeueKeywordReviews } from '@/lib/review-pipeline';
+import { getProjects } from '@/lib/storage';
 
 /** Google lists its models in its own way; the call is only needed to see that the key works. */
 async function checkGemini(apiKey: string) {
@@ -60,5 +62,6 @@ export async function POST(req: Request) {
 
   updateAppSettings({ ai: settings });
   await requeueKeywordReviews();
+  for (const { id } of getProjects()) void refreshApp(id, { analyzeOnly: true });
   return NextResponse.json({ success: true });
 }

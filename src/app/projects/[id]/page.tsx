@@ -6,17 +6,18 @@ import { Cpu, Inbox, Loader2, RefreshCw, SearchX } from 'lucide-react';
 import type { AnalyzedReview, ReviewStatus } from '@/lib/types';
 import { STATUS_LABEL, STATUS_ORDER } from '@/lib/review-labels';
 import {
-EMPTY_FILTERS,
-INBOX_VIEWS,
-applyInboxFilters,
-filterIgnoringStatus,
-type InboxFilterState,
+  EMPTY_FILTERS,
+  INBOX_VIEWS,
+  applyInboxFilters,
+  filterIgnoringStatus,
+  type InboxFilterState,
 } from '@/lib/inbox-filter';
 import { InboxFilters } from '@/components/inbox/inbox-filters';
 import { ReviewList } from '@/components/inbox/review-list';
 import { ShortcutsHelp } from '@/components/inbox/shortcuts-help';
 import { ReviewDetail } from '@/components/inbox/review-detail';
 import { useToast } from '@/components/toast-provider';
+import { startRefresh, useOnReviewsChanged, useRefreshJob } from '@/components/shell/refresh-status';
 import { errorMessage } from '@/lib/utils';
 import { t } from '@/lib/i18n';
 
@@ -76,10 +77,10 @@ export default function InboxPage() {
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Fetch + analysis state
-  const [isFetching, setIsFetching] = useState(false);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const { job, busy } = useRefreshJob(projectId);
+  const isFetching = job?.stage === 'fetching';
+  const isAnalyzing = job?.stage === 'analyzing';
   const [pendingCount, setPendingCount] = useState(0);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const applyList = useCallback(({ reviews: list }: InboxData) => {
     setReviews(list);
@@ -91,24 +92,14 @@ export default function InboxPage() {
     applyList(await fetchInbox(projectId));
   }, [projectId, applyList]);
 
-  // A freshly added app (?onboarding=1 from the add-app wizard) starts fetching on its own.
-  const startFetchRef = useRef<() => void>(() => {});
   useEffect(() => {
     let cancelled = false;
-    fetchInbox(projectId).then((data) => {
-      if (cancelled) return;
-      applyList(data);
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('onboarding') === '1') {
-        url.searchParams.delete('onboarding');
-        window.history.replaceState(null, '', url);
-        if (data.reviews.length === 0) startFetchRef.current();
-      }
-    });
+    fetchInbox(projectId).then((data) => !cancelled && applyList(data));
     return () => {
       cancelled = true;
     };
   }, [projectId, applyList]);
+  useOnReviewsChanged(loadData);
 
   const visible = useMemo(() => applyInboxFilters(reviews, filters), [reviews, filters]);
   const statusCounts = useMemo(() => {
@@ -160,62 +151,8 @@ export default function InboxPage() {
     [projectId, reviews, showError, showSuccess],
   );
 
-  // Analysis runs in 25-review batches until nothing is pending.
-  const runAnalysis = useCallback(async () => {
-    setIsAnalyzing(true);
-    try {
-      for (;;) {
-        const res = await fetch(`/api/projects/${projectId}/analyze-batch`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ batchSize: 25 }),
-        });
-        const data = await res.json();
-        if (!data.success) {
-          showError(t('Analiz durdu'), data.error || t('Analiz sırasında bir hata oluştu.'));
-          break;
-        }
-        setPendingCount(data.remainingPending);
-        await loadData();
-        if (data.completed || !data.remainingPending) break;
-      }
-    } catch (err) {
-      showError(t('Analiz durdu'), errorMessage(err));
-    } finally {
-      setIsAnalyzing(false);
-    }
-  }, [projectId, loadData, showError]);
-
-  const handleFetch = async () => {
-    setIsFetching(true);
-    setStatusMsg(t('Mağazalardan yeni yorumlar çekiliyor…'));
-    try {
-      const res = await fetch(`/api/projects/${projectId}/fetch`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || t('Yorumlar çekilemedi.'));
-      setStatusMsg(data.message || null);
-      if (data.reviews) setReviews(data.reviews);
-      else await loadData();
-      // New reviews are analysed right away: nobody should have to press a second button.
-      if (data.pendingCount > 0) {
-        setPendingCount(data.pendingCount);
-        runAnalysis();
-      }
-    } catch (err) {
-      setStatusMsg(null);
-      showError(t('Yorumlar çekilemedi'), errorMessage(err));
-    } finally {
-      setIsFetching(false);
-    }
-  };
-
-  useEffect(() => {
-    startFetchRef.current = handleFetch;
-  });
+  const start = (options?: { analyzeOnly: boolean }) =>
+    startRefresh(projectId, options).catch((err) => showError(t('Yorumlar çekilemedi'), errorMessage(err)));
 
   // Keyboard: j/k or arrows move, o/i/e/x set status, "/" focuses search, Esc closes mobile detail.
   useEffect(() => {
@@ -252,8 +189,6 @@ export default function InboxPage() {
     );
   }
 
-  const busy = isFetching || isAnalyzing;
-
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -274,7 +209,7 @@ export default function InboxPage() {
             pendingCount > 0 && (
               <button
                 type="button"
-                onClick={runAnalysis}
+                onClick={() => start({ analyzeOnly: true })}
                 disabled={busy}
                 className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
               >
@@ -284,7 +219,7 @@ export default function InboxPage() {
           )}
           <button
             type="button"
-            onClick={handleFetch}
+            onClick={() => start()}
             disabled={busy}
             className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 disabled:opacity-60"
           >
@@ -294,30 +229,23 @@ export default function InboxPage() {
         </div>
       </div>
 
-      {statusMsg && !isFetching && (
-        <div className="text-sm text-slate-300 flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800">
-          <span>{statusMsg}</span>
-          <button type="button" onClick={() => setStatusMsg(null)} className="text-xs text-slate-500 hover:text-slate-200">
-            {t('Kapat')}
-          </button>
-        </div>
-      )}
-
       {reviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 py-16 px-6 text-center space-y-3">
-          <Inbox className="w-10 h-10 mx-auto text-slate-600" />
-          <h2 className="text-lg font-semibold text-slate-100">{isFetching ? t('Yorumlar mağazalardan çekiliyor…') : t('Henüz yorum yok')}</h2>
+          {isFetching ? <Loader2 className="w-10 h-10 mx-auto text-emerald-400 animate-spin" /> : <Inbox className="w-10 h-10 mx-auto text-slate-600" />}
+          <h2 className="text-lg font-semibold text-slate-100">{isFetching ? t('İlk yorumlar geliyor') : t('Henüz yorum yok')}</h2>
           <p className="text-sm text-slate-400 max-w-md mx-auto">
-            {t('App Store ve Google Play’deki yorumları çekin. Her yorum otomatik olarak sınıflandırılır, aciliyeti belirlenir ve cevap taslağı hazırlanabilir hale gelir.')}
+            {isFetching ? t('Arka planda çekiliyor. Beklerken diğer sayfalara geçebilirsiniz.') : t('App Store ve Google Play’deki yorumları çekin. Her yorum otomatik olarak sınıflandırılır, aciliyeti belirlenir ve cevap taslağı hazırlanabilir hale gelir.')}
           </p>
-          <button
-            type="button"
-            onClick={handleFetch}
-            disabled={busy}
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
-          >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} /> {t('Yorumları çek')}
-          </button>
+          {!isFetching && (
+            <button
+              type="button"
+              onClick={() => start()}
+              disabled={busy}
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
+            >
+              <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} /> {t('Yorumları çek')}
+            </button>
+          )}
         </div>
       ) : (
         <>

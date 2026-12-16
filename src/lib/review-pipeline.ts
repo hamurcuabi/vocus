@@ -11,7 +11,9 @@ import { t } from './i18n';
 export class NoReviewsError extends Error {}
 
 /** Runs one job per app at a time, so two fetches cannot overwrite each other's reviews. */
-const queues = new Map<string, Promise<unknown>>();
+// On globalThis: the scheduler and the route handlers are separate bundles with their own modules.
+const holder = globalThis as typeof globalThis & { __vocusQueues?: Map<string, Promise<unknown>> };
+const queues = (holder.__vocusQueues ??= new Map());
 function inTurn<T>(id: string, job: () => Promise<T>): Promise<T> {
   const run = (queues.get(id) ?? Promise.resolve()).then(job, job);
   queues.set(id, run.catch(() => {}));

@@ -5,16 +5,16 @@ import { useParams, useRouter } from 'next/navigation';
 import { ProjectSettings } from '@/lib/types';
 import { Card, Button } from '@/components/ui/primitives';
 import {
-Cloud, Save,
-CheckCircle2,
-AlertTriangle, Bell,
-Send,
-Activity,
-Radio,
-RefreshCw,
-Trash2,
-ExternalLink,
-HelpCircle, ShieldCheck
+  Cloud, Save,
+  CheckCircle2,
+  AlertTriangle, Bell,
+  Send,
+  Activity,
+  Radio,
+  RefreshCw,
+  Trash2,
+  ExternalLink,
+  HelpCircle, ShieldCheck
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 
@@ -24,6 +24,7 @@ import { ConfirmDeleteDialog } from '@/components/confirm-delete-dialog';
 import { BrandVoiceCard } from '@/components/brand-voice-card';
 import { formatRating, formatRatingCount, useStoreListing } from '@/components/store-ratings';
 import { StoreScreenshots } from '@/components/store-screenshots';
+import { startRefresh, useOnReviewsChanged, useRefreshJob } from '@/components/shell/refresh-status';
 import { useToast } from '@/components/toast-provider';
 import { locale, t } from '@/lib/i18n';
 
@@ -51,8 +52,6 @@ export default function ProjectSettingsPage() {
   const [ingestionDays, setIngestionDays] = useState(14);
   const [ingestionCount, setIngestionCount] = useState(30);
   const [frequency, setFrequency] = useState<ProjectSettings['ingestion']['frequency']>('daily');
-  const [isTriggeringPoll, setIsTriggeringPoll] = useState(false);
-  const [pollStatusMsg, setPollStatusMsg] = useState<string | null>(null);
 
   // Webhook alert config
   const [webhookEnabled, setWebhookEnabled] = useState(false);
@@ -106,27 +105,15 @@ export default function ProjectSettingsPage() {
 
   }, [projectId]);
 
-  const handleTriggerPollNow = async () => {
-    setIsTriggeringPoll(true);
-    setPollStatusMsg(null);
-    const post = async (path: string) => {
-      const res = await fetch(`/api/projects/${projectId}/${path}`, { method: 'POST' });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || t('Yorumlar çekilemedi.'));
-      return data;
-    };
-    try {
-      const { message } = await post('fetch');
-      while (!(await post('analyze-batch')).completed);
-      setPollStatusMsg(`✓ ${message}`);
-      const { project: updated } = await fetch(`/api/projects/${projectId}/settings`).then((r) => r.json());
-      if (updated) setProject(updated);
-    } catch (e) {
-      setPollStatusMsg((e as Error).message);
-    } finally {
-      setIsTriggeringPoll(false);
-    }
-  };
+  const { busy: refreshing } = useRefreshJob(projectId);
+  const handleFetchNow = () => startRefresh(projectId).catch((err) => showError(t('Yorumlar çekilemedi'), (err as Error).message));
+  // Shows the time of the fetch that just ended.
+  useOnReviewsChanged(() => {
+    fetch(`/api/projects/${projectId}/settings`)
+      .then((r) => r.json())
+      .then((d) => d.project && setProject(d.project))
+      .catch(() => {});
+  });
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletingApp, setDeletingApp] = useState(false);
@@ -746,19 +733,13 @@ export default function ProjectSettingsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleTriggerPollNow}
-                disabled={isTriggeringPoll}
+                onClick={handleFetchNow}
+                disabled={refreshing}
                 className="text-xs font-semibold flex items-center gap-1.5"
               >
-                <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${isTriggeringPoll ? 'animate-spin' : ''}`} />
-                <span>{isTriggeringPoll ? t('Yorumlar çekiliyor…') : t('Şimdi çek')}</span>
+                <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${refreshing ? 'animate-spin' : ''}`} />
+                <span>{refreshing ? t('Yorumlar çekiliyor…') : t('Şimdi çek')}</span>
               </Button>
-
-              {pollStatusMsg && (
-                <span className={`text-xs font-medium ${pollStatusMsg.startsWith('✓') ? 'text-emerald-400' : 'text-rose-400'}`}>
-                  {pollStatusMsg}
-                </span>
-              )}
             </div>
 
             {project?.ingestion?.lastPolledAt && (

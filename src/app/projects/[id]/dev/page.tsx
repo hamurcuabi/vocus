@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader } from '@/components/shell/page-header';
 import { AnalyzedReview, ProjectSettings } from '@/lib/types';
 import { Card, Badge } from '@/components/ui/primitives';
 import {
-Cpu
+  Cpu
 } from 'lucide-react';
+import { useOnReviewsChanged } from '@/components/shell/refresh-status';
 import { VersionRatingChart } from '@/components/version-rating-chart';
 import { formatFeatureSet } from '@/lib/utils';
 import { isKnownVersion, urgencyLabel } from '@/lib/review-labels';
@@ -24,7 +25,7 @@ export default function ProjectDevWorkspacePage() {
   const selectedIssueType: string = 'ALL';
   const selectedUrgency: number | 'ALL' = 'ALL';
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(`/api/projects/${projectId}/reviews`)
       .then(res => res.json())
       .then(data => {
@@ -37,6 +38,8 @@ export default function ProjectDevWorkspacePage() {
         setLoading(false);
       });
   }, [projectId]);
+  useEffect(load, [load]);
+  useOnReviewsChanged(load);
 
   const techReviews = useMemo(() => {
     return reviews.filter(r => {

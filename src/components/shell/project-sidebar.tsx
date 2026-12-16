@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import {
-PROJECT_NAV,
-PROJECT_SETTINGS_NAV,
-projectHref,
-isNavItemActive,
-type ProjectNavItem,
+  PROJECT_NAV,
+  PROJECT_SETTINGS_NAV,
+  projectHref,
+  isNavItemActive,
+  type ProjectNavItem,
 } from './project-nav';
+import { RefreshStatus } from './refresh-status';
 import { t } from '@/lib/i18n';
 
 function NavLink({
@@ -76,6 +77,7 @@ export function ProjectSidebar({
         ))}
       </div>
       <div className={`mt-auto pt-4 border-t border-slate-800/80 flex flex-col ${compact ? 'items-center xl:items-stretch' : ''}`}>
+        <RefreshStatus projectId={projectId} compact={compact} />
         <NavLink item={PROJECT_SETTINGS_NAV} projectId={projectId} segment={segment} compact={compact} onNavigate={onNavigate} />
       </div>
     </nav>

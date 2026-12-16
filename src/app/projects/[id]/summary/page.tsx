@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHeader, PageTabs, overviewTabs } from '@/components/shell/page-header';
@@ -12,20 +12,21 @@ import { formatRating, formatRatingCount, useStoreListing } from '@/components/s
 import { ExecutiveReport } from '@/components/executive-report';
 import { urgencyLabel } from '@/lib/review-labels';
 import {
-ShieldAlert,
-Sparkles,
-Lightbulb,
-CheckCircle2,
-AlertTriangle,
-Printer,
-Copy,
-Check, Layers,
-ArrowRight,
-ShieldCheck,
-Star,
-Users, Zap,
-Info
+  ShieldAlert,
+  Sparkles,
+  Lightbulb,
+  CheckCircle2,
+  AlertTriangle,
+  Printer,
+  Copy,
+  Check, Layers,
+  ArrowRight,
+  ShieldCheck,
+  Star,
+  Users, Zap,
+  Info
 } from 'lucide-react';
+import { useOnReviewsChanged } from '@/components/shell/refresh-status';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import { locale, percent, t } from '@/lib/i18n';
 
@@ -52,7 +53,7 @@ export default function ExecutiveSummaryPage() {
   const [endDate, setEndDate] = useState<string>('');
   const [quickDatePreset, setQuickDatePreset] = useState<'all' | '7d' | '30d' | '90d'>('30d');
 
-  useEffect(() => {
+  const load = useCallback(() => {
     fetch(`/api/projects/${projectId}/reviews`)
       .then(res => res.json())
       .then(data => {
@@ -65,6 +66,8 @@ export default function ExecutiveSummaryPage() {
         setLoading(false);
       });
   }, [projectId]);
+  useEffect(load, [load]);
+  useOnReviewsChanged(load);
 
   // Unique available versions list
   const availableVersions = useMemo(() => {

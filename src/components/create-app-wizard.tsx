@@ -104,7 +104,7 @@ function StoreRow({
 
 /**
  * Add-app flow. Step 1: type a name or paste a store link and pick the app from one list.
- * Step 2: confirm. The inbox then opens and starts fetching right away.
+ * Step 2: confirm. The app is added at once; the server fetches its first reviews in the background.
  */
 export function CreateAppWizard({ onClose }: { onClose: () => void }) {
   const router = useRouter();
@@ -178,7 +178,8 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
       });
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || t('Uygulama eklenemedi.'));
-      router.push(`/projects/${data.project.id}?onboarding=1`);
+      router.push(`/projects/${data.project.id}`);
+      onClose();
     } catch (err) {
       setError(errorMessage(err));
       setCreating(false);
@@ -324,7 +325,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                   onChange={(android) => setChosen({ ...chosen, android })}
                 />
               </div>
-              <p className="text-sm text-slate-400">{t('Ekledikten sonra uygulama değiştirilemez.')}</p>
+              <p className="text-sm text-slate-400">{t('Yorumlar ekledikten sonra arka planda gelir. Eklenen uygulama sonradan değiştirilemez.')}</p>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
             </div>
             <div className="p-5 border-t border-slate-800">
@@ -335,7 +336,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                 className="w-full h-12 rounded-xl text-base font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {creating && <Loader2 className="w-5 h-5 animate-spin" />}
-                {creating ? t('Ekleniyor…') : t('Ekle ve yorumları getir')}
+                {creating ? t('Ekleniyor…') : t('Ekle')}
               </button>
             </div>
           </>

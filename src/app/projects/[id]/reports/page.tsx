@@ -8,24 +8,25 @@ import { categoryLabel, versionLabel } from '@/lib/review-labels';
 import type { ReportPlatform } from '@/lib/monthly-reports';
 import type { AnalyzedReview } from '@/lib/types';
 import { buildExecutiveReport, monthPeriod } from '@/lib/executive-report';
+import { useOnReviewsChanged } from '@/components/shell/refresh-status';
 import { useStoreListing } from '@/components/store-ratings';
 import { ExecutiveReport } from '@/components/executive-report';
 import {
-Calendar,
-Sparkles,
-TrendingUp,
-TrendingDown,
-AlertTriangle, Copy,
-Check,
-Printer,
-RefreshCw,
-Star,
-ChevronRight,
-ShieldAlert, Target,
-Users,
-Compass,
-Layers,
-ThumbsUp
+  Calendar,
+  Sparkles,
+  TrendingUp,
+  TrendingDown,
+  AlertTriangle, Copy,
+  Check,
+  Printer,
+  RefreshCw,
+  Star,
+  ChevronRight,
+  ShieldAlert, Target,
+  Users,
+  Compass,
+  Layers,
+  ThumbsUp
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import { Card } from '@/components/ui/primitives';
@@ -68,12 +69,14 @@ export default function MonthlyReportsPage() {
 
   // The printed report covers both stores for the selected month, whatever store is on screen.
   const [allReviews, setAllReviews] = useState<AnalyzedReview[]>([]);
+  const [version, setVersion] = useState(0);
+  useOnReviewsChanged(() => setVersion((v) => v + 1));
   useEffect(() => {
     fetch(`/api/projects/${projectId}/reviews`)
       .then(r => r.json())
       .then(d => setAllReviews(d.reviews || []))
       .catch(() => {});
-  }, [projectId]);
+  }, [projectId, version]);
   const executiveReport = useMemo(
     () => (selectedMonth ? buildExecutiveReport(allReviews, monthPeriod(selectedMonth)) : null),
     [allReviews, selectedMonth]
@@ -105,7 +108,7 @@ export default function MonthlyReportsPage() {
 
   useEffect(() => {
     loadReport();
-  }, [projectId]);
+  }, [projectId, version]);
 
   const handleSelectMonth = (month: string) => {
     if (month === selectedMonth) return;

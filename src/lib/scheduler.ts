@@ -1,6 +1,4 @@
-import { isAiReady } from './ai';
-import { getBrandVoice } from './brand-voice';
-import { analyzePendingReviews, fetchReviews, NoReviewsError } from './review-pipeline';
+import { refreshApp } from './refresh-job';
 import { getProjects } from './storage';
 import type { ProjectSettings } from './types';
 
@@ -21,20 +19,6 @@ export function isDue(project: ProjectSettings, now = Date.now()): boolean {
   return now - last >= (INTERVAL_MS[frequency] ?? INTERVAL_MS.daily) && now - (lastTry.get(project.id) ?? 0) >= RETRY_AFTER_MS;
 }
 
-async function refresh(project: ProjectSettings) {
-  lastTry.set(project.id, Date.now());
-  try {
-    const { pendingCount } = await fetchReviews(project.id);
-    console.log(`[Scheduler] ${project.name}: ${pendingCount} new or edited reviews`);
-  } catch (err) {
-    if (!(err instanceof NoReviewsError)) throw err;
-  }
-  if (isAiReady()) {
-    while ((await analyzePendingReviews(project.id)).remaining > 0);
-    await getBrandVoice(project.id);
-  }
-}
-
 export function startScheduler() {
   const holder = globalThis as typeof globalThis & { __vocusScheduler?: boolean };
   if (holder.__vocusScheduler) return;
@@ -46,7 +30,8 @@ export function startScheduler() {
     running = true;
     try {
       for (const project of getProjects().filter((p) => isDue(p))) {
-        await refresh(project).catch((err) => console.warn(`[Scheduler] ${project.name}:`, err));
+        lastTry.set(project.id, Date.now());
+        await refreshApp(project.id);
       }
     } catch (err) {
       console.error('[Scheduler]', err);

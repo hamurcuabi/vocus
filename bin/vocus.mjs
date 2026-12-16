@@ -2,6 +2,7 @@
 /** Starts VoCus on this computer and opens it in the browser. */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -50,23 +51,22 @@ if (values.port) {
 
 const dataDir = path.resolve(values.data ?? path.join(os.homedir(), '.vocus'));
 const url = `http://localhost:${port}`;
-const child = spawn(process.execPath, [server], {
-  env: { ...process.env, NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1', VOCUS_DATA_DIR: dataDir },
-  stdio: ['ignore', 'ignore', 'inherit'],
-});
-child.on('exit', (code) => process.exit(code ?? 0));
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
+Object.assign(process.env, { NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1', VOCUS_DATA_DIR: dataDir });
+
+// The server runs in this process, so closing the terminal or pressing Ctrl+C always ends it.
+const print = console.log;
+console.log = console.info = () => {}; // progress notes of the server; warnings and errors still show
+createRequire(import.meta.url)(server);
 
 const deadline = Date.now() + 30_000;
 while (!(await fetch(url).then(() => true, () => false))) {
   if (Date.now() > deadline) {
     console.error('VoCus did not start.');
-    child.kill();
     process.exit(1);
   }
   await new Promise((resolve) => setTimeout(resolve, 200));
 }
-console.log(`VoCus is running at ${url}\nYour data is in ${dataDir}\nPress Ctrl+C to stop.`);
+print(`VoCus is running at ${url}\nYour data is in ${dataDir}\nPress Ctrl+C to stop.`);
 
 if (values.open) {
   const [command, args] =

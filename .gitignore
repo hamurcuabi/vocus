@@ -45,3 +45,8 @@ next-env.d.ts
 /dist/
 /desktop/node_modules/
 *.tgz
+
+# website build
+/site/node_modules/
+/site/.vitepress/dist/
+/site/.vitepress/cache/

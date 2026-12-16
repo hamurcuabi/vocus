@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { refreshApp } from '@/lib/refresh-job';
 import { redactProject } from '@/lib/secrets';
 import { getProjects, createProject } from '@/lib/storage';
 import { fetchAppIcon } from '@/lib/scraper';
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
       }
     });
 
+    void refreshApp(project.id); // the first reviews arrive in the background
     return NextResponse.json({ success: true, project: redactProject(project) });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -2,24 +2,24 @@
 
 import React, { useState } from 'react';
 import {
-ArrowLeft,
-Lightbulb,
-Loader2,
-MessageCircleReply,
-Sparkles,
-Wrench,
+  ArrowLeft,
+  Lightbulb,
+  Loader2,
+  MessageCircleReply,
+  Sparkles,
+  Wrench,
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import type { AnalyzedReview, ReviewStatus } from '@/lib/types';
 import {
-CATEGORY_TONE,
-ISSUE_TYPE_LABEL,
-STATUS_LABEL,
-STATUS_ORDER,
-URGENCY_TONE,
-categoryLabel,
-urgencyLabel,
-versionLabel,
+  CATEGORY_TONE,
+  ISSUE_TYPE_LABEL,
+  STATUS_LABEL,
+  STATUS_ORDER,
+  URGENCY_TONE,
+  categoryLabel,
+  urgencyLabel,
+  versionLabel,
 } from '@/lib/review-labels';
 import { formatDate, formatFeatureSet } from '@/lib/utils';
 import { ReplyAssistant } from './reply-assistant';
