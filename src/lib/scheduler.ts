@@ -1,4 +1,4 @@
-import { getGeminiKey } from './app-settings';
+import { isAiReady } from './ai';
 import { getBrandVoice } from './brand-voice';
 import { analyzePendingReviews, fetchReviews, NoReviewsError } from './review-pipeline';
 import { getProjects } from './storage';
@@ -29,8 +29,8 @@ async function refresh(project: ProjectSettings) {
   } catch (err) {
     if (!(err instanceof NoReviewsError)) throw err;
   }
-  if (project.aiApiKey || getGeminiKey()) {
-    while ((await analyzePendingReviews(project.id, 25, true)).remaining > 0);
+  if (isAiReady()) {
+    while ((await analyzePendingReviews(project.id)).remaining > 0);
     await getBrandVoice(project.id);
   }
 }

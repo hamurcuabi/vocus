@@ -1,5 +1,5 @@
-import { geminiGenerate } from './gemini';
-import { AnalyzedReview, AIProvider } from './types';
+import { askAi } from './ai';
+import { AnalyzedReview } from './types';
 import { PM_PERSONAS, PMPersonaId, PMPersonaDef, DeepDiveResponse } from './pm-personas';
 import { t } from './i18n';
 
@@ -9,7 +9,7 @@ export type { PMPersonaId, PMPersonaDef, DeepDiveResponse };
 export async function executePMDeepDive(
   review: AnalyzedReview,
   personaId: PMPersonaId,
-  config?: { provider?: AIProvider; apiKey?: string; model?: string; businessContext?: string }
+  config?: { businessContext?: string }
 ): Promise<DeepDiveResponse> {
   const persona = PM_PERSONAS[personaId] || PM_PERSONAS.lead_pm;
   const originalText = review.original_text || review.summary;
@@ -37,10 +37,8 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   "priorityRating": "CRITICAL_P0" | "HIGH_P1" | "MEDIUM_P2" | "LOW_P3"
 }`;
 
-  const response = await geminiGenerate({
-    apiKey: config?.apiKey,
+  const response = await askAi({
     label: 'PM Skills',
-    model: config?.model,
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     config: { responseMimeType: 'application/json' }
   });

@@ -1,32 +1,17 @@
-import { NextResponse } from 'next/server';
-import { connection } from 'next/server';
-import { checkPassword, createSession, getAppSettings, getGeminiKey, hasPassword, SESSION_COOKIE, setPassword, updateAppSettings } from '@/lib/app-settings';
+import { connection, NextResponse } from 'next/server';
+import { checkPassword, createSession, getAiSettings, getAppSettings, hasPassword, SESSION_COOKIE, setPassword, updateAppSettings } from '@/lib/app-settings';
 import { t } from '@/lib/i18n';
 
 const MIN_PASSWORD = 8;
 
 export async function GET() {
   await connection();
-  const key = getGeminiKey();
+  const ai = getAiSettings();
   return NextResponse.json({
     lang: getAppSettings().lang ?? null,
     hasPassword: hasPassword(),
-    geminiKey: key ? `••••${key.slice(-4)}` : null,
-    keyFromEnv: !getAppSettings().geminiKey && !!key,
+    ai: ai ? { provider: ai.provider, model: ai.model ?? null, baseUrl: ai.baseUrl ?? null, key: ai.apiKey ? `••••${ai.apiKey.slice(-4)}` : null, fromEnv: !getAppSettings().ai } : null,
   });
-}
-
-/** null when Google accepts the key, otherwise what is wrong with it. */
-async function keyProblem(key: string): Promise<string | null> {
-  try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', {
-      headers: { 'x-goog-api-key': key },
-      signal: AbortSignal.timeout(10_000),
-    });
-    return res.ok || res.status === 429 || res.status >= 500 ? null : t('Google bu anahtarı kabul etmedi. Kopyaladığınız anahtarı kontrol edin.');
-  } catch {
-    return t('Google’a ulaşılamadı. İnternet bağlantınızı kontrol edin.');
-  }
 }
 
 export async function PUT(req: Request) {
@@ -35,14 +20,7 @@ export async function PUT(req: Request) {
 
   if (body.lang === 'tr' || body.lang === 'en') updateAppSettings({ lang: body.lang });
 
-  if (typeof body.geminiKey === 'string') {
-    const key = body.geminiKey.trim();
-    if (key) {
-      const problem = await keyProblem(key);
-      if (problem) return fail(problem);
-    }
-    updateAppSettings({ geminiKey: key || undefined });
-  }
+  if (body.disconnectAi === true) updateAppSettings({ ai: undefined });
 
   const res = NextResponse.json({ success: true });
   if (body.newPassword !== undefined) {

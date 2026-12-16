@@ -1,7 +1,7 @@
 import type { ProjectSettings } from './types';
 
 /**
- * Project secrets (AI keys, store API keys, webhook URLs) never leave the server.
+ * Project secrets (store API keys, webhook URLs) never leave the server.
  * API responses carry a mask instead; when the settings page saves the mask back unchanged,
  * the stored value is kept.
  */
@@ -20,7 +20,6 @@ export function isMasked(value: unknown): boolean {
 /** Copy of the project safe to send to the browser. */
 export function redactProject(project: ProjectSettings): ProjectSettings {
   const p: ProjectSettings = structuredClone(project);
-  p.aiApiKey = mask(p.aiApiKey);
   if (p.webhook) p.webhook.url = mask(p.webhook.url);
   if (p.storeApis?.appStoreConnect) p.storeApis.appStoreConnect.privateKey = mask(p.storeApis.appStoreConnect.privateKey);
   if (p.storeApis?.googlePlay) p.storeApis.googlePlay.serviceAccountJson = mask(p.storeApis.googlePlay.serviceAccountJson);
@@ -30,7 +29,6 @@ export function redactProject(project: ProjectSettings): ProjectSettings {
 /** Applies a settings update, keeping stored secrets wherever the update sends back a mask. */
 export function keepMaskedSecrets(current: ProjectSettings, updates: Partial<ProjectSettings>): Partial<ProjectSettings> {
   const u: Partial<ProjectSettings> = structuredClone(updates);
-  if (isMasked(u.aiApiKey)) u.aiApiKey = current.aiApiKey;
   if (u.webhook && isMasked(u.webhook.url)) u.webhook.url = current.webhook?.url || '';
   const asc = u.storeApis?.appStoreConnect;
   if (asc && isMasked(asc.privateKey)) asc.privateKey = current.storeApis?.appStoreConnect?.privateKey;

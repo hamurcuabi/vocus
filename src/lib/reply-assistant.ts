@@ -1,7 +1,7 @@
 import { getLang } from './i18n';
-import { geminiGenerate } from './gemini';
+import { askAi } from './ai';
 import { getBrandVoice, voiceDirectives } from './brand-voice';
-import { AnalyzedReview, AIProvider } from './types';
+import { AnalyzedReview } from './types';
 import { readProjectReviews, readProjectFeedbackLogs } from './storage';
 import { computeSemanticScore } from './semantic-search';
 import { t } from './i18n';
@@ -10,7 +10,6 @@ export interface ReplyRequest {
   review: AnalyzedReview;
   projectId?: string;
   tone: 'brand' | 'professional' | 'empathetic' | 'technical' | 'concise';
-  language?: string;
 }
 
 export interface GeneratedReply {
@@ -92,8 +91,7 @@ export function findRelevantStoreReplies(
 }
 
 export async function generateStoreReply(
-  req: ReplyRequest,
-  config?: { provider?: AIProvider; apiKey?: string; model?: string }
+  req: ReplyRequest
 ): Promise<GeneratedReply> {
   const { review, tone, projectId = review.projectId || '' } = req;
   const originalText = review.original_text || review.summary;
@@ -145,11 +143,9 @@ Respond ONLY with valid JSON:
 }`;
 
   // No canned text when the AI fails: a template would claim things nobody did ("we forwarded it to our engineers").
-  const response = await geminiGenerate({
+  const response = await askAi({
     ownLanguage: true,
-    apiKey: config?.apiKey,
     label: 'Reply Assistant',
-    model: config?.model,
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
     config: { responseMimeType: 'application/json' }
   });

@@ -1,9 +1,8 @@
-import { getGeminiKey } from './app-settings';
 import { getAppContext } from './store-listing';
 import fs from 'fs';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
-import { geminiGenerate } from './gemini';
+import { askAi, isAiReady } from './ai';
 import { computeOverviewInsights } from './overview-insights';
 import { categoryLabel } from './review-labels';
 import { AnalyzedReview, ProjectSettings } from './types';
@@ -419,7 +418,6 @@ export async function generateMonthlyExecutiveBrief(
   monthReviews: AnalyzedReview[],
   platform: ReportPlatform = 'ALL'
 ): Promise<MonthlyExecutiveBrief> {
-  const apiKey = project.aiApiKey || getGeminiKey();
 
   const sampleReviews = monthReviews.slice(0, 20).map(r => ({
     rating: r.rating,
@@ -492,13 +490,10 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   ]
 }`;
 
-  if (apiKey) {
+  if (isAiReady()) {
     try {
-      const model = project.aiModel || 'gemini-2.5-flash';
-      const response = await geminiGenerate({
-        apiKey,
+      const response = await askAi({
         label: 'Monthly Reports',
-        model,
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: { responseMimeType: 'application/json' }
       });
@@ -518,7 +513,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
         };
       }
     } catch (err: any) {
-      console.warn('[Monthly Reports] Gemini generation failed, using statistical synthesis:', err.message);
+      console.warn('[Monthly Reports] AI generation failed, using statistical synthesis:', err.message);
     }
   }
 
@@ -607,7 +602,6 @@ export async function getOrGenerateMonthlyReport(
     androidPackageName: '',
     country: 'tr',
     language: 'tr',
-    aiProvider: 'gemini',
     ingestion: { frequency: 'daily', defaultDateRangeDays: 30, defaultFetchCount: 50 },
     createdAt: '',
     updatedAt: ''

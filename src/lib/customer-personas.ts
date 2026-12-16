@@ -1,11 +1,10 @@
-import { getGeminiKey } from './app-settings';
 import { t } from './i18n';
 import fs from 'fs';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { AnalyzedReview, ProjectSettings } from './types';
 import { readProjectReviews, getProjectById } from './storage';
-import { geminiGenerate } from './gemini';
+import { askAi, isAiReady } from './ai';
 import type { PersonaProfile } from './persona-profile';
 
 
@@ -763,11 +762,8 @@ export async function discoverNewPersonasWithAI(projectId: string): Promise<Cust
   const reviews = readProjectReviews(projectId);
   const existingPersonas = readProjectPersonas(projectId);
 
-  const apiKey = project?.aiApiKey || getGeminiKey();
-
-  if (apiKey && reviews.length > 0) {
+  if (isAiReady() && reviews.length > 0) {
     try {
-      const model = project?.aiModel || 'gemini-2.5-flash';
 
       const sampleReviews = reviews.slice(0, 35).map(r => ({
         text: r.original_text || r.summary,
@@ -831,10 +827,8 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   ]
 }`;
 
-      const response = await geminiGenerate({
-        apiKey,
+      const response = await askAi({
         label: 'Personas',
-        model,
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: { responseMimeType: 'application/json' }
       });
@@ -852,7 +846,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
         return merged;
       }
     } catch (err: any) {
-      console.warn('[Persona Discovery] Gemini discovery failed:', err.message);
+      console.warn('[Persona Discovery] AI discovery failed:', err.message);
     }
   }
 

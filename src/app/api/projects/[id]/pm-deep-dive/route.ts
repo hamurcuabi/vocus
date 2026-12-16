@@ -46,9 +46,6 @@ export async function POST(
     }
 
     const result = await executePMDeepDive(targetReview, persona_id as PMPersonaId, {
-      provider: project.aiProvider,
-      apiKey: project.aiApiKey,
-      model: project.aiModel,
       businessContext: await getAppContext(id)
     });
 

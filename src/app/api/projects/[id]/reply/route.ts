@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getProjectById, readProjectReviews } from '@/lib/storage';
-import { hasGeminiKey, noKeyMessage } from '@/lib/gemini';
+import { isAiReady, noAiMessage } from '@/lib/ai';
 import { generateStoreReply } from '@/lib/reply-assistant';
 import { t } from '@/lib/i18n';
 
@@ -59,24 +59,12 @@ export async function POST(
       });
     }
 
-    const reply = await generateStoreReply(
-      {
-        review,
-        projectId: id,
-        tone: tone || 'brand',
-        language: project.language || 'tr'
-      },
-      {
-        provider: project.aiProvider,
-        apiKey: project.aiApiKey,
-        model: project.aiModel
-      }
-    ).catch((err: unknown) => {
+    const reply = await generateStoreReply({ review, projectId: id, tone: tone || 'brand' }).catch((err: unknown) => {
       console.error('[API Reply] Draft failed:', err);
       return null;
     });
     if (!reply) {
-      return NextResponse.json({ success: false, error: hasGeminiKey(project.aiApiKey) ? t('AI şu an yoğun, cevap yazılamadı. Birkaç saniye sonra yeniden deneyin.') : noKeyMessage() }, { status: 503 });
+      return NextResponse.json({ success: false, error: isAiReady() ? t('AI şu an yoğun, cevap yazılamadı. Birkaç saniye sonra yeniden deneyin.') : noAiMessage() }, { status: 503 });
     }
 
     return NextResponse.json({ success: true, reply });

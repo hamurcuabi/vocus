@@ -136,8 +136,6 @@ export function addDemoApp(): boolean {
     androidPackageName: '',
     country: 'tr',
     language: 'tr',
-    aiProvider: 'gemini',
-    aiModel: 'gemini-2.5-flash',
     ingestion: { frequency: 'manual', defaultDateRangeDays: 30, defaultFetchCount: 50 },
   });
   const reviews = SAMPLES.map(([daysAgo, platform, app_version, rating, category, urgency, tr, en], i): AnalyzedReview => {
@@ -159,6 +157,7 @@ export function addDemoApp(): boolean {
       status: 'OPEN',
       is_analyzed: true,
       analysis_status: 'ANALYZED',
+      engine_type: 'AI', // written by hand, but complete like an AI analysis
     };
   });
   saveProjectReviews(DEMO_ID, reviews);

@@ -1,5 +1,4 @@
-import { getGeminiKey } from './app-settings';
-import { geminiGenerate, noKeyMessage } from './gemini';
+import { askAi, isAiReady, noAiMessage } from './ai';
 import { CustomerPersona, localizePersona, readProjectPersonas } from './customer-personas';
 import { topicBrief, type ChatTopic } from './chat-topic';
 import { profileBrief } from './persona-profile';
@@ -56,7 +55,6 @@ export async function runFocusGroupSimulation(
     androidPackageName: '',
     country: 'tr',
     language: 'tr',
-    aiProvider: 'gemini',
     ingestion: { frequency: 'daily', defaultDateRangeDays: 30, defaultFetchCount: 50 },
     createdAt: '',
     updatedAt: ''
@@ -66,16 +64,12 @@ export async function runFocusGroupSimulation(
   const personas = selectedPersonaIds && selectedPersonaIds.length > 0
     ? allPersonas.filter(p => selectedPersonaIds.includes(p.id))
     : allPersonas;
+  if (!isAiReady()) throw new Error(noAiMessage());
 
-  const apiKey = project.aiApiKey || getGeminiKey();
-  if (!apiKey) throw new Error(noKeyMessage());
+  try {
 
-  if (apiKey) {
-    try {
-      const model = project.aiModel || 'gemini-2.5-flash';
-
-      const appContext = await getAppContext(projectId);
-      const prompt = `Sen Mobil Ürün Yönetimi ve Sentetik Kullanıcı Araştırmaları (Synthetic Focus Group) Direktörüsün.
+    const appContext = await getAppContext(projectId);
+    const prompt = `Sen Mobil Ürün Yönetimi ve Sentetik Kullanıcı Araştırmaları (Synthetic Focus Group) Direktörüsün.
 Aşağıda yer alan ${project.name} mobil uygulamasına eklenecek yeni ürün özelliği / politika değişikliğini ${personas.length} farklı müşteri personasına sunarak bir SANAL ODAK GRUP SİMÜLASYONU (Customer Digital Twins Simulation) gerçekleştireceksin.
 
 ŞİRKET / PROJE:
@@ -89,11 +83,11 @@ Detaylar: "${proposalDetails}"
 TEST EDİLECEK ${personas.length} MÜŞTERİ PERSONASI:
 ${personas.map(p => `
 - ID: ${p.id}
-  İsim: ${p.name} (${p.age} yaş, ${p.occupation}, ${p.segmentTitle})
-  Kişisel profil: ${profileBrief(p)}
-  Karakter & Alışkanlıklar: ${p.description}
-  Hassasiyetler: Ücretler=${p.sensitivities.feesAndPricing}, Arayüz Sürtünmesi=${p.sensitivities.uiFriction}, Destek=${p.sensitivities.supportAccessibility}
-  Sistem Rolü: ${p.systemPrompt}
+İsim: ${p.name} (${p.age} yaş, ${p.occupation}, ${p.segmentTitle})
+Kişisel profil: ${profileBrief(p)}
+Karakter & Alışkanlıklar: ${p.description}
+Hassasiyetler: Ücretler=${p.sensitivities.feesAndPricing}, Arayüz Sürtünmesi=${p.sensitivities.uiFriction}, Destek=${p.sensitivities.supportAccessibility}
+Sistem Rolü: ${p.systemPrompt}
 `).join('\n')}
 
 GÖREV:
@@ -131,63 +125,60 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   ]
 }`;
 
-      const ask = () => geminiGenerate({
-        apiKey,
-        label: 'Simulation',
-        model,
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        config: { responseMimeType: 'application/json' }
-      });
-      // Busy spells usually pass in seconds, and the user is watching the personas think meanwhile.
-      const response = await ask().catch(async (err: unknown) => {
-        if ((err as { status?: number })?.status !== 503) throw err;
-        await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
-        return ask();
-      });
+    const ask = () => askAi({
+      label: 'Simulation',
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      config: { responseMimeType: 'application/json' }
+    });
+    // Busy spells usually pass in seconds, and the user is watching the personas think meanwhile.
+    const response = await ask().catch(async (err: unknown) => {
+      if ((err as { status?: number })?.status !== 503) throw err;
+      await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
+      return ask();
+    });
 
-      const parsed = JSON.parse(response.text || '{}');
-      if (parsed.personaResults && Array.isArray(parsed.personaResults)) {
-        const enrichedPersonaResults: PersonaSimulationResult[] = personas.map(p => {
-          const match = parsed.personaResults.find((r: any) => r.personaId === p.id) || {};
-          return {
-            personaId: p.id,
-            personaName: p.name,
-            personaAvatar: p.avatar,
-            segmentTitle: p.segmentTitle,
-            sentimentScore: Number(match.sentimentScore) || (match.verdict === 'HIGH_CHURN_RISK' ? 1 : 3),
-            verdict: match.verdict || (match.sentimentScore <= 1 ? 'HIGH_CHURN_RISK' : match.sentimentScore >= 4 ? 'POSITIVE' : 'NEUTRAL'),
-            reactionQuote: match.reactionQuote || '',
-            pros: Array.isArray(match.pros) ? match.pros : [],
-            cons: Array.isArray(match.cons) ? match.cons : [],
-            churnProbabilityPct: Number(match.churnProbabilityPct) || 25,
-            conditionalDemand: match.conditionalDemand || ''
-          };
-        });
-
-        const avgScore = Number((enrichedPersonaResults.reduce((s, r) => s + r.sentimentScore, 0) / enrichedPersonaResults.length).toFixed(1));
-        const avgAcceptance = Math.round((enrichedPersonaResults.filter(r => r.sentimentScore >= 3).length / enrichedPersonaResults.length) * 100);
-
+    const parsed = JSON.parse(response.text || '{}');
+    if (parsed.personaResults && Array.isArray(parsed.personaResults)) {
+      const enrichedPersonaResults: PersonaSimulationResult[] = personas.map(p => {
+        const match = parsed.personaResults.find((r: any) => r.personaId === p.id) || {};
         return {
-          id: `sim_${Date.now()}`,
-          projectId,
-          proposalTitle,
-          proposalDetails,
-          overallScore: Number(parsed.overallScore) || avgScore,
-          projectedRatingDelta: Number(parsed.projectedRatingDelta) || Number((avgScore - 3.5).toFixed(1)),
-          acceptanceRatePct: Number(parsed.acceptanceRatePct) || avgAcceptance,
-          churnRiskLevel: parsed.churnRiskLevel || (avgScore < 2.5 ? 'CRITICAL' : avgScore < 3.2 ? 'HIGH' : 'LOW'),
-          highestRiskSegment: parsed.highestRiskSegment || enrichedPersonaResults.sort((a, b) => b.churnProbabilityPct - a.churnProbabilityPct)[0]?.segmentTitle || '',
-          executiveSummary: parsed.executiveSummary || '',
-          personaResults: enrichedPersonaResults,
-          unintendedConsequences: parsed.unintendedConsequences || [],
-          pmActionableAdvice: parsed.pmActionableAdvice || [],
-          simulatedAt: new Date().toISOString(),
-          isAiGenerated: true
+          personaId: p.id,
+          personaName: p.name,
+          personaAvatar: p.avatar,
+          segmentTitle: p.segmentTitle,
+          sentimentScore: Number(match.sentimentScore) || (match.verdict === 'HIGH_CHURN_RISK' ? 1 : 3),
+          verdict: match.verdict || (match.sentimentScore <= 1 ? 'HIGH_CHURN_RISK' : match.sentimentScore >= 4 ? 'POSITIVE' : 'NEUTRAL'),
+          reactionQuote: match.reactionQuote || '',
+          pros: Array.isArray(match.pros) ? match.pros : [],
+          cons: Array.isArray(match.cons) ? match.cons : [],
+          churnProbabilityPct: Number(match.churnProbabilityPct) || 25,
+          conditionalDemand: match.conditionalDemand || ''
         };
-      }
-    } catch (err: any) {
-      console.warn('[Focus Group Simulation] Gemini call failed:', err.message);
+      });
+
+      const avgScore = Number((enrichedPersonaResults.reduce((s, r) => s + r.sentimentScore, 0) / enrichedPersonaResults.length).toFixed(1));
+      const avgAcceptance = Math.round((enrichedPersonaResults.filter(r => r.sentimentScore >= 3).length / enrichedPersonaResults.length) * 100);
+
+      return {
+        id: `sim_${Date.now()}`,
+        projectId,
+        proposalTitle,
+        proposalDetails,
+        overallScore: Number(parsed.overallScore) || avgScore,
+        projectedRatingDelta: Number(parsed.projectedRatingDelta) || Number((avgScore - 3.5).toFixed(1)),
+        acceptanceRatePct: Number(parsed.acceptanceRatePct) || avgAcceptance,
+        churnRiskLevel: parsed.churnRiskLevel || (avgScore < 2.5 ? 'CRITICAL' : avgScore < 3.2 ? 'HIGH' : 'LOW'),
+        highestRiskSegment: parsed.highestRiskSegment || enrichedPersonaResults.sort((a, b) => b.churnProbabilityPct - a.churnProbabilityPct)[0]?.segmentTitle || '',
+        executiveSummary: parsed.executiveSummary || '',
+        personaResults: enrichedPersonaResults,
+        unintendedConsequences: parsed.unintendedConsequences || [],
+        pmActionableAdvice: parsed.pmActionableAdvice || [],
+        simulatedAt: new Date().toISOString(),
+        isAiGenerated: true
+      };
     }
+  } catch (err: any) {
+    console.warn('[Focus Group Simulation] AI call failed:', err.message);
   }
 
   // No rule-based stand-in: it would put made-up reactions in the personas' mouths.
@@ -205,10 +196,8 @@ export async function chatWithCustomerPersona(
   topic?: ChatTopic | null
 ): Promise<string> {
   const project = getProjectById(projectId);
-  const apiKey = project?.aiApiKey || getGeminiKey();
 
   // No canned answer on failure: it would be saved and read as something the persona said.
-  const model = project?.aiModel || 'gemini-2.5-flash';
 
   const systemInstruction = `${persona.systemPrompt}
 Kişisel profilin: ${profileBrief(persona)}
@@ -230,10 +219,8 @@ Görevin:
     }
   ];
 
-  const response = await geminiGenerate({
-    apiKey,
+  const response = await askAi({
     label: 'Simulation',
-    model,
     contents,
     config: {
       systemInstruction

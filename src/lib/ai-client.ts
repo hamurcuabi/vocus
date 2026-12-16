@@ -1,16 +1,10 @@
-import { getGeminiKey } from './app-settings';
-import { geminiGenerate } from './gemini';
-import { RawReview, AnalyzedReview, AIProvider } from './types';
+import { askAi, isAiReady } from './ai';
+import { RawReview, AnalyzedReview } from './types';
 import { GENERAL_AREA, findReviewTopic, hasKeyword } from './review-topics';
 import { getLang, t } from './i18n';
 
 
 export interface AIInferenceConfig {
-  /** Throw when the AI cannot answer, instead of falling back to keyword rules. */
-  aiOnly?: boolean;
-  provider?: AIProvider;
-  model?: string;
-  apiKey?: string;
   projectId?: string;
   businessContext?: string;
 }
@@ -77,8 +71,9 @@ export function analyzeReviewOffline(review: RawReview): AnalyzedReview {
 }
 
 /**
- * Universal AI Batch Analyzer:
- * Analyses reviews with Gemini using the review text, the project's own business context and
+ * Analyzes a batch. A busy AI throws, so the reviews stay waiting; keyword labels are only for
+ * installations with no AI connected.
+ * Analyses reviews with AI using the review text, the project's own business context and
  * past human corrections. Never uses the customer's source code or internal documents.
  * Strictly forbids echoing raw user text into PM Takeaway or Dev Insight.
  */
@@ -87,37 +82,29 @@ export async function analyzeReviewsBatch(
   config?: AIInferenceConfig
 ): Promise<AnalyzedReview[]> {
   if (!reviews || reviews.length === 0) return [];
-
-  const apiKey = config?.apiKey || getGeminiKey();
   const projectId = config?.projectId || '';
   const customContext = config?.businessContext || '';
 
-  // If Gemini API is available, perform batch LLM synthesis
-  if (apiKey) {
-    try {
-      let modelName = config?.model || 'gemini-2.5-flash';
-      if (modelName === 'gemini-1.5-flash' || modelName === 'gemini-2.0-flash') {
-        modelName = 'gemini-2.5-flash';
-      }
+  if (!isAiReady()) return reviews.map(analyzeReviewOffline);
 
-      // Load human Feedback / Triage Learning History
-      const { readProjectFeedbackLogs } = await import('./storage');
-      const feedbackLogs = readProjectFeedbackLogs(projectId);
-      const triageCorrections = feedbackLogs
-        .filter(f => ['CATEGORY_CORRECTION', 'URGENCY_CORRECTION', 'DEV_COMPONENT_CORRECTION'].includes(f.feedback_type))
-        .slice(0, 8); // Top 8 most recent human corrections
+  // Load human Feedback / Triage Learning History
+  const { readProjectFeedbackLogs } = await import('./storage');
+  const feedbackLogs = readProjectFeedbackLogs(projectId);
+  const triageCorrections = feedbackLogs
+    .filter(f => ['CATEGORY_CORRECTION', 'URGENCY_CORRECTION', 'DEV_COMPONENT_CORRECTION'].includes(f.feedback_type))
+    .slice(0, 8); // Top 8 most recent human corrections
 
-      const humanFeedbackSection = triageCorrections.length > 0
-        ? `\nÖĞRENİLMİŞ İNSAN DÜZELTMELERİ & GEÇMİŞ HATALARDAN ÇIKARILAN DERSLER (FEW-SHOT TRIAGE MEMORY):
+  const humanFeedbackSection = triageCorrections.length > 0
+    ? `\nÖĞRENİLMİŞ İNSAN DÜZELTMELERİ & GEÇMİŞ HATALARDAN ÇIKARILAN DERSLER (FEW-SHOT TRIAGE MEMORY):
 Bu kurallar daha önce bir ürün yöneticisi/yazılımcı tarafından yapılan manuel düzeltmelerden çıkarılmıştır, bu örnekleri kesinlikle dikkate al:
 ` + triageCorrections.map(c => 
-          `- Yorum: "${c.user_review_text?.slice(0, 100)}..." (Puan: ${c.user_rating}★)
+      `- Yorum: "${c.user_review_text?.slice(0, 100)}..." (Puan: ${c.user_rating}★)
    -> Düzeltme Tipi: ${c.feedback_type}
    -> Yapay Zeka Hatalı Değeri: "${c.original_value}" ===> İnsanın Düzelttiği Doğru Değer: "${c.corrected_value}"`
-        ).join('\n') + '\n'
-        : '';
+    ).join('\n') + '\n'
+    : '';
 
-      const prompt = `Sen kıdemli bir Mobil Ürün Yöneticisi (Lead PM) ve mobil teknik lidersin.
+  const prompt = `Sen kıdemli bir Mobil Ürün Yöneticisi (Lead PM) ve mobil teknik lidersin.
 Aşağıda incelenen mobil uygulamanın özel bağlamı (Business Context), insan geri bildirimlerinden öğrenilen kurallar ve analiz edilecek gerçek kullanıcı yorumları bulunmaktadır.
 
 ${customContext ? `ÖZEL PROJE VE ŞİRKET BAĞLAMI (BUSINESS CONTEXT):\n${customContext}\n` : ''}
@@ -181,60 +168,51 @@ ${JSON.stringify(reviews.map((r) => ({
 })), null, 2)}
 `;
 
-      const { text: responseText } = await geminiGenerate({
-        apiKey,
-        model: modelName,
-        contents: prompt,
-        config: { responseMimeType: 'application/json' },
-        label: 'AI Batch Analyzer',
-      });
+  const { text: responseText } = await askAi({
+    contents: prompt,
+    config: { responseMimeType: 'application/json' },
+    label: 'AI Batch Analyzer',
+  });
 
-      const parsedResults: any[] = JSON.parse(responseText);
+  const parsedResults: any[] = JSON.parse(responseText);
 
-      if (Array.isArray(parsedResults) && parsedResults.length > 0) {
-        const resultMap = new Map(parsedResults.map(p => [p.review_id, p]));
+  if (Array.isArray(parsedResults) && parsedResults.length > 0) {
+    const resultMap = new Map(parsedResults.map(p => [p.review_id, p]));
 
-        return reviews.map(raw => {
-          const llm = resultMap.get(raw.review_id);
+    return reviews.map(raw => {
+      const llm = resultMap.get(raw.review_id);
 
-          if (!llm) {
-            // Fallback for single missing item in LLM response
-            return analyzeReviewOffline(raw);
-          }
-
-          return {
-            review_id: raw.review_id,
-            platform: raw.platform,
-            app_version: raw.app_version || 'unknown',
-            rating: raw.rating,
-            primary_category: llm.primary_category || (raw.rating >= 4 ? 'PRAISE' : 'UX_UI_ISSUE'),
-            secondary_tags: Array.isArray(llm.secondary_tags) ? llm.secondary_tags : [],
-            sentiment: llm.sentiment || (raw.rating >= 4 ? 'POSITIVE' : 'NEGATIVE'),
-            urgency_score: llm.urgency_score || (raw.rating <= 2 ? 4 : 1),
-            summary: llm.summary || raw.text,
-            pm_insight: {
-              key_takeaway: llm.pm_insight?.key_takeaway || '',
-              feature_opportunity: llm.pm_insight?.feature_opportunity || null
-            },
-            dev_insight: {
-              issue_type: llm.dev_insight?.issue_type || (raw.rating <= 2 ? 'Functional Bug' : 'None'),
-              suspected_component: llm.dev_insight?.suspected_component || t(findReviewTopic(raw.text)?.area || GENERAL_AREA),
-              reproduction_hint: llm.dev_insight?.reproduction_hint || '',
-              recommended_action: llm.dev_insight?.recommended_action || ''
-            },
-            user_name: raw.user_name,
-            original_text: raw.text,
-            date: raw.date,
-            engine_type: 'GEMINI_DEEP'
-          };
-        });
+      if (!llm) {
+        // Fallback for single missing item in LLM response
+        return analyzeReviewOffline(raw);
       }
-    } catch (llmErr) {
-      if (config?.aiOnly) throw llmErr;
-      console.warn('[AI Batch Analyzer] Gemini LLM inference failed, gracefully falling back to deterministic analyzer:', llmErr);
-    }
-  }
 
-  // Graceful offline fallback
-  return reviews.map(analyzeReviewOffline);
+      return {
+        review_id: raw.review_id,
+        platform: raw.platform,
+        app_version: raw.app_version || 'unknown',
+        rating: raw.rating,
+        primary_category: llm.primary_category || (raw.rating >= 4 ? 'PRAISE' : 'UX_UI_ISSUE'),
+        secondary_tags: Array.isArray(llm.secondary_tags) ? llm.secondary_tags : [],
+        sentiment: llm.sentiment || (raw.rating >= 4 ? 'POSITIVE' : 'NEGATIVE'),
+        urgency_score: llm.urgency_score || (raw.rating <= 2 ? 4 : 1),
+        summary: llm.summary || raw.text,
+        pm_insight: {
+          key_takeaway: llm.pm_insight?.key_takeaway || '',
+          feature_opportunity: llm.pm_insight?.feature_opportunity || null
+        },
+        dev_insight: {
+          issue_type: llm.dev_insight?.issue_type || (raw.rating <= 2 ? 'Functional Bug' : 'None'),
+          suspected_component: llm.dev_insight?.suspected_component || t(findReviewTopic(raw.text)?.area || GENERAL_AREA),
+          reproduction_hint: llm.dev_insight?.reproduction_hint || '',
+          recommended_action: llm.dev_insight?.recommended_action || ''
+        },
+        user_name: raw.user_name,
+        original_text: raw.text,
+        date: raw.date,
+        engine_type: 'AI'
+      };
+    });
+  }
+  throw new Error('The AI answer was not a list of reviews.');
 }

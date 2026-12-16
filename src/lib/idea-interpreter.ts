@@ -1,5 +1,4 @@
-import { getGeminiKey } from './app-settings';
-import { geminiGenerate } from './gemini';
+import { askAi, isAiReady } from './ai';
 import { getProjectById } from './storage';
 
 /** A rough idea typed by the user, tidied up before it is shown to the personas. */
@@ -24,8 +23,7 @@ function asWritten(text: string): InterpretedIdea {
 export async function interpretIdea(projectId: string, rawText: string): Promise<InterpretedIdea> {
   const text = rawText.trim();
   const project = getProjectById(projectId);
-  const apiKey = project?.aiApiKey || getGeminiKey();
-  if (!apiKey) return asWritten(text);
+  if (!isAiReady()) return asWritten(text);
 
   const prompt = `Bir ürün ekibi üyesi, mobil uygulaması için aklındaki değişikliği gelişigüzel yazdı. Bu metni müşterilere sunulabilecek net bir öneriye çevir.
 
@@ -46,9 +44,7 @@ JSON olarak yanıt ver:
 { "title": "En fazla 10 kelimelik başlık", "details": "1-4 cümlelik net açıklama", "assumptions": ["..."], "question": "" }`;
 
   try {
-    const { text: out } = await geminiGenerate({
-      apiKey,
-      model: project?.aiModel || 'gemini-2.5-flash',
+    const { text: out } = await askAi({
       contents: prompt,
       config: { responseMimeType: 'application/json' },
       label: 'Idea interpreter',

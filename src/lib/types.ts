@@ -15,8 +15,6 @@ export type UrgencyScore = 1 | 2 | 3 | 4 | 5;
 
 export type ReviewStatus = 'OPEN' | 'REVIEWED' | 'SOLVED' | 'IGNORED';
 
-export type AIProvider = 'gemini' | 'openai' | 'claude' | 'groq' | 'deepseek' | 'ollama' | 'rule_based';
-
 export interface WebhookConfig {
   enabled: boolean;
   url: string; // Slack or Discord incoming webhook url
@@ -75,9 +73,6 @@ export interface ProjectSettings {
   androidPackageName: string;
   country: string;
   language: string;
-  aiProvider: AIProvider;
-  aiApiKey?: string;
-  aiModel?: string; // e.g. "gemini-1.5-flash", "gpt-4o-mini"
   webhook?: WebhookConfig;
   ingestion: IngestionSchedule;
   storeApis?: OfficialStoreApiConfig; // Official Store APIs (App Store Connect & Google Play)
@@ -148,7 +143,7 @@ export interface AnalyzedReview {
   // AI Analysis Lifecycle & Origin
   is_analyzed?: boolean;
   analysis_status?: 'ANALYZED' | 'PENDING' | 'ANALYZING' | 'UNCHANGED_CACHED';
-  engine_type?: 'GEMINI_DEEP' | 'HEURISTIC';
+  engine_type?: 'AI' | 'HEURISTIC';
 }
 
 export interface PipelineStats {

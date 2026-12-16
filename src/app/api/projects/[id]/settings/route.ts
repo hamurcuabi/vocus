@@ -5,8 +5,6 @@ import { t } from '@/lib/i18n';
 
 // Which app this is never changes after it is added: its reviews and reports belong to it.
 const IDENTITY_FIELDS = ['id', 'name', 'description', 'icon', 'iosAppId', 'androidPackageName', 'createdAt'];
-// The AI runs on our own key (GEMINI_API_KEY); customers neither see nor choose it.
-const INTERNAL_FIELDS = ['aiProvider', 'aiApiKey', 'aiModel'];
 
 export async function GET(
   req: Request,
@@ -33,7 +31,7 @@ export async function PUT(
     const updates = { ...body };
     // The page sends only what it can edit; keep the rest, such as the time of the last fetch.
     if (updates.ingestion) updates.ingestion = { ...current.ingestion, ...updates.ingestion };
-    for (const field of [...IDENTITY_FIELDS, ...INTERNAL_FIELDS]) delete updates[field];
+    for (const field of IDENTITY_FIELDS) delete updates[field];
     if (!current.icon?.startsWith('http')) {
       const { fetchAppIcon } = await import('@/lib/scraper');
       const icon = await fetchAppIcon(current.iosAppId, current.androidPackageName, current.country || 'tr');

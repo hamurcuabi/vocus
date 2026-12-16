@@ -7,7 +7,7 @@ import gplay from 'google-play-scraper';
 // @ts-expect-error -- package ships without type definitions
 import appStore from 'app-store-scraper';
 import { brandName, pairStoreResults, type AppCandidate } from './app-match';
-import { geminiGenerate } from './gemini';
+import { askAi } from './ai';
 import { runScraper } from './scraper';
 import { getProjectById, readProjectReviews } from './storage';
 import { fetchStorePages, getStoreListing } from './store-listing';
@@ -199,9 +199,7 @@ const draft = { name: text, summary: text, idea: text };
 async function askList<T>(projectId: string, label: string, item: Schema, prompt: string): Promise<T[]> {
   const project = getProjectById(projectId);
   const ask = async () => {
-    const answer = await geminiGenerate({
-      apiKey: project?.aiApiKey,
-      model: project?.aiModel,
+    const answer = await askAi({
       label,
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: object({ items: list(item) }), temperature: 0 },

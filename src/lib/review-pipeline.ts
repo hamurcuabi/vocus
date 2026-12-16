@@ -1,6 +1,6 @@
 import { analyzeReviewOffline, analyzeReviewsBatch } from './ai-client';
 import { runScraper } from './scraper';
-import { getProjectById, keepReviewHistory, readProjectReviews, saveProjectReviews, updateProject } from './storage';
+import { getProjectById, getProjects, keepReviewHistory, readProjectReviews, saveProjectReviews, updateProject } from './storage';
 import { getAppContext } from './store-listing';
 import { sendWebhookAlert } from './webhook';
 import type { AnalyzedReview, RawReview } from './types';
@@ -178,13 +178,11 @@ async function fetchNow(id: string, options: FetchOptions) {
 const isPending = (r: AnalyzedReview) => !r.is_analyzed || r.analysis_status === 'PENDING';
 
 /**
- * Analyzes up to `batchSize` waiting reviews.
- * With `aiOnly`, a busy AI throws and the reviews stay waiting, instead of getting keyword-based labels.
+ * Analyzes up to `batchSize` waiting reviews. When the AI is busy it throws and the reviews stay waiting.
  */
-export const analyzePendingReviews = (id: string, batchSize = 25, aiOnly = false) =>
-  inTurn(id, () => analyzeNow(id, batchSize, aiOnly));
+export const analyzePendingReviews = (id: string, batchSize = 25) => inTurn(id, () => analyzeNow(id, batchSize));
 
-async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
+async function analyzeNow(id: string, batchSize: number) {
   const project = getProjectById(id);
   if (!project) throw new Error(t('Uygulama bulunamadı.'));
 
@@ -205,12 +203,8 @@ async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
       app_version: r.app_version,
     })),
     {
-      provider: project.aiProvider,
-      model: project.aiModel,
-      apiKey: project.aiApiKey,
       projectId: project.id,
       businessContext: await getAppContext(id),
-      aiOnly,
     }
   );
   if (!getProjectById(id)) throw new Error(t('Uygulama bulunamadı.'));
@@ -239,4 +233,15 @@ async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
   await sendWebhookAlert(completed, project); // sends only urgent ones, and only when switched on
 
   return { processed: batch.length, remaining: pending.length - batch.length, totalPending: pending.length };
+}
+
+/** After an AI is connected: reviews that only have keyword labels wait for a real analysis. */
+export async function requeueKeywordReviews() {
+  for (const { id } of getProjects()) {
+    await inTurn(id, async () => {
+      const reviews = readProjectReviews(id);
+      if (!reviews.some((r) => r.engine_type === 'HEURISTIC' && r.is_analyzed)) return;
+      saveProjectReviews(id, reviews.map((r) => (r.engine_type === 'HEURISTIC' ? { ...r, is_analyzed: false, analysis_status: 'PENDING' as const } : r)));
+    });
+  }
 }

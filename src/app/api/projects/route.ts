@@ -43,9 +43,6 @@ export async function POST(req: Request) {
       androidPackageName: body.androidPackageName || '',
       country: body.country || 'tr',
       language: body.language || 'tr',
-      aiProvider: body.aiProvider || 'gemini',
-      aiApiKey: body.aiApiKey || '',
-      aiModel: body.aiModel || 'gemini-2.5-flash',
       ingestion: {
         frequency: body.ingestion?.frequency || 'daily',
         defaultDateRangeDays: body.ingestion?.defaultDateRangeDays || 14,

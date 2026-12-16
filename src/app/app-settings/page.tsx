@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AiConnection, type ConnectedAi } from '@/components/ai-connection';
 import { changeLanguage } from '@/components/shell/app-gate';
 import { useToast } from '@/components/toast-provider';
 import { getLang, t } from '@/lib/i18n';
@@ -9,8 +10,7 @@ import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 
 interface Settings {
   hasPassword: boolean;
-  geminiKey: string | null;
-  keyFromEnv: boolean;
+  ai: ConnectedAi | null;
 }
 
 const INPUT = 'w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
@@ -52,7 +52,6 @@ export default function AppSettingsPage() {
   const { showError, showSuccess } = useToast();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
-  const [key, setKey] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [theme, setTheme] = useState<ThemeChoice>(getThemeChoice);
@@ -76,7 +75,6 @@ export default function AppSettingsPage() {
         showError(t('Kaydedilemedi'), data.error);
         return;
       }
-      setKey('');
       setCurrentPassword('');
       setNewPassword('');
       showSuccess(done);
@@ -121,30 +119,10 @@ export default function AppSettingsPage() {
       </Section>
 
       <Section
-        title={t('AI anahtarı')}
-        description={t('Yorum analizi, cevap taslağı, Özellik Lab ve Müşteri Lab için Google Gemini anahtarı gerekir. Anahtar yalnızca bu bilgisayarda saklanır; bu özellikler çalışırken yorum metinleri Google’a gönderilir.')}
+        title={t('AI bağlantısı')}
+        description={t('Yorum analizi, cevap taslağı, Özellik Lab ve Müşteri Lab için gerekir. Bu özellikler çalışırken yorum metinleri seçtiğiniz AI’a gönderilir. Anahtar yalnızca bu bilgisayarda saklanır.')}
       >
-        {settings.geminiKey && (
-          <p className="text-sm text-slate-300">
-            {settings.keyFromEnv ? t('.env.local dosyasındaki anahtar kullanılıyor: {0}', settings.geminiKey) : t('Kayıtlı anahtar: {0}', settings.geminiKey)}
-          </p>
-        )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            save({ geminiKey: key }, t('Anahtar kaydedildi'));
-          }}
-          className="flex flex-col sm:flex-row gap-3"
-        >
-          <input type="password" autoComplete="off" aria-label={t('Gemini anahtarı')} placeholder={t('Gemini anahtarı')} value={key} onChange={(e) => setKey(e.target.value)} className={INPUT} />
-          <button type="submit" disabled={busy || !key.trim()} className={PRIMARY}>{t('Kaydet')}</button>
-          {settings.geminiKey && !settings.keyFromEnv && (
-            <button type="button" disabled={busy} onClick={() => save({ geminiKey: '' }, t('Anahtar silindi'))} className={SECONDARY}>{t('Sil')}</button>
-          )}
-        </form>
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-emerald-400 hover:underline">
-          {t('Ücretsiz anahtar al')} <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+        <AiConnection connected={settings.ai} onChange={load} onDisconnect={() => save({ disconnectAi: true }, t('AI bağlantısı kaldırıldı'))} />
       </Section>
 
       <Section

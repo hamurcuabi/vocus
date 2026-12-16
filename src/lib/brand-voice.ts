@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import fs from 'fs';
 import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
-import { geminiGenerate, hasGeminiKey } from './gemini';
+import { askAi, isAiReady } from './ai';
 import { getProjectById, readProjectFeedbackLogs, readProjectReviews } from './storage';
 import { t } from './i18n';
 
@@ -100,9 +100,7 @@ function countFacts(texts: string[]) {
 
 async function learn(projectId: string, corpus: Corpus): Promise<LearnedVoice> {
   const project = getProjectById(projectId);
-  const { text } = await geminiGenerate({
-    apiKey: project?.aiApiKey,
-    model: project?.aiModel,
+  const { text } = await askAi({
     label: 'Brand voice',
     config: { responseMimeType: 'application/json' },
     contents: `Aşağıda bir markanın uygulama mağazasındaki yorumlara verdiği gerçek cevaplar var. Bu markanın cevap dilini çıkar.
@@ -160,7 +158,7 @@ const running = new Map<string, Promise<LearnedVoice | null>>();
 export async function getBrandVoice(projectId: string): Promise<LearnedVoice | null> {
   if (!getProjectById(projectId)) return null;
   const known = readVoice(projectId);
-  if (!hasGeminiKey(getProjectById(projectId)?.aiApiKey)) return known;
+  if (!isAiReady()) return known;
   const corpus = collectReplies(projectId);
   if (corpus.store.length + corpus.team.length < MIN_REPLIES || known?.fingerprint === corpus.fingerprint) return known;
 
@@ -180,7 +178,7 @@ export async function getBrandVoice(projectId: string): Promise<LearnedVoice | n
 export async function getVoiceStatus(projectId: string): Promise<VoiceStatus> {
   const voice = await getBrandVoice(projectId);
   const corpus = collectReplies(projectId);
-  return { voice, available: corpus.store.length + corpus.team.length, required: MIN_REPLIES, aiReady: hasGeminiKey(getProjectById(projectId)?.aiApiKey) };
+  return { voice, available: corpus.store.length + corpus.team.length, required: MIN_REPLIES, aiReady: isAiReady() };
 }
 
 /** Instructions for the reply prompt. */

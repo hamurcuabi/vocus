@@ -23,7 +23,8 @@
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
     "desktop": "npm --prefix desktop start",
-    "desktop:build": "npm run build && npm --prefix desktop run build"
+    "desktop:build": "npm run build && npm --prefix desktop run build",
+    "test": "tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@google/genai": "^2.28.0",

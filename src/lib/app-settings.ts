@@ -1,13 +1,14 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import type { AiSettings } from './ai-providers';
 import { DATA_DIR } from './data-dir';
 import { setServerLang, type Lang } from './i18n';
 
 /** Settings of this installation, as opposed to one app's settings. Server only. */
 interface AppSettings {
   lang?: Lang;
-  geminiKey?: string;
+  ai?: AiSettings;
   password?: { salt: string; hash: string };
   /** Signs the login cookie. Replaced when the password changes, which signs everyone out. */
   sessionSecret?: string;
@@ -44,7 +45,11 @@ export function updateAppSettings(updates: Partial<AppSettings>) {
 
 setServerLang(() => getAppSettings().lang ?? 'tr');
 
-export const getGeminiKey = () => getAppSettings().geminiKey || process.env.GEMINI_API_KEY || undefined;
+/** The connected AI. GEMINI_API_KEY in the environment works without opening the settings. */
+export function getAiSettings(): AiSettings | undefined {
+  const key = process.env.GEMINI_API_KEY;
+  return getAppSettings().ai ?? (key ? { provider: 'gemini', apiKey: key } : undefined);
+}
 
 // --- Password ---------------------------------------------------------------
 
