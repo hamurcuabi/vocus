@@ -5,15 +5,16 @@ import "./globals.css";
 import { AppFrame } from "@/components/shell/app-frame";
 import { AppGate } from "@/components/shell/app-gate";
 import { ToastProvider } from "@/components/toast-provider";
+import { t } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: "VoCus",
-  description: "App Store and Google Play reviews, turned into product decisions.",
+  get description() { return t('App Store and Google Play reviews, turned into product decisions.'); },
 };
 
 // Runs before first paint so the language is known and the saved theme is applied without a flash of the dark theme.
 // Also prints in the light theme: dark text on white paper, whatever the screen theme is.
-const themeInitScript = `(function(){var r=document.documentElement;try{var l=localStorage.getItem('vocus-lang')||navigator.language;r.lang=/^tr/i.test(l)?'tr':'en';var t=localStorage.getItem('vocus-theme');if(t==='light'){r.classList.remove('dark');r.classList.add('light');}}catch(e){}var wasDark=false;addEventListener('beforeprint',function(){wasDark=!r.classList.contains('light');r.classList.add('light');r.classList.remove('dark');});addEventListener('afterprint',function(){if(wasDark){r.classList.remove('light');r.classList.add('dark');}});})();`;
+const themeInitScript = `(function(){var r=document.documentElement;try{var l=localStorage.getItem('vocus-lang')||navigator.language;r.lang=/^tr/i.test(l)?'tr':'en';}catch(e){}var m=matchMedia('(prefers-color-scheme: light)');function theme(){var c=null;try{c=localStorage.getItem('vocus-theme');}catch(e){}var light=c==='light'||(c!=='dark'&&m.matches);r.classList.toggle('light',light);r.classList.toggle('dark',!light);}theme();m.addEventListener('change',theme);var wasDark=false;addEventListener('beforeprint',function(){wasDark=!r.classList.contains('light');r.classList.add('light');r.classList.remove('dark');});addEventListener('afterprint',function(){if(wasDark){r.classList.remove('light');r.classList.add('dark');}});})();`;
 
 export default function RootLayout({
   children,

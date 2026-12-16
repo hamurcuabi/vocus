@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import { ProjectSettings, AnalyzedReview } from './types';
+import { t } from './i18n';
 
 const PROJECTS_FILE = path.join(DATA_DIR, 'projects.json');
 
@@ -31,7 +32,7 @@ export function updateProject(id: string, updates: Partial<ProjectSettings>): Pr
   const projects = getProjects();
   const idx = projects.findIndex(p => p.id === id);
   if (idx === -1) {
-    throw new Error('Uygulama bulunamadı.');
+    throw new Error(t('Uygulama bulunamadı.'));
   }
   const updated: ProjectSettings = {
     ...projects[idx],

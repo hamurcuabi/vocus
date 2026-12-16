@@ -14,16 +14,17 @@ import { pairStoreResults, type AppCandidate } from '@/lib/app-match';
 import type { CompetitorFeature, CompetitorReport, CompetitorState, FeatureDecision, FeatureKind } from '@/lib/competitors';
 import type { SavedSimulation } from '@/lib/lab-history';
 import { errorMessage, formatDate } from '@/lib/utils';
+import { percent, t } from '@/lib/i18n';
 
 const MAX_APPS = 5;
 
 /** Each tab answers one question about the competitors. A feature can appear in more than one. */
 const VIEWS: { id: 'ours' | FeatureKind; title: string; hint: string; match: (f: CompetitorFeature) => boolean }[] = [
-  { id: 'ours', title: 'Sizinkiler de istiyor', hint: 'Rakiplerde öne çıkıyor ve sizin yorumlarınızda da geçiyor. En güçlü adaylar bunlar.', match: (f) => !!f.ownDemand },
-  { id: 'wanted', title: 'Kullanıcılar istiyor', hint: 'Rakiplerin kullanıcıları yorumlarında bunları istiyor.', match: (f) => f.kind === 'wanted' },
-  { id: 'broken', title: 'Onlarda sorunlu', hint: 'Rakiplerde var ama birden çok kullanıcı şikayet ediyor. Sizde iyi çalışıyorsa öne çıkarın.', match: (f) => f.kind === 'broken' },
-  { id: 'loved', title: 'Seviliyor', hint: 'Rakiplerin kullanıcıları bunları özellikle övüyor.', match: (f) => f.kind === 'loved' },
-  { id: 'offered', title: 'Onlar tanıtıyor', hint: 'Rakiplerin mağaza sayfasında var, sizin sayfanızda geçmiyor. Sizde varsa sayfanıza eklemeyi düşünün.', match: (f) => f.kind === 'offered' },
+  { id: 'ours', get title() { return t('Sizinkiler de istiyor'); }, get hint() { return t('Rakiplerde öne çıkıyor ve sizin yorumlarınızda da geçiyor. En güçlü adaylar bunlar.'); }, match: (f) => !!f.ownDemand },
+  { id: 'wanted', get title() { return t('Kullanıcılar istiyor'); }, get hint() { return t('Rakiplerin kullanıcıları yorumlarında bunları istiyor.'); }, match: (f) => f.kind === 'wanted' },
+  { id: 'broken', get title() { return t('Onlarda sorunlu'); }, get hint() { return t('Rakiplerde var ama birden çok kullanıcı şikayet ediyor. Sizde iyi çalışıyorsa öne çıkarın.'); }, match: (f) => f.kind === 'broken' },
+  { id: 'loved', get title() { return t('Seviliyor'); }, get hint() { return t('Rakiplerin kullanıcıları bunları özellikle övüyor.'); }, match: (f) => f.kind === 'loved' },
+  { id: 'offered', get title() { return t('Onlar tanıtıyor'); }, get hint() { return t('Rakiplerin mağaza sayfasında var, sizin sayfanızda geçmiyor. Sizde varsa sayfanıza eklemeyi düşünün.'); }, match: (f) => f.kind === 'offered' },
 ];
 
 function AppIcon({ src, className = 'w-11 h-11' }: { src?: string; className?: string }) {
@@ -82,16 +83,16 @@ function AppPicker({
   return (
     <div className="space-y-4">
       <label className="relative block">
-        <span className="sr-only">Başka bir uygulama ara</span>
+        <span className="sr-only">{t('Başka bir uygulama ara')}</span>
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Başka bir uygulama ara"
+          placeholder={t('Başka bir uygulama ara')}
           className="w-full h-11 pl-10 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         />
         {query && (
-          <button type="button" onClick={() => setQuery('')} aria-label="Aramayı temizle" className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-slate-200">
+          <button type="button" onClick={() => setQuery('')} aria-label={t('Aramayı temizle')} className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-slate-200">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -99,10 +100,10 @@ function AppPicker({
 
       {!shown ? (
         <p className="flex items-center gap-2 text-sm text-slate-400 py-6 justify-center">
-          <Loader2 className="w-4 h-4 animate-spin" /> {searching ? 'Aranıyor…' : 'Benzer uygulamalar bulunuyor…'}
+          <Loader2 className="w-4 h-4 animate-spin" /> {searching ? t('Aranıyor…') : t('Benzer uygulamalar bulunuyor…')}
         </p>
       ) : shown.length === 0 ? (
-        <p className="text-sm text-slate-400 py-6 text-center">{searching ? `“${term}” bulunamadı.` : 'Benzer uygulama bulunamadı. Yukarıdan arayabilirsiniz.'}</p>
+        <p className="text-sm text-slate-400 py-6 text-center">{searching ? t('“{0}” bulunamadı.', term) : t('Benzer uygulama bulunamadı. Yukarıdan arayabilirsiniz.')}</p>
       ) : (
         <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
           {shown.map((app) => {
@@ -130,14 +131,14 @@ function AppPicker({
           })}
         </ul>
       )}
-      {full && <p className="text-sm text-slate-400">En fazla {MAX_APPS} uygulama seçebilirsiniz.</p>}
+      {full && <p className="text-sm text-slate-400">{t('En fazla')} {t('{0} uygulama seçebilirsiniz.', MAX_APPS)}</p>}
     </div>
   );
 }
 
 type Icons = Map<string, string | undefined>;
 
-function AskCustomers({ feature, projectId, label = 'Müşterilere sor' }: { feature: CompetitorFeature; projectId: string; label?: string }) {
+function AskCustomers({ feature, projectId, label = t('Müşterilere sor') }: { feature: CompetitorFeature; projectId: string; label?: string }) {
   return (
     <Link
       href={`/projects/${projectId}/simulator?idea=${encodeURIComponent(feature.idea)}`}
@@ -158,7 +159,7 @@ function FeatureCard({ feature, icons, actions, children }: { feature: Competito
     <figure key={i} className="text-sm">
       <blockquote className="text-slate-300 leading-relaxed">“{e.text}”</blockquote>
       <figcaption className="text-xs text-slate-500 mt-0.5">
-        {e.app} · {e.rating ? `${'★'.repeat(e.rating)} · ${formatDate(e.date)}` : 'mağaza sayfası'}
+        {e.app} · {e.rating ? `${'★'.repeat(e.rating)} · ${formatDate(e.date)}` : t('mağaza sayfası')}
       </figcaption>
     </figure>
   );
@@ -173,16 +174,16 @@ function FeatureCard({ feature, icons, actions, children }: { feature: Competito
               <AppIcon src={icons.get(a)} className="w-6 h-6" />
             </span>
           ))}
-          <span className="text-xs text-slate-500 ml-1">{feature.kind === 'offered' ? apps.join(', ') : `${feature.evidence.length} yorum`}</span>
+          <span className="text-xs text-slate-500 ml-1">{feature.kind === 'offered' ? apps.join(', ') : t('{0} yorum', feature.evidence.length)}</span>
         </div>
-        {feature.ours && <p className="text-sm text-amber-300">Sizde olabilir. Mağaza sayfanızda geçiyor: “{feature.ours}”</p>}
+        {feature.ours && <p className="text-sm text-amber-300">{t('Sizde olabilir. Mağaza sayfanızda geçiyor: “')}{feature.ours}”</p>}
       </div>
       <div className="flex-1 min-w-0 space-y-3">
         {first && proof(first, 0)}
         {open && rest.map((e, i) => proof(e, i + 1))}
         {feature.ownDemand && (
           <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">
-            <div className="text-xs font-medium text-emerald-300">Sizin kullanıcılarınız da söylüyor ({feature.ownDemand.length} yorum)</div>
+            <div className="text-xs font-medium text-emerald-300">{t('Sizin kullanıcılarınız da söylüyor (')}{t('{0} yorum)', feature.ownDemand.length)}</div>
             {feature.ownDemand.slice(0, 2).map((e, i) => proof(e, i))}
           </div>
         )}
@@ -191,7 +192,7 @@ function FeatureCard({ feature, icons, actions, children }: { feature: Competito
           {actions}
           {rest.length > 0 && (
             <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="inline-flex items-center gap-1 h-9 px-3 rounded-lg text-sm text-slate-300 hover:bg-slate-800">
-              {open ? 'Daha az göster' : `${rest.length} ${feature.kind === 'offered' ? 'kaynak' : 'yorum'} daha`}
+              {open ? t('Daha az göster') : t('{0} {1} daha', rest.length, feature.kind === 'offered' ? 'kaynak' : 'yorum')}
               <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
           )}
@@ -228,22 +229,22 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
                     <GooglePlayIcon className="w-3.5 h-3.5" aria-label="Google Play" /> {formatRating(a.storeRating.android)}
                   </span>
                 )}
-                <span className="text-slate-500">{a.reviewCount} yorum okundu</span>
+                <span className="text-slate-500">{t('{0} yorum okundu', a.reviewCount)}</span>
               </div>
             </div>
           </li>
         ))}
       </ul>
 
-      {report.incomplete && <p role="status" className="text-sm text-amber-300">AI bazı bölümleri tamamlayamadı. Eksik bölüm varsa yeniden karşılaştırın.</p>}
+      {report.incomplete && <p role="status" className="text-sm text-amber-300">{t('AI bazı bölümleri tamamlayamadı. Eksik bölüm varsa yeniden karşılaştırın.')}</p>}
 
       {features.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-slate-700 py-12 px-6 text-center text-sm text-slate-400">
-          {report.features.length > 0 ? 'Bütün önerilere karar verdiniz. Yenileri için başka uygulamaları inceleyin.' : `${total} yorumda ve mağaza sayfalarında belirgin bir özellik bulunamadı. Başka uygulamalarla deneyin.`}
+          {report.features.length > 0 ? t('Bütün önerilere karar verdiniz. Yenileri için başka uygulamaları inceleyin.') : t('{0} yorumda ve mağaza sayfalarında belirgin bir özellik bulunamadı. Başka uygulamalarla deneyin.', total)}
         </p>
       ) : (
         <section className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden">
-          <div role="tablist" aria-label="Özellik türü" className="flex gap-6 px-5 border-b border-slate-800 overflow-x-auto overflow-y-hidden">
+          <div role="tablist" aria-label={t('Özellik türü')} className="flex gap-6 px-5 border-b border-slate-800 overflow-x-auto overflow-y-hidden">
             {VIEWS.map((k) => (
               <button
                 key={k.id}
@@ -259,7 +260,7 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
           </div>
           <p className="px-5 pt-4 text-sm text-slate-400">{view.hint}</p>
           <ul className="divide-y divide-slate-800">
-            {shown.length === 0 && <li className="px-5 py-10 text-center text-sm text-slate-400">Bu incelemede böyle bir özellik çıkmadı.</li>}
+            {shown.length === 0 && <li className="px-5 py-10 text-center text-sm text-slate-400">{t('Bu incelemede böyle bir özellik çıkmadı.')}</li>}
             {shown.map((f) => (
                 <FeatureCard
                   key={f.id}
@@ -268,10 +269,10 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
                   actions={
                     <>
                       <button type="button" onClick={() => onDecide(f, 'idea')} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white">
-                        <Bookmark className="w-4 h-4" /> Fikir olarak kaydet
+                        <Bookmark className="w-4 h-4" /> {t('Fikir olarak kaydet')}
                       </button>
                       <button type="button" onClick={() => onDecide(f, 'have')} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700">
-                        <Check className="w-4 h-4" /> Bizde var
+                        <Check className="w-4 h-4" /> {t('Bizde var')}
                       </button>
                       <AskCustomers feature={f} projectId={projectId} />
                     </>
@@ -282,7 +283,7 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
         </section>
       )}
       <p className="text-xs text-slate-500">
-        {formatDate(report.createdAt)} tarihinde son 6 ayın en fazla 100’er yorumu ve mağaza sayfaları okunarak hazırlandı. Özellikleri AI çıkardı; her birinin altında dayandığı metin var.
+        {formatDate(report.createdAt)} {t('tarihinde son 6 ayın en fazla 100’er yorumu ve mağaza sayfaları okunarak hazırlandı. Özellikleri AI çıkardı; her birinin altında dayandığı metin var.')}
       </p>
     </div>
   );
@@ -304,7 +305,7 @@ function NoteField({ saved, onSave }: { saved: string; onSave: (note: string) =>
   return (
     <label className="block">
       <span className="flex justify-between text-xs text-slate-500">
-        Notunuz (raporda görünür) {note.trim() && <span aria-live="polite">{changed ? 'Kaydediliyor…' : 'Kaydedildi'}</span>}
+        {t('Notunuz (raporda görünür)')} {note.trim() && <span aria-live="polite">{changed ? t('Kaydediliyor…') : t('Kaydedildi')}</span>}
       </span>
       <textarea
         rows={2}
@@ -312,7 +313,7 @@ function NoteField({ saved, onSave }: { saved: string; onSave: (note: string) =>
         maxLength={2000}
         onChange={(e) => setNote(e.target.value)}
         onBlur={() => changed && onSave(note)}
-        placeholder="Neden önemli, kim üstlenir, ne zaman?"
+        placeholder={t('Neden önemli, kim üstlenir, ne zaman?')}
         className="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 p-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
     </label>
@@ -346,23 +347,23 @@ function Decisions({
             icons={icons}
             actions={
               <>
-                {idea && <AskCustomers feature={d.feature} projectId={projectId} label={lab ? 'Yeniden sor' : undefined} />}
+                {idea && <AskCustomers feature={d.feature} projectId={projectId} label={lab ? t('Yeniden sor') : undefined} />}
                 <button
                   type="button"
                   onClick={() => onUpdate(d.id, { status: idea ? 'have' : 'idea' })}
                   className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700"
                 >
-                  {idea ? <Check className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />} {idea ? 'Bizde var' : 'Fikirlere taşı'}
+                  {idea ? <Check className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />} {idea ? t('Bizde var') : t('Fikirlere taşı')}
                 </button>
                 <button type="button" onClick={() => onRemove(d.id)} className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm text-slate-400 hover:text-rose-300 hover:bg-slate-800">
-                  <Trash2 className="w-4 h-4" /> Listeden çıkar
+                  <Trash2 className="w-4 h-4" /> {t('Listeden çıkar')}
                 </button>
               </>
             }
           >
             {idea && lab && (
               <p className="text-sm text-slate-200">
-                Müşteri Lab: {lab.report.personaResults.length} kişide <strong>%{lab.report.acceptanceRatePct} kabul</strong>
+                {t('Müşteri Lab:')} {t('{0} kişide', lab.report.personaResults.length)} <strong>{percent(lab.report.acceptanceRatePct)} {t('kabul')}</strong>
               </p>
             )}
             {idea && <NoteField saved={d.note} onSave={(note) => onUpdate(d.id, { note })} />}
@@ -431,7 +432,7 @@ export default function FeatureLabPage() {
         body: JSON.stringify({ apps: selected }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Karşılaştırma tamamlanamadı. Yeniden deneyin.');
+      if (!res.ok) throw new Error(data.error || t('Karşılaştırma tamamlanamadı. Yeniden deneyin.'));
       setState(data);
       setSelected(data.selected);
       setPicking(false);
@@ -450,7 +451,7 @@ export default function FeatureLabPage() {
       setState(data);
       if (done) showSuccess(done);
     } catch (err) {
-      showError('Kaydedilemedi', errorMessage(err));
+      showError(t('Kaydedilemedi'), errorMessage(err));
     }
   };
 
@@ -458,9 +459,9 @@ export default function FeatureLabPage() {
   const have = state?.decisions.filter((d) => d.status === 'have') ?? [];
   const icons: Icons = useMemo(() => new Map([...(state?.selected ?? []), ...(state?.report?.apps ?? [])].map((a) => [a.name, a.icon])), [state]);
   const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: 'discover', label: 'Keşfet' },
-    { id: 'idea', label: 'Kaydedilen fikirler', count: ideas.length },
-    { id: 'have', label: 'Bizde olanlar', count: have.length },
+    { id: 'discover', label: t('Keşfet') },
+    { id: 'idea', label: t('Kaydedilen fikirler'), count: ideas.length },
+    { id: 'have', label: t('Bizde olanlar'), count: have.length },
   ];
   const showPicker = picking || (state !== null && !state.report);
 
@@ -469,16 +470,16 @@ export default function FeatureLabPage() {
     {ideas.length > 0 && <IdeaReport projectName={projectName || projectId} ideas={ideas} simulations={simulations} />}
     <div className="space-y-6 print:hidden">
       <PageHeader
-        title="Özellik Lab"
-        description="Size benzeyen uygulamaları seçin. Mağaza sayfalarından ve yorumlarından sizin için özellik fikirleri çıkaralım."
+        title={t('Özellik Lab')}
+        description={t('Size benzeyen uygulamaları seçin. Mağaza sayfalarından ve yorumlarından sizin için özellik fikirleri çıkaralım.')}
         actions={
           tab === 'idea' && ideas.length > 0 ? (
             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
-              <Printer className="w-4 h-4" /> Rapor (PDF)
+              <Printer className="w-4 h-4" /> {t('Rapor (PDF)')}
             </button>
           ) : tab === 'discover' && state?.report && !showPicker && !running ? (
             <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
-              <Plus className="w-4 h-4" /> Uygulamaları değiştir
+              <Plus className="w-4 h-4" /> {t('Uygulamaları değiştir')}
             </button>
           ) : undefined
         }
@@ -487,12 +488,12 @@ export default function FeatureLabPage() {
       {error && <p role="alert" className="text-sm text-rose-300 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3">{error}</p>}
       {!state && !error && (
         <p className="flex items-center justify-center gap-2 py-16 text-sm text-slate-400">
-          <Loader2 className="w-4 h-4 animate-spin" /> Yükleniyor…
+          <Loader2 className="w-4 h-4 animate-spin" /> {t('Yükleniyor…')}
         </p>
       )}
 
       {state && (
-        <div role="tablist" aria-label="Özellik Lab" className="flex gap-6 border-b border-slate-800 overflow-x-auto overflow-y-hidden">
+        <div role="tablist" aria-label={t('Özellik Lab')} className="flex gap-6 border-b border-slate-800 overflow-x-auto overflow-y-hidden">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -515,20 +516,20 @@ export default function FeatureLabPage() {
             projectId={projectId}
             icons={icons}
             simulations={simulations}
-            onUpdate={(decisionId, change) => decide('PATCH', { decisionId, ...change }, change.note !== undefined ? undefined : change.status === 'have' ? 'Bizde olanlara taşındı' : 'Fikirlere taşındı')}
-            onRemove={(decisionId) => decide('DELETE', { decisionId }, 'Listeden çıkarıldı')}
+            onUpdate={(decisionId, change) => decide('PATCH', { decisionId, ...change }, change.note !== undefined ? undefined : change.status === 'have' ? t('Bizde olanlara taşındı') : t('Fikirlere taşındı'))}
+            onRemove={(decisionId) => decide('DELETE', { decisionId }, t('Listeden çıkarıldı'))}
           />
         ) : (
           <p className="rounded-2xl border border-dashed border-slate-700 py-12 px-6 text-center text-sm text-slate-400">
-            {tab === 'idea' ? 'Keşfet sekmesinde beğendiğiniz özellikleri kaydedin. Burada notlarınızı ekleyip rapor olarak sunabilirsiniz.' : 'Keşfet sekmesinde “Bizde var” dediğiniz özellikler burada birikir ve yeniden önerilmez.'}
+            {tab === 'idea' ? t('Keşfet sekmesinde beğendiğiniz özellikleri kaydedin. Burada notlarınızı ekleyip rapor olarak sunabilirsiniz.') : t('Keşfet sekmesinde “Bizde var” dediğiniz özellikler burada birikir ve yeniden önerilmez.')}
           </p>
         )
       ) : running ? (
         <div role="status" className="rounded-2xl border border-slate-800 bg-slate-900/60 py-14 px-6 text-center space-y-5">
           <ShufflingApps apps={selected} />
           <div>
-            <h2 className="text-base font-semibold text-slate-50">Yorumlar ve mağaza sayfaları okunuyor</h2>
-            <p className="text-sm text-slate-400 mt-1">Genelde yarım dakika, AI yoğunsa bir iki dakika sürer.</p>
+            <h2 className="text-base font-semibold text-slate-50">{t('Yorumlar ve mağaza sayfaları okunuyor')}</h2>
+            <p className="text-sm text-slate-400 mt-1">{t('Genelde yarım dakika, AI yoğunsa bir iki dakika sürer.')}</p>
           </div>
         </div>
       ) : showPicker ? (
@@ -544,11 +545,11 @@ export default function FeatureLabPage() {
                 }}
                 className="h-11 px-4 rounded-xl text-sm text-slate-300 hover:bg-slate-800"
               >
-                Vazgeç
+                {t('Vazgeç')}
               </button>
             )}
             <button type="button" onClick={compare} disabled={selected.length === 0} className="h-11 px-5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50">
-              {selected.length === 0 ? 'Uygulama seçin' : `${selected.length} uygulamayı incele`}
+              {selected.length === 0 ? t('Uygulama seçin') : t('{0} uygulamayı incele', selected.length)}
             </button>
           </div>
         </section>
@@ -558,7 +559,7 @@ export default function FeatureLabPage() {
             report={state.report}
             projectId={projectId}
             icons={icons}
-            onDecide={(f, status) => decide('POST', { featureId: f.id, status }, status === 'idea' ? `“${f.name}” fikirlere kaydedildi` : `“${f.name}” bizde var diye işaretlendi`)}
+            onDecide={(f, status) => decide('POST', { featureId: f.id, status }, status === 'idea' ? t('“{0}” fikirlere kaydedildi', f.name) : t('“{0}” bizde var diye işaretlendi', f.name))}
           />
         )
       )}

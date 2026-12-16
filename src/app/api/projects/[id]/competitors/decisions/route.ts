@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { decideFeature, removeDecision, updateDecision, type CompetitorState, type FeatureDecision } from '@/lib/competitors';
 import { getProjectById } from '@/lib/storage';
+import { t } from '@/lib/i18n';
 
 type Context = { params: Promise<{ id: string }> };
 
 const MAX_NOTE = 2000;
 const isStatus = (v: unknown): v is FeatureDecision['status'] => v === 'idea' || v === 'have';
-const reply = (state: CompetitorState | null) => (state ? NextResponse.json(state) : NextResponse.json({ error: 'Kayıt bulunamadı. Sayfayı yenileyin.' }, { status: 404 }));
+const reply = (state: CompetitorState | null) => (state ? NextResponse.json(state) : NextResponse.json({ error: t('Kayıt bulunamadı. Sayfayı yenileyin.') }, { status: 404 }));
 
 async function read(req: Request, { params }: Context) {
   const { id } = await params;

@@ -4,7 +4,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { changeLanguage } from '@/components/shell/app-gate';
 import { useToast } from '@/components/toast-provider';
-import { getLang, t, type Lang } from '@/lib/i18n';
+import { getLang, t } from '@/lib/i18n';
+import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 
 interface Settings {
   hasPassword: boolean;
@@ -28,6 +29,25 @@ function Section({ title, description, children }: { title: string; description:
   );
 }
 
+function Choices<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (value: T) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex gap-3">
+      {options.map(([id, name]) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={value === id}
+          onClick={() => value !== id && onChange(id)}
+          className={`flex-1 h-11 rounded-xl border text-sm font-medium ${value === id ? 'border-emerald-500 bg-emerald-500/10 text-slate-100' : 'border-slate-800 text-slate-300 hover:border-slate-600'}`}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function AppSettingsPage() {
   const { showError, showSuccess } = useToast();
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -35,6 +55,7 @@ export default function AppSettingsPage() {
   const [key, setKey] = useState('');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [theme, setTheme] = useState<ThemeChoice>(getThemeChoice);
   const lang = getLang();
 
   const load = useCallback(() => {
@@ -79,20 +100,24 @@ export default function AppSettingsPage() {
       <h1 className="text-2xl font-bold tracking-tight text-white">{t('Genel ayarlar')}</h1>
 
       <Section title={t('Dil')} description={t('Arayüz ve bundan sonraki AI metinleri bu dilde olur. Daha önce yazılmış analizler değişmez.')}>
-        <div role="radiogroup" aria-label={t('Dil')} className="grid grid-cols-2 gap-3">
-          {([['tr', 'Türkçe'], ['en', 'English']] as [Lang, string][]).map(([id, name]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={lang === id}
-              onClick={() => lang !== id && changeLanguage(id).catch(() => showError(t('Kaydedilemedi')))}
-              className={`h-11 rounded-xl border text-sm font-medium ${lang === id ? 'border-emerald-500 bg-emerald-500/10 text-slate-100' : 'border-slate-800 text-slate-300 hover:border-slate-600'}`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <Choices
+          label={t('Dil')}
+          value={lang}
+          options={[['tr', 'Türkçe'], ['en', 'English']]}
+          onChange={(id) => changeLanguage(id).catch(() => showError(t('Kaydedilemedi')))}
+        />
+      </Section>
+
+      <Section title={t('Görünüm')} description={t('Sistem seçilirse bilgisayarınızın açık ya da koyu ayarına uyar.')}>
+        <Choices
+          label={t('Görünüm')}
+          value={theme}
+          options={[['system', t('Sistem')], ['light', t('Açık')], ['dark', t('Koyu')]]}
+          onChange={(choice) => {
+            setThemeChoice(choice);
+            setTheme(choice);
+          }}
+        />
       </Section>
 
       <Section

@@ -4,6 +4,7 @@ import { getProjectById, keepReviewHistory, readProjectReviews, saveProjectRevie
 import { getAppContext } from './store-listing';
 import { sendWebhookAlert } from './webhook';
 import type { AnalyzedReview, RawReview } from './types';
+import { t } from './i18n';
 
 /** Fetching and analyzing reviews, used by the buttons in the app and by the automatic fetch. */
 
@@ -33,7 +34,7 @@ export const fetchReviews = (id: string, options: FetchOptions = {}) => inTurn(i
 
 async function fetchNow(id: string, options: FetchOptions) {
   const project = getProjectById(id);
-  if (!project) throw new Error('Uygulama bulunamadı.');
+  if (!project) throw new Error(t('Uygulama bulunamadı.'));
 
   const count = options.count || project.ingestion.defaultFetchCount || 50;
   const { endDate } = options;
@@ -44,7 +45,7 @@ async function fetchNow(id: string, options: FetchOptions) {
 
   const sourceMode = project.ingestion?.sourceMode || project.storeApis?.source || 'scraper';
   let raw: RawReview[] = [];
-  let ingestionSourceUsed = 'Mağaza sayfası';
+  let ingestionSourceUsed = t('Mağaza sayfası');
 
   // 1. Try Official APIs if configured and selected
   if (sourceMode === 'official_api' || sourceMode === 'hybrid') {
@@ -69,7 +70,7 @@ async function fetchNow(id: string, options: FetchOptions) {
       const officialReviews = results.flat();
       if (officialReviews.length > 0) {
         raw = officialReviews;
-        ingestionSourceUsed = 'Resmi mağaza API’si';
+        ingestionSourceUsed = t('Resmi mağaza API’si');
       }
     } catch (err: any) {
       console.warn('[Official API Ingestion] Fallback to scraper:', err.message);
@@ -87,12 +88,12 @@ async function fetchNow(id: string, options: FetchOptions) {
       startDate,
       endDate
     });
-    ingestionSourceUsed = 'Mağaza sayfası';
+    ingestionSourceUsed = t('Mağaza sayfası');
   }
 
-  if (raw.length === 0) throw new NoReviewsError('Mağazalardan yorum alınamadı. Biraz sonra yeniden deneyin.');
+  if (raw.length === 0) throw new NoReviewsError(t('Mağazalardan yorum alınamadı. Biraz sonra yeniden deneyin.'));
   // The app may have been deleted while the stores were answering.
-  if (!getProjectById(id)) throw new Error('Uygulama bulunamadı.');
+  if (!getProjectById(id)) throw new Error(t('Uygulama bulunamadı.'));
 
   // Read existing database
   const existing = readProjectReviews(id);
@@ -155,7 +156,7 @@ async function fetchNow(id: string, options: FetchOptions) {
     pendingCount++;
     return {
       ...analyzeReviewOffline(r),
-      summary: r.text ? r.text.substring(0, 100) : 'Yeni mağaza yorumu',
+      summary: r.text ? r.text.substring(0, 100) : t('Yeni mağaza yorumu'),
       projectId: id,
       reply_text: r.reply_text,
       reply_date: r.reply_date,
@@ -185,7 +186,7 @@ export const analyzePendingReviews = (id: string, batchSize = 25, aiOnly = false
 
 async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
   const project = getProjectById(id);
-  if (!project) throw new Error('Uygulama bulunamadı.');
+  if (!project) throw new Error(t('Uygulama bulunamadı.'));
 
   const pending = readProjectReviews(id).filter(isPending);
   const batch = pending.slice(0, batchSize);
@@ -197,7 +198,7 @@ async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
       platform: r.platform,
       app_name: project.name,
       app_id: r.platform === 'iOS' ? project.iosAppId : project.androidPackageName,
-      user_name: r.user_name || 'Anonymous',
+      user_name: r.user_name || t('Anonymous'),
       rating: r.rating,
       date: r.date || new Date().toISOString(),
       text: r.original_text || r.summary,
@@ -212,7 +213,7 @@ async function analyzeNow(id: string, batchSize: number, aiOnly: boolean) {
       aiOnly,
     }
   );
-  if (!getProjectById(id)) throw new Error('Uygulama bulunamadı.');
+  if (!getProjectById(id)) throw new Error(t('Uygulama bulunamadı.'));
 
   // Read again: statuses may have been changed while the AI was working.
   const analyzed = new Map(results.map((a) => [a.review_id, a]));

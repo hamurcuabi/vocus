@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
-    "check:dil": "node scripts/check-language.mjs",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "demo": "tsx scripts/demo.ts"
   },
   "dependencies": {

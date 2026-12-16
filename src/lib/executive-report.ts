@@ -1,6 +1,7 @@
 import type { AnalyzedReview, Platform } from './types';
 import { computeOverviewInsights, type OverviewInsights } from './overview-insights';
 import { isKnownVersion } from './review-labels';
+import { t } from './i18n';
 
 /**
  * Numbers and sentences for the printed executive report (Genel Bakış → PDF).
@@ -53,8 +54,8 @@ export interface ExecutiveReport {
 }
 
 const STORE_LABEL: Record<Platform, string> = {
-  iOS: 'App Store (iOS)',
-  Android: 'Google Play (Android)',
+  get iOS() { return t('App Store (iOS)'); },
+  get Android() { return t('Google Play (Android)'); },
 };
 
 function inPeriod(r: AnalyzedReview, p: ReportPeriod) {
@@ -112,10 +113,10 @@ function latestVersion(list: AnalyzedReview[]) {
 export function formatDelta(current: number, previous: number | undefined, unit: '' | '%' | 'puan' = '', digits = 0) {
   if (previous === undefined) return null;
   const d = Number((current - previous).toFixed(digits));
-  if (d === 0) return 'değişmedi';
+  if (d === 0) return t('değişmedi');
   const sign = d > 0 ? '+' : '−';
   const abs = Math.abs(d).toFixed(digits);
-  return unit === 'puan' ? `${sign}${abs} puan` : `${sign}${abs}${unit}`;
+  return unit === 'puan' ? t('{0}{1} puan', sign, abs) : `${sign}${abs}${unit}`;
 }
 
 function summarize(
@@ -125,30 +126,30 @@ function summarize(
   insights: OverviewInsights,
   previousLabel: string,
 ): string[] {
-  if (cur.count === 0) return [`${label} için bu dönemde yorum yok.`];
+  if (cur.count === 0) return [t('{0} için bu dönemde yorum yok.', label)];
   const lines: string[] = [];
   const ratingDelta = prev && prev.count ? formatDelta(cur.avgRating, prev.avgRating, '', 1) : null;
   // Sentences avoid case suffixes after numbers ("%47'si", "7'si"): they depend on how the
   // number is read aloud and are easy to get wrong.
   lines.push(
-    `${cur.count} yorum, ortalama puan ${cur.avgRating}★` +
+    t('{0} yorum, ortalama puan {1}★', cur.count, cur.avgRating) +
       (ratingDelta ? ` (${previousLabel}: ${ratingDelta})` : '') +
-      `. Olumlu oran %${cur.positivePct}, olumsuz oran %${cur.negativePct}.`,
+      t('. Olumlu oran %{0}, olumsuz oran %{1}.', cur.positivePct, cur.negativePct),
   );
   if (cur.count < 5) {
-    lines.push(`Bu dönemde yalnızca ${cur.count} yorum var; oranlar ve değişimler tek tek yorumlardan kolayca etkilenir.`);
+    lines.push(t('Bu dönemde yalnızca {0} yorum var; oranlar ve değişimler tek tek yorumlardan kolayca etkilenir.', cur.count));
   }
   const top = insights.risks[0];
   if (top) {
     lines.push(
-      `En büyük sorun: ${top.topic} (${top.reviewCount} olumsuz yorum${top.criticalCount ? `, bunlardan ${top.criticalCount} kritik` : ''}).`,
+      t('En büyük sorun: {0} ({1} olumsuz yorum{2}).', top.topic, top.reviewCount, top.criticalCount ? t(', bunlardan {0} kritik', top.criticalCount) : ''),
     );
   }
   if (cur.negativeCount > 0) {
     if (cur.negativeReplyPct === null) {
-      lines.push('Mağaza cevap oranı ölçülemiyor: App Store, geliştirici cevaplarını herkese açık kaynakta paylaşmıyor.');
+      lines.push(t('Mağaza cevap oranı ölçülemiyor: App Store, geliştirici cevaplarını herkese açık kaynakta paylaşmıyor.'));
     } else {
-      lines.push(`Mağazada cevaplanan olumsuz yorum oranı: %${cur.negativeReplyPct}.`);
+      lines.push(t('Mağazada cevaplanan olumsuz yorum oranı: %{0}.', cur.negativeReplyPct));
     }
   }
   return lines;
@@ -180,7 +181,7 @@ function section(key: Platform, reviews: AnalyzedReview[], period: ReportPeriod)
       current.filter(isNegative),
       (r) => (r.urgency_score || 0) * 10 - r.rating,
     ),
-    summary: summarize(STORE_LABEL[key], cur, previous, insights, period.previousLabel || 'önceki dönem'),
+    summary: summarize(STORE_LABEL[key], cur, previous, insights, period.previousLabel || t('önceki dönem')),
   };
 }
 
@@ -200,5 +201,5 @@ export function monthPeriod(month: string): ReportPeriod {
   const start = Date.UTC(y, m - 1, 1);
   const end = Date.UTC(y, m, 1) - 1;
   const prevStart = Date.UTC(y, m - 2, 1);
-  return { start, end, previous: { start: prevStart, end: start - 1 }, previousLabel: 'önceki ay' };
+  return { start, end, previous: { start: prevStart, end: start - 1 }, previousLabel: t('önceki ay') };
 }

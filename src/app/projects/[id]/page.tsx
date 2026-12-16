@@ -18,6 +18,7 @@ import { ShortcutsHelp } from '@/components/inbox/shortcuts-help';
 import { ReviewDetail } from '@/components/inbox/review-detail';
 import { useToast } from '@/components/toast-provider';
 import { errorMessage } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 const STATUS_SHORTCUTS: Record<string, ReviewStatus> = { o: 'OPEN', i: 'REVIEWED', e: 'SOLVED', x: 'IGNORED' };
 
@@ -149,11 +150,11 @@ export default function InboxPage() {
           body: JSON.stringify({ review_id: reviewId, status: newStatus }),
         });
         const data = await res.json();
-        if (!res.ok || !data.success) throw new Error(data.error || 'Durum kaydedilemedi.');
-        showSuccess(`${STATUS_LABEL[newStatus]} olarak işaretlendi`, '');
+        if (!res.ok || !data.success) throw new Error(data.error || t('Durum kaydedilemedi.'));
+        showSuccess(t('{0} olarak işaretlendi', STATUS_LABEL[newStatus]), '');
       } catch (err) {
         setReviews((prev) => prev.map((r) => (r.review_id === reviewId ? { ...r, status: previous } : r)));
-        showError('Durum güncellenemedi', errorMessage(err));
+        showError(t('Durum güncellenemedi'), errorMessage(err));
       }
     },
     [projectId, reviews, showError, showSuccess],
@@ -171,7 +172,7 @@ export default function InboxPage() {
         });
         const data = await res.json();
         if (!data.success) {
-          showError('Analiz durdu', data.error || 'Analiz sırasında bir hata oluştu.');
+          showError(t('Analiz durdu'), data.error || t('Analiz sırasında bir hata oluştu.'));
           break;
         }
         setPendingCount(data.remainingPending);
@@ -179,7 +180,7 @@ export default function InboxPage() {
         if (data.completed || !data.remainingPending) break;
       }
     } catch (err) {
-      showError('Analiz durdu', errorMessage(err));
+      showError(t('Analiz durdu'), errorMessage(err));
     } finally {
       setIsAnalyzing(false);
     }
@@ -187,7 +188,7 @@ export default function InboxPage() {
 
   const handleFetch = async () => {
     setIsFetching(true);
-    setStatusMsg('Mağazalardan yeni yorumlar çekiliyor…');
+    setStatusMsg(t('Mağazalardan yeni yorumlar çekiliyor…'));
     try {
       const res = await fetch(`/api/projects/${projectId}/fetch`, {
         method: 'POST',
@@ -195,7 +196,7 @@ export default function InboxPage() {
         body: JSON.stringify({}),
       });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Yorumlar çekilemedi.');
+      if (!data.success) throw new Error(data.error || t('Yorumlar çekilemedi.'));
       setStatusMsg(data.message || null);
       if (data.reviews) setReviews(data.reviews);
       else await loadData();
@@ -206,7 +207,7 @@ export default function InboxPage() {
       }
     } catch (err) {
       setStatusMsg(null);
-      showError('Yorumlar çekilemedi', errorMessage(err));
+      showError(t('Yorumlar çekilemedi'), errorMessage(err));
     } finally {
       setIsFetching(false);
     }
@@ -246,7 +247,7 @@ export default function InboxPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh] text-sm text-slate-400 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin" /> Yorumlar yükleniyor…
+        <Loader2 className="w-4 h-4 animate-spin" /> {t('Yorumlar yükleniyor…')}
       </div>
     );
   }
@@ -258,16 +259,16 @@ export default function InboxPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-white">Yorumlar</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white">{t('Yorumlar')}</h1>
           <p className="text-sm text-slate-400 mt-1">
-            {reviews.length} yorum · {statusCounts.OPEN ?? 0} açık
-            {pendingCount > 0 && ` · ${pendingCount} analiz bekliyor`}
+            {t('{0} yorum ·', reviews.length)} {t('{0} açık', statusCounts.OPEN ?? 0)}
+            {pendingCount > 0 && t(' · {0} analiz bekliyor', pendingCount)}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {isAnalyzing ? (
             <span className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm text-amber-300 bg-amber-500/10 border border-amber-500/25">
-              <Loader2 className="w-4 h-4 animate-spin" /> Analiz ediliyor ({pendingCount})
+              <Loader2 className="w-4 h-4 animate-spin" /> {t('Analiz ediliyor (')}{pendingCount})
             </span>
           ) : (
             pendingCount > 0 && (
@@ -277,7 +278,7 @@ export default function InboxPage() {
                 disabled={busy}
                 className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
               >
-                <Cpu className="w-4 h-4" /> {pendingCount} yorumu analiz et
+                <Cpu className="w-4 h-4" /> {t('{0} yorumu analiz et', pendingCount)}
               </button>
             )
           )}
@@ -288,7 +289,7 @@ export default function InboxPage() {
             className="inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 disabled:opacity-60"
           >
             <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
-            {isFetching ? 'Çekiliyor…' : 'Yeni yorumları çek'}
+            {isFetching ? t('Çekiliyor…') : t('Yeni yorumları çek')}
           </button>
         </div>
       </div>
@@ -297,7 +298,7 @@ export default function InboxPage() {
         <div className="text-sm text-slate-300 flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-slate-900/70 border border-slate-800">
           <span>{statusMsg}</span>
           <button type="button" onClick={() => setStatusMsg(null)} className="text-xs text-slate-500 hover:text-slate-200">
-            Kapat
+            {t('Kapat')}
           </button>
         </div>
       )}
@@ -305,10 +306,9 @@ export default function InboxPage() {
       {reviews.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-800 py-16 px-6 text-center space-y-3">
           <Inbox className="w-10 h-10 mx-auto text-slate-600" />
-          <h2 className="text-lg font-semibold text-slate-100">{isFetching ? 'Yorumlar mağazalardan çekiliyor…' : 'Henüz yorum yok'}</h2>
+          <h2 className="text-lg font-semibold text-slate-100">{isFetching ? t('Yorumlar mağazalardan çekiliyor…') : t('Henüz yorum yok')}</h2>
           <p className="text-sm text-slate-400 max-w-md mx-auto">
-            App Store ve Google Play&apos;deki yorumları çekin. Her yorum otomatik olarak sınıflandırılır, aciliyeti belirlenir ve
-            cevap taslağı hazırlanabilir hale gelir.
+            {t('App Store ve Google Play’deki yorumları çekin. Her yorum otomatik olarak sınıflandırılır, aciliyeti belirlenir ve cevap taslağı hazırlanabilir hale gelir.')}
           </p>
           <button
             type="button"
@@ -316,7 +316,7 @@ export default function InboxPage() {
             disabled={busy}
             className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
           >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} /> Yorumları çek
+            <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} /> {t('Yorumları çek')}
           </button>
         </div>
       ) : (
@@ -326,7 +326,7 @@ export default function InboxPage() {
           <div className="rounded-2xl border border-slate-800/80 bg-slate-950/40 overflow-hidden lg:grid lg:grid-cols-[minmax(320px,400px)_1fr] lg:h-[calc(100vh-15rem)] lg:min-h-[520px]">
             {/* List pane */}
             <div className="flex flex-col min-h-0 lg:border-r border-slate-800/80">
-              <div className="flex items-center gap-4 px-4 border-b border-slate-800/80 overflow-x-auto overflow-y-hidden" role="tablist" aria-label="Durum">
+              <div className="flex items-center gap-4 px-4 border-b border-slate-800/80 overflow-x-auto overflow-y-hidden" role="tablist" aria-label={t('Durum')}>
                 {[...STATUS_ORDER, 'ALL' as const].map((s) => (
                   <button
                     key={s}
@@ -338,7 +338,7 @@ export default function InboxPage() {
                       filters.status === s ? 'border-emerald-400 text-slate-50 font-semibold' : 'border-transparent text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {s === 'ALL' ? 'Tümü' : STATUS_LABEL[s]}{' '}
+                    {s === 'ALL' ? t('Tümü') : STATUS_LABEL[s]}{' '}
                     <span className="text-xs text-slate-500 tabular-nums">{statusCounts[s] ?? 0}</span>
                   </button>
                 ))}
@@ -348,13 +348,13 @@ export default function InboxPage() {
                 {visible.length === 0 ? (
                   <div className="py-14 px-6 text-center space-y-2">
                     <SearchX className="w-8 h-8 mx-auto text-slate-600" />
-                    <p className="text-sm text-slate-300">Bu filtrelere uyan yorum yok.</p>
+                    <p className="text-sm text-slate-300">{t('Bu filtrelere uyan yorum yok.')}</p>
                     <button
                       type="button"
                       onClick={() => setFilters({ ...EMPTY_FILTERS, status: 'ALL' })}
                       className="text-sm text-emerald-400 hover:text-emerald-300"
                     >
-                      Tüm yorumları göster
+                      {t('Tüm yorumları göster')}
                     </button>
                   </div>
                 ) : (
@@ -390,7 +390,7 @@ export default function InboxPage() {
                   onBack={() => setMobileDetailOpen(false)}
                 />
               ) : (
-                <div className="h-full flex items-center justify-center text-sm text-slate-500">Bir yorum seçin</div>
+                <div className="h-full flex items-center justify-center text-sm text-slate-500">{t('Bir yorum seçin')}</div>
               )}
             </div>
           </div>

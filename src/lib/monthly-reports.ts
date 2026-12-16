@@ -8,6 +8,7 @@ import { computeOverviewInsights } from './overview-insights';
 import { categoryLabel } from './review-labels';
 import { AnalyzedReview, ProjectSettings } from './types';
 import { readProjectReviews, getProjectById } from './storage';
+import { t } from './i18n';
 
 
 function ensureDirs() {
@@ -127,9 +128,9 @@ export function defaultReportPlatform(reviews: AnalyzedReview[], month?: string)
 }
 
 const PLATFORM_STORE_NAME: Record<ReportPlatform, string> = {
-  ALL: 'App Store ve Google Play',
-  iOS: 'yalnızca App Store (iOS)',
-  Android: 'yalnızca Google Play (Android)',
+  get ALL() { return t('App Store ve Google Play'); },
+  get iOS() { return t('yalnızca App Store (iOS)'); },
+  get Android() { return t('yalnızca Google Play (Android)'); },
 };
 
 /** Cache key: the plain month for both stores (keeps existing reports), month:platform otherwise. */
@@ -153,18 +154,18 @@ export interface MonthlyReport {
 }
 
 const TR_MONTHS: Record<string, string> = {
-  '01': 'Ocak',
-  '02': 'Şubat',
-  '03': 'Mart',
-  '04': 'Nisan',
-  '05': 'Mayıs',
-  '06': 'Haziran',
-  '07': 'Temmuz',
-  '08': 'Ağustos',
-  '09': 'Eylül',
-  '10': 'Ekim',
-  '11': 'Kasım',
-  '12': 'Aralık'
+  get '01'() { return t('Ocak'); },
+  get '02'() { return t('Şubat'); },
+  get '03'() { return t('Mart'); },
+  get '04'() { return t('Nisan'); },
+  get '05'() { return t('Mayıs'); },
+  get '06'() { return t('Haziran'); },
+  get '07'() { return t('Temmuz'); },
+  get '08'() { return t('Ağustos'); },
+  get '09'() { return t('Eylül'); },
+  get '10'() { return t('Ekim'); },
+  get '11'() { return t('Kasım'); },
+  get '12'() { return t('Aralık'); }
 };
 
 export function formatMonthLabel(monthKey: string): string {
@@ -542,7 +543,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
       priority: r.criticalCount > 0 ? 'P0' : 'P1',
       team: 'Mobile iOS/Android',
       action: `${r.topic}: ${r.action}`,
-      expectedOutcome: `Bu konudaki ${r.reviewCount} olumsuz yorumun gelecek ay azalması.`
+      expectedOutcome: t('Bu konudaki {0} olumsuz yorumun gelecek ay azalması.', r.reviewCount)
     });
   });
   if (requests[0]) {
@@ -550,8 +551,8 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
       step: actionPlan.length + 1,
       priority: 'P2',
       team: 'Product',
-      action: `"${requests[0].text}" talebi için kapsam ve kullanıcı hikayesi çıkarılması.`,
-      expectedOutcome: 'Talebin yol haritasında değerlendirilmesi.'
+      action: t('"{0}" talebi için kapsam ve kullanıcı hikayesi çıkarılması.', requests[0].text),
+      expectedOutcome: t('Talebin yol haritasında değerlendirilmesi.')
     });
   }
   const unanswered = monthReviews.filter(r => r.rating <= 2 && !r.reply_text).length;
@@ -560,30 +561,30 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
       step: actionPlan.length + 1,
       priority: 'P2',
       team: 'CX / Support',
-      action: `Mağazada cevaplanmamış ${unanswered} olumsuz yoruma cevap verilmesi.`,
-      expectedOutcome: 'Kullanıcıların puanlarını güncelleme olasılığının artması.'
+      action: t('Mağazada cevaplanmamış {0} olumsuz yoruma cevap verilmesi.', unanswered),
+      expectedOutcome: t('Kullanıcıların puanlarını güncelleme olasılığının artması.')
     });
   }
 
   return {
-    executiveHeadline: `${kpis.monthLabel}: ortalama ${kpis.avgRating}★, ${kpis.reviewCount} yorum`,
+    executiveHeadline: t('{0}: ortalama {1}★, {2} yorum', kpis.monthLabel, kpis.avgRating, kpis.reviewCount),
     healthVerdict: verdict,
-    verdictSummary: `${kpis.monthLabel} boyunca ${kpis.reviewCount} yorum analiz edildi. Ortalama puan ${kpis.avgRating}/5; en çok yorum "${topCat}" kategorisinde.`,
+    verdictSummary: t('{0} boyunca {1} yorum analiz edildi. Ortalama puan {2}/5; en çok yorum "{3}" kategorisinde.', kpis.monthLabel, kpis.reviewCount, kpis.avgRating, topCat),
     topWins: insights.strengths.slice(0, 2).map((st, i) => ({
       title: st.topic,
-      impact: `${st.count} olumlu yorumda öne çıktı.`,
+      impact: t('{0} olumlu yorumda öne çıktı.', st.count),
       ...(i === 0 && bestQuote ? { quote: bestQuote } : {})
     })),
     topFrictionPoints: risks.map(r => ({
       title: r.topic,
-      affectedArea: `${r.reviewCount} olumsuz yorum${r.criticalCount ? `, ${r.criticalCount} kritik` : ''}`,
+      affectedArea: t('{0} olumsuz yorum{1}', r.reviewCount, r.criticalCount ? t(', {0} kritik', r.criticalCount) : ''),
       churnRisk: r.criticalCount >= 3 ? 'HIGH' : r.criticalCount > 0 ? 'MEDIUM' : 'LOW',
       quote: r.quote || ''
     })),
     topFeatureOpportunities: requests.map(r => ({
       title: r.text,
-      suggestedAction: r.count > 1 ? `${r.count} farklı yorumda istendi; yol haritasında değerlendirin.` : 'Tek yorumda istendi; benzer talepleri izleyin.',
-      userDemandLevel: r.count >= 3 ? 'Yüksek' : r.count === 2 ? 'Orta' : 'Düşük'
+      suggestedAction: r.count > 1 ? t('{0} farklı yorumda istendi; yol haritasında değerlendirin.', r.count) : t('Tek yorumda istendi; benzer talepleri izleyin.'),
+      userDemandLevel: r.count >= 3 ? t('Yüksek') : r.count === 2 ? t('Orta') : t('Düşük')
     })),
     strategicActionPlan: actionPlan,
     generatedAt: new Date().toISOString(),

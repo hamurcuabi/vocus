@@ -1,8 +1,10 @@
+import { getLang } from './i18n';
 import { geminiGenerate } from './gemini';
 import { getBrandVoice, voiceDirectives } from './brand-voice';
 import { AnalyzedReview, AIProvider } from './types';
 import { readProjectReviews, readProjectFeedbackLogs } from './storage';
 import { computeSemanticScore } from './semantic-search';
+import { t } from './i18n';
 
 export interface ReplyRequest {
   review: AnalyzedReview;
@@ -93,9 +95,9 @@ export async function generateStoreReply(
   req: ReplyRequest,
   config?: { provider?: AIProvider; apiKey?: string; model?: string }
 ): Promise<GeneratedReply> {
-  const { review, tone, language = 'tr', projectId = review.projectId || '' } = req;
+  const { review, tone, projectId = review.projectId || '' } = req;
   const originalText = review.original_text || review.summary;
-  const userName = review.user_name || 'Değerli Kullanıcımız';
+  const userName = review.user_name || 'unknown';
   const voice = await getBrandVoice(projectId);
   // Only an address the brand really uses; never invent one.
   const supportEmail = voice?.supportEmails[0];
@@ -118,7 +120,7 @@ Primary Category: ${review.primary_category}
 Suspected Issue: ${review.dev_insight?.suspected_component || 'N/A'} - ${review.dev_insight?.recommended_action || 'N/A'}
 
 Desired Tone: ${tone === 'brand' ? 'exactly the brand voice below' : `${tone}, while keeping the brand voice below`}
-Target Language: ${language === 'tr' ? 'Turkish (Doğal, akıcı, müşteri memnuniyetini önemseyen kurumsal bir Türkçe)' : 'English'}
+Language of the reply: the same language the user review is written in
 Support Contact: ${supportEmail ?? 'unknown: do NOT write any e-mail address, phone number or link'}
 ${voice ? voiceDirectives(voice) : 'Brand voice: not known yet. Write politely and simply.'}
 ${fewShotText}
@@ -130,9 +132,9 @@ Rules:
 2. Acknowledge their exact feedback or bug directly (do not sound like a generic bot or template!).
 3. If they experienced a crash/bug, apologize sincerely, inform them that the issue is being investigated by mobile engineers, and guide them clearly.
 4. If they praised the app, warmly thank them and invite them to explore future releases.
-5. Follow the brand voice above and write flawless, natural Turkish with no spelling mistakes. Never promise refunds, dates or outcomes the brand has not already stated.
+5. Follow the brand voice above and write flawless, natural sentences with no spelling mistakes. Never promise refunds, dates or outcomes the brand has not already stated.
 6. Keep it concise, helpful, and at most 350 characters including spaces (Google Play rejects longer replies).
-7. Provide a brief 1-sentence internal advice for the mobile dev team or support agent.
+7. Provide a brief 1-sentence internal advice for the mobile dev team or support agent, in ${getLang() === 'en' ? 'English' : 'Turkish'}.
 
 Respond ONLY with valid JSON:
 {
@@ -144,6 +146,7 @@ Respond ONLY with valid JSON:
 
   // No canned text when the AI fails: a template would claim things nobody did ("we forwarded it to our engineers").
   const response = await geminiGenerate({
+    ownLanguage: true,
     apiKey: config?.apiKey,
     label: 'Reply Assistant',
     model: config?.model,
@@ -151,7 +154,7 @@ Respond ONLY with valid JSON:
     config: { responseMimeType: 'application/json' }
   });
   const parsed = JSON.parse(response.text || '{}');
-  if (typeof parsed.replyText !== 'string' || !parsed.replyText.trim()) throw new Error('AI boş cevap döndürdü.');
+  if (typeof parsed.replyText !== 'string' || !parsed.replyText.trim()) throw new Error(t('AI boş cevap döndürdü.'));
   return {
     replyText: parsed.replyText.trim(),
     tone,

@@ -1,5 +1,6 @@
 import { categoryLabel, urgencyLabel } from './review-labels';
 import { AnalyzedReview, ProjectSettings } from './types';
+import { locale, t } from './i18n';
 
 export async function sendWebhookAlert(
   reviews: AnalyzedReview[],
@@ -23,10 +24,10 @@ export async function sendWebhookAlert(
 
   const topReviews = criticalReviews.slice(0, 5); // limit payload size
 
-  const headline = `${project.name}: ${criticalReviews.length} acil yorum`;
-  const area = (r: AnalyzedReview) => r.dev_insight?.suspected_component || 'Belirsiz';
-  const advice = (r: AnalyzedReview) => r.dev_insight?.recommended_action || 'Yorumu inceleyin';
-  const author = (r: AnalyzedReview) => r.user_name || 'Adsız kullanıcı';
+  const headline = t('{0}: {1} acil yorum', project.name, criticalReviews.length);
+  const area = (r: AnalyzedReview) => r.dev_insight?.suspected_component || t('Belirsiz');
+  const advice = (r: AnalyzedReview) => r.dev_insight?.recommended_action || t('Yorumu inceleyin');
+  const author = (r: AnalyzedReview) => r.user_name || t('Adsız kullanıcı');
 
   let payload: any;
 
@@ -41,12 +42,12 @@ export async function sendWebhookAlert(
       'sections': topReviews.map(r => ({
         'activityTitle': `**${r.platform} v${r.app_version}** • ${'★'.repeat(r.rating)} (${categoryLabel(r.primary_category)})`,
         'activitySubtitle': `${author(r)} · Aciliyet: ${urgencyLabel(r.urgency_score)}`,
-        'text': `> "${(r.original_text || r.summary).substring(0, 300)}"\n\n**Alan:** ${area(r)}\n**Öneri:** ${advice(r)}`
+        'text': t('> "{0}"\n\n**Alan:** {1}\n**Öneri:** {2}', (r.original_text || r.summary).substring(0, 300), area(r), advice(r))
       })),
       'potentialAction': [
         {
           '@type': 'OpenUri',
-          'name': 'VoCus’ta aç',
+          'name': t('VoCus’ta aç'),
           'targets': [
             { 'os': 'default', 'uri': `http://localhost:${process.env.PORT || 3000}/projects/${project.id}` }
           ]
@@ -58,11 +59,11 @@ export async function sendWebhookAlert(
       content: `🚨 **${headline}**`,
       embeds: topReviews.map(r => ({
         title: `[${r.platform}] v${r.app_version} - ${'★'.repeat(r.rating)} (${categoryLabel(r.primary_category)})`,
-        description: `> "${(r.original_text || r.summary).substring(0, 250)}..."\n\n**Alan:** ${area(r)}\n**Öneri:** ${advice(r)}`,
+        description: t('> "{0}..."\n\n**Alan:** {1}\n**Öneri:** {2}', (r.original_text || r.summary).substring(0, 250), area(r), advice(r)),
         color: r.urgency_score === 5 ? 15158332 : 15844367, // Red or Amber
         fields: [
-          { name: 'Aciliyet', value: urgencyLabel(r.urgency_score), inline: true },
-          { name: 'Yazan', value: author(r), inline: true },
+          { name: t('Aciliyet'), value: urgencyLabel(r.urgency_score), inline: true },
+          { name: t('Yazan'), value: author(r), inline: true },
         ],
         footer: { text: `VoCus · ${project.name}` }
       }))
@@ -84,7 +85,7 @@ export async function sendWebhookAlert(
           type: 'section',
           text: {
             type: 'mrkdwn',
-            text: `*${r.platform} v${r.app_version}* • ${'★'.repeat(r.rating)} • *Aciliyet: ${urgencyLabel(r.urgency_score)}*\n> "${r.original_text || r.summary}"\n*Alan:* ${area(r)} | *Öneri:* ${advice(r)}`
+            text: t('*{0} v{1}* • {2} • *Aciliyet: {3}*\n> "{4}"\n*Alan:* {5} | *Öneri:* {6}', r.platform, r.app_version, '★'.repeat(r.rating), urgencyLabel(r.urgency_score), r.original_text || r.summary, area(r), advice(r))
           }
         })),
         {
@@ -92,7 +93,7 @@ export async function sendWebhookAlert(
           elements: [
             {
               type: 'mrkdwn',
-              text: `VoCus · ${new Date().toLocaleString('tr-TR')}`
+              text: `VoCus · ${new Date().toLocaleString(locale())}`
             }
           ]
         }

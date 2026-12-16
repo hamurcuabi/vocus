@@ -1,5 +1,6 @@
 import type { AnalyzedReview, Platform, PrimaryCategory, ReviewStatus, UrgencyScore } from './types';
 import { computeSemanticScore } from './semantic-search';
+import { t } from './i18n';
 
 export type InboxSort = 'newest' | 'urgent' | 'lowest';
 
@@ -41,32 +42,32 @@ export interface InboxView {
 export const INBOX_VIEWS: InboxView[] = [
   {
     id: 'all',
-    label: 'Tümü',
-    description: 'Filtresiz, en yeni yorumlar',
+    get label() { return t('Tümü'); },
+    get description() { return t('Filtresiz, en yeni yorumlar'); },
     apply: (b) => ({ ...EMPTY_FILTERS, status: b.status }),
   },
   {
     id: 'critical',
-    label: 'Kritik',
-    description: 'Aciliyeti yüksek ve kritik yorumlar',
+    get label() { return t('Kritik'); },
+    get description() { return t('Aciliyeti yüksek ve kritik yorumlar'); },
     apply: (b) => ({ ...EMPTY_FILTERS, status: b.status, urgencies: [5, 4], sort: 'urgent' }),
   },
   {
     id: 'bugs',
-    label: 'Hatalar',
-    description: 'Hata, çökme ve performans şikayetleri',
+    get label() { return t('Hatalar'); },
+    get description() { return t('Hata, çökme ve performans şikayetleri'); },
     apply: (b) => ({ ...EMPTY_FILTERS, status: b.status, categories: ['BUG_CRASH', 'PERFORMANCE'], sort: 'urgent' }),
   },
   {
     id: 'requests',
-    label: 'Talepler',
-    description: 'Yeni özellik istekleri',
+    get label() { return t('Talepler'); },
+    get description() { return t('Yeni özellik istekleri'); },
     apply: (b) => ({ ...EMPTY_FILTERS, status: b.status, categories: ['FEATURE_REQUEST'] }),
   },
   {
     id: 'unanswered',
-    label: 'Cevapsız olumsuzlar',
-    description: '3 yıldız ve altı, mağazada henüz cevap verilmemiş',
+    get label() { return t('Cevapsız olumsuzlar'); },
+    get description() { return t('3 yıldız ve altı, mağazada henüz cevap verilmemiş'); },
     apply: (b) => ({ ...EMPTY_FILTERS, status: b.status, unansweredOnly: true, sort: 'lowest' }),
   },
 ];

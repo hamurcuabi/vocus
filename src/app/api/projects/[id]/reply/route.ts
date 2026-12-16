@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getProjectById, readProjectReviews } from '@/lib/storage';
-import { hasGeminiKey, NO_KEY_MESSAGE } from '@/lib/gemini';
+import { hasGeminiKey, noKeyMessage } from '@/lib/gemini';
 import { generateStoreReply } from '@/lib/reply-assistant';
+import { t } from '@/lib/i18n';
 
 export async function POST(
   req: Request,
@@ -11,7 +12,7 @@ export async function POST(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -25,14 +26,14 @@ export async function POST(
     }
 
     if (!review) {
-      return NextResponse.json({ error: 'Yorum bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Yorum bulunamadı.') }, { status: 404 });
     }
 
     // Direct publish to store via official API
     if (publish_to_store) {
       const textToPublish = reply_content || review.reply_text;
       if (!textToPublish) {
-        return NextResponse.json({ success: false, error: 'Yayınlanacak yanıt metni boş olamaz.' }, { status: 400 });
+        return NextResponse.json({ success: false, error: t('Yayınlanacak yanıt metni boş olamaz.') }, { status: 400 });
       }
 
       const storeResponseTime = new Date().toISOString();
@@ -52,7 +53,7 @@ export async function POST(
       return NextResponse.json({
         success: true,
         published: false, // sending to the stores is not built yet
-        message: 'Cevap VoCus’a kaydedildi. Mağazaya gönderilmedi.',
+        message: t('Cevap VoCus’a kaydedildi. Mağazaya gönderilmedi.'),
         reply_date: storeResponseTime,
         reply_text: textToPublish
       });
@@ -75,7 +76,7 @@ export async function POST(
       return null;
     });
     if (!reply) {
-      return NextResponse.json({ success: false, error: hasGeminiKey(project.aiApiKey) ? 'AI şu an yoğun, cevap yazılamadı. Birkaç saniye sonra yeniden deneyin.' : NO_KEY_MESSAGE }, { status: 503 });
+      return NextResponse.json({ success: false, error: hasGeminiKey(project.aiApiKey) ? t('AI şu an yoğun, cevap yazılamadı. Birkaç saniye sonra yeniden deneyin.') : noKeyMessage() }, { status: 503 });
     }
 
     return NextResponse.json({ success: true, reply });

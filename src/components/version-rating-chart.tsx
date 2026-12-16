@@ -5,6 +5,7 @@ import React from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/primitives';
 import { Star, TrendingUp, TrendingDown, ArrowRight } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
+import { t } from '@/lib/i18n';
 
 export interface VersionMetric {
   version: string;
@@ -40,11 +41,11 @@ export function VersionRatingChart({ data }: VersionRatingChartProps) {
           <div className="flex items-center gap-2">
             <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
             <h3 className="font-extrabold text-base sm:text-lg text-white">
-              Sürümlere göre puan
+              {t('Sürümlere göre puan')}
             </h3>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Her sürümde verilen ortalama puan, yıldız dağılımı ve App Store / Google Play farkı.
+            {t('Her sürümde verilen ortalama puan, yıldız dağılımı ve App Store / Google Play farkı.')}
           </p>
         </div>
 
@@ -81,7 +82,7 @@ export function VersionRatingChart({ data }: VersionRatingChartProps) {
                   <span className="font-mono font-bold text-white px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                     {versionLabel(item.version)}
                   </span>
-                  <span className="text-[11px] text-slate-400">({item.total} yorum)</span>
+                  <span className="text-[11px] text-slate-400">({t('{0} yorum)', item.total)}</span>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -118,7 +119,7 @@ export function VersionRatingChart({ data }: VersionRatingChartProps) {
                   <span className="text-rose-400">1★: {item.ratingsDistribution[1] || 0}</span>
                 </div>
                 <div className="text-[10px] font-semibold text-slate-500">
-                  {item.bugs} Hata • {item.crashes} Çökme
+                  {t('{0} Hata •', item.bugs)} {t('{0} Çökme', item.crashes)}
                 </div>
               </div>
             </div>

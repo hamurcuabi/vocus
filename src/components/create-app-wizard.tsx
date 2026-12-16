@@ -9,6 +9,8 @@ import { pairStoreResults, type AppCandidate } from '@/lib/app-match';
 import type { StoreAppMatch } from '@/lib/store-search';
 import type { ProjectSettings } from '@/lib/types';
 import { errorMessage } from '@/lib/utils';
+import { getLang, t } from '@/lib/i18n';
+import { countryName, defaultStoreCountry, STORE_COUNTRIES } from '@/lib/store-countries';
 
 const MIN_QUERY = 2;
 const SEARCH_DELAY_MS = 450;
@@ -63,14 +65,14 @@ function StoreRow({
       <div className="flex items-center gap-3">
         <span className="text-slate-400">{icon}</span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm text-slate-100">{value ? value.name : `${label} eklenmeyecek`}</span>
+          <span className="block text-sm text-slate-100">{value ? value.name : t('{0} eklenmeyecek', label)}</span>
           <span className="block text-xs text-slate-500">
-            {value ? [label, value.developer, value.rating ? `${value.rating.toFixed(1)}★` : ''].filter(Boolean).join(' · ') : others.length ? 'İsterseniz listeden seçin.' : 'Bu mağazada bulunamadı.'}
+            {value ? [label, value.developer, value.rating ? `${value.rating.toFixed(1)}★` : ''].filter(Boolean).join(' · ') : others.length ? t('İsterseniz listeden seçin.') : t('Bu mağazada bulunamadı.')}
           </span>
         </span>
         {(others.length > 0 || value) && (
           <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="h-9 px-3 rounded-lg text-sm text-slate-300 hover:text-slate-50 hover:bg-slate-800">
-            {value ? 'Değiştir' : 'Seç'}
+            {value ? t('Değiştir') : t('Seç')}
           </button>
         )}
       </div>
@@ -90,7 +92,7 @@ function StoreRow({
           {value && (
             <li>
               <button type="button" onClick={() => pick(null)} className="w-full p-2 rounded-lg text-left text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-800">
-                {label} yorumlarını ekleme
+                {label} {t('yorumlarını ekleme')}
               </button>
             </li>
           )}
@@ -112,6 +114,8 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
   const [existing, setExisting] = useState<ProjectSettings[]>([]);
   const [chosen, setChosen] = useState<AppCandidate | null>(null);
   const [creating, setCreating] = useState(false);
+  const [country, setCountry] = useState(defaultStoreCountry);
+  const countries = useMemo(() => Object.keys(STORE_COUNTRIES).map((code) => ({ code, name: countryName(code) })).sort((a, b) => a.name.localeCompare(b.name, getLang())), []);
 
   const term = query.trim();
   const searching = term.length >= MIN_QUERY && results?.query !== term && !error;
@@ -135,8 +139,8 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/store-search?q=${encodeURIComponent(term)}`, { signal: controller.signal });
-        if (!res.ok) throw new Error('Mağazalarda arama yapılamadı. Biraz sonra yeniden deneyin.');
+        const res = await fetch(`/api/store-search?q=${encodeURIComponent(term)}&country=${country}`, { signal: controller.signal });
+        if (!res.ok) throw new Error(t('Mağazalarda arama yapılamadı. Biraz sonra yeniden deneyin.'));
         const data = await res.json();
         setResults({ query: term, data: { ios: data.ios || [], android: data.android || [] } });
       } catch (err) {
@@ -147,7 +151,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [term]);
+  }, [term, country]);
 
   const candidates = useMemo(() => (results ? pairStoreResults(results.data.ios, results.data.android) : []), [results]);
   const projectFor = (c: AppCandidate) =>
@@ -168,12 +172,12 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
           icon: chosen.ios?.icon || chosen.android?.icon,
           iosAppId: chosen.ios?.id || '',
           androidPackageName: chosen.android?.id || '',
-          aiProvider: 'gemini',
-          aiModel: 'gemini-2.5-flash',
+          country,
+          language: STORE_COUNTRIES[country],
         }),
       });
       const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || 'Uygulama eklenemedi.');
+      if (!res.ok || !data.success) throw new Error(data.error || t('Uygulama eklenemedi.'));
       router.push(`/projects/${data.project.id}?onboarding=1`);
     } catch (err) {
       setError(errorMessage(err));
@@ -184,18 +188,18 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
   return (
     <ModalLayer>
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
-      <button type="button" tabIndex={-1} aria-label="Kapat" className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <button type="button" tabIndex={-1} aria-label={t('Kapat')} className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-lg max-h-full flex flex-col rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl animate-fade-in-up">
         <div className="flex items-center gap-2 px-5 pt-5 pb-4">
           {chosen && (
-            <button type="button" onClick={() => setChosen(null)} aria-label="Aramaya dön" className="p-2 -ml-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
+            <button type="button" onClick={() => setChosen(null)} aria-label={t('Aramaya dön')} className="p-2 -ml-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
               <ArrowLeft className="w-5 h-5" />
             </button>
           )}
           <h2 id="wizard-title" className="flex-1 text-lg font-semibold text-slate-100">
-            {chosen ? 'Bu uygulama mı?' : 'Uygulamanızı bulun'}
+            {chosen ? t('Bu uygulama mı?') : t('Uygulamanızı bulun')}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Kapat" className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
+          <button type="button" onClick={onClose} aria-label={t('Kapat')} className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -204,7 +208,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
           <>
             <div className="px-5 pb-4">
               <label className="relative block">
-                <span className="sr-only">Uygulama adı veya mağaza linki</span>
+                <span className="sr-only">{t('Uygulama adı veya mağaza linki')}</span>
                 <Search className="w-5 h-5 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2" />
                 <input
                   autoFocus
@@ -214,12 +218,30 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                     setQuery(e.target.value);
                     setError(null);
                   }}
-                  placeholder="Uygulama adı veya link"
+                  placeholder={t('Uygulama adı veya link')}
                   className="w-full h-14 pl-12 pr-12 rounded-xl bg-slate-900 border border-slate-700 text-base text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
                 {searching && <Loader2 className="w-5 h-5 animate-spin text-slate-400 absolute right-4 top-1/2 -translate-y-1/2" />}
               </label>
-              <p className="mt-3 text-sm text-slate-400">Adını yazın ya da App Store veya Google Play linkini yapıştırın.</p>
+              <div className="mt-3 flex items-center justify-between gap-4 text-sm text-slate-400">
+                <p>{t('Adını yazın ya da mağaza linkini yapıştırın.')}</p>
+                <label className="flex items-center gap-2 shrink-0">
+                  {t('Ülke')}
+                  <select
+                    value={country}
+                    onChange={(e) => {
+                      setCountry(e.target.value);
+                      setResults(null);
+                      setError(null);
+                    }}
+                    className="h-9 max-w-40 rounded-lg bg-slate-900 border border-slate-700 px-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    {countries.map(({ code, name }) => (
+                      <option key={code} value={code}>{name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
             </div>
 
             {/* Opens under the search box once there is something to show */}
@@ -240,7 +262,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                   </ul>
                 )}
                 {!error && results?.query === term && candidates.length === 0 && (
-                  <p className="p-4 text-sm text-slate-400">“{term}” bulunamadı. Adı kontrol edin ya da mağaza linkini yapıştırın.</p>
+                  <p className="p-4 text-sm text-slate-400">“{term}{t('” bulunamadı. Adı kontrol edin ya da mağaza linkini yapıştırın.')}</p>
                 )}
                 {!error && results && candidates.length > 0 && (
                   <ul className={searching ? 'opacity-50' : ''}>
@@ -259,7 +281,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                               <span className="block text-sm text-slate-500 truncate">{c.developer}</span>
                             </span>
                             {added ? (
-                              <span className="text-sm text-emerald-300 shrink-0">Ekli, aç</span>
+                              <span className="text-sm text-emerald-300 shrink-0">{t('Ekli, aç')}</span>
                             ) : (
                               <span className="flex items-center gap-1.5 text-slate-400 shrink-0">
                                 {c.ios && <AppStoreIcon className="w-4 h-4" aria-label="App Store" />}
@@ -302,7 +324,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                   onChange={(android) => setChosen({ ...chosen, android })}
                 />
               </div>
-              <p className="text-sm text-slate-400">Ekledikten sonra uygulama değiştirilemez.</p>
+              <p className="text-sm text-slate-400">{t('Ekledikten sonra uygulama değiştirilemez.')}</p>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
             </div>
             <div className="p-5 border-t border-slate-800">
@@ -313,7 +335,7 @@ export function CreateAppWizard({ onClose }: { onClose: () => void }) {
                 className="w-full h-12 rounded-xl text-base font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {creating && <Loader2 className="w-5 h-5 animate-spin" />}
-                {creating ? 'Ekleniyor…' : 'Ekle ve yorumları getir'}
+                {creating ? t('Ekleniyor…') : t('Ekle ve yorumları getir')}
               </button>
             </div>
           </>

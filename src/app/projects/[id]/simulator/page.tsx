@@ -34,55 +34,56 @@ import { SimulationStage } from '@/components/persona/simulation-stage';
 import type { SavedChat, SavedSimulation } from '@/lib/lab-history';
 import { topicFromReport, type ChatTopic } from '@/lib/chat-topic';
 import type { InterpretedIdea } from '@/lib/idea-interpreter';
+import { percent, t } from '@/lib/i18n';
 
 type Verdict = FocusGroupSimulationReport['personaResults'][number]['verdict'];
 
 const VERDICTS: Record<Verdict, { label: string; mood: PersonaMood; tone: string }> = {
-  VERY_POSITIVE: { label: 'Çok olumlu', mood: 'happy', tone: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
-  POSITIVE: { label: 'Olumlu', mood: 'happy', tone: 'bg-teal-500/20 text-teal-300 border-teal-500/40' },
-  NEUTRAL: { label: 'Kararsız', mood: 'neutral', tone: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
-  NEGATIVE: { label: 'Olumsuz', mood: 'angry', tone: 'bg-orange-500/20 text-orange-300 border-orange-500/40' },
-  HIGH_CHURN_RISK: { label: 'Bırakabilir', mood: 'angry', tone: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
+  VERY_POSITIVE: { get label() { return t('Çok olumlu'); }, mood: 'happy', tone: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+  POSITIVE: { get label() { return t('Olumlu'); }, mood: 'happy', tone: 'bg-teal-500/20 text-teal-300 border-teal-500/40' },
+  NEUTRAL: { get label() { return t('Kararsız'); }, mood: 'neutral', tone: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+  NEGATIVE: { get label() { return t('Olumsuz'); }, mood: 'angry', tone: 'bg-orange-500/20 text-orange-300 border-orange-500/40' },
+  HIGH_CHURN_RISK: { get label() { return t('Bırakabilir'); }, mood: 'angry', tone: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
 };
 
 const CHURN_LABEL: Record<FocusGroupSimulationReport['churnRiskLevel'], string> = {
-  LOW: 'Düşük',
-  MEDIUM: 'Orta',
-  HIGH: 'Yüksek',
-  CRITICAL: 'Kritik',
+  get LOW() { return t('Düşük'); },
+  get MEDIUM() { return t('Orta'); },
+  get HIGH() { return t('Yüksek'); },
+  get CRITICAL() { return t('Kritik'); },
 };
 
 const CATEGORY_NAMES: Record<string, { label: string; icon: string }> = {
-  ALL: { label: 'Tümü', icon: '👥' },
-  GENZ_DIGITAL: { label: 'Genç & Dijital', icon: '🎮' },
+  ALL: { get label() { return t('Tümü'); }, icon: '👥' },
+  GENZ_DIGITAL: { get label() { return t('Genç & Dijital'); }, icon: '🎮' },
   BUSINESS_FREELANCE: { label: 'Esnaf & Ticari', icon: '🏪' },
   FAMILY_TRADITIONAL: { label: 'Aile & Geleneksel', icon: '🛡️' },
-  INVESTMENT_POWER: { label: 'Yatırımcı', icon: '⚡' },
-  CHURN_SENSITIVE: { label: 'Ayrılmaya yakın', icon: '🚨' },
-  SHOPPING_LIFESTYLE: { label: 'E-Ticaret & Yaşam', icon: '🛍️' },
-  GLOBAL_TRAVEL: { label: 'Seyahat & Küresel', icon: '✈️' }
+  INVESTMENT_POWER: { get label() { return t('Yatırımcı'); }, icon: '⚡' },
+  CHURN_SENSITIVE: { get label() { return t('Ayrılmaya yakın'); }, icon: '🚨' },
+  SHOPPING_LIFESTYLE: { get label() { return t('E-Ticaret & Yaşam'); }, icon: '🛍️' },
+  GLOBAL_TRAVEL: { get label() { return t('Seyahat & Küresel'); }, icon: '✈️' }
 };
 
 const PRESET_SCENARIOS = [
   {
-    title: 'Para Transferlerine 10 Adetten Sonra 2.5 TL İşlem Ücreti',
-    description: 'Aylık ilk 10 ücretsiz FAST/EFT transferinden sonra her ek işlem için 2.5 TL masraf kesilecek. Ancak tüm oyun ödemelerinde para iadesi %15 yerine %20 yapılacak.',
-    tag: 'Fiyatlandırma & Ücret'
+    get title() { return t('Para Transferlerine 10 Adetten Sonra 2.5 TL İşlem Ücreti'); },
+    get description() { return t('Aylık ilk 10 ücretsiz FAST/EFT transferinden sonra her ek işlem için 2.5 TL masraf kesilecek. Ancak tüm oyun ödemelerinde para iadesi %15 yerine %20 yapılacak.'); },
+    get tag() { return t('Fiyatlandırma & Ücret'); }
   },
   {
-    title: 'Zorunlu NFC Kimlik Doğrulama ve Biyometrik Onay',
-    description: 'Dolandırıcılığı önlemek için hesap güvenliği seviyesi artırılacak; her yeni cihaz girişinde ve 5.000 TL üzeri transferlerde yeni kimlik kartının NFC ile okutulması zorunlu tutulacak.',
-    tag: 'Güvenlik & Regülasyon'
+    get title() { return t('Zorunlu NFC Kimlik Doğrulama ve Biyometrik Onay'); },
+    get description() { return t('Dolandırıcılığı önlemek için hesap güvenliği seviyesi artırılacak; her yeni cihaz girişinde ve 5.000 TL üzeri transferlerde yeni kimlik kartının NFC ile okutulması zorunlu tutulacak.'); },
+    get tag() { return t('Güvenlik & Regülasyon'); }
   },
   {
-    title: 'Gen-Z Gaming & Dijital Abonelikler VIP Cashback Paketi',
-    description: 'Steam, Epic Games, Spotify, Netflix ve YouTube Premium aboneliklerinde koşulsuz %25 anında nakit iade sağlayan gençlik kulübü özelliği.',
-    tag: 'Büyüme & Sadakat'
+    get title() { return t('Gen-Z Gaming & Dijital Abonelikler VIP Cashback Paketi'); },
+    get description() { return t('Steam, Epic Games, Spotify, Netflix ve YouTube Premium aboneliklerinde koşulsuz %25 anında nakit iade sağlayan gençlik kulübü özelliği.'); },
+    get tag() { return t('Büyüme & Sadakat'); }
   },
   {
-    title: 'Canlı Borsa, Kripto ve Altın Yatırım Ekranı',
-    description: 'Bireysel yatırımcılar için anlık fiyat grafikleri, 7/24 döviz/altın arbitrajı ve hisse senedi alım-satım özelliği arayüze entegre edilecek.',
-    tag: 'Yeni Ürün & Yatırım'
+    get title() { return t('Canlı Borsa, Kripto ve Altın Yatırım Ekranı'); },
+    get description() { return t('Bireysel yatırımcılar için anlık fiyat grafikleri, 7/24 döviz/altın arbitrajı ve hisse senedi alım-satım özelliği arayüze entegre edilecek.'); },
+    get tag() { return t('Yeni Ürün & Yatırım'); }
   }
 ];
 
@@ -154,12 +155,12 @@ export default function CustomerSimulatorPage() {
       const data = await res.json();
       if (res.ok && data.success) {
         setPersonas(data.personas);
-        showSuccess('Karakterler güncellendi', data.message || 'Son yorumlara göre güncellendi.');
+        showSuccess(t('Karakterler güncellendi'), data.message || t('Son yorumlara göre güncellendi.'));
       } else {
-        showError('Hata', data.error || 'Güncellenemedi.');
+        showError(t('Hata'), data.error || t('Güncellenemedi.'));
       }
     } catch (err: any) {
-      showError('Bağlantı Hatası', err.message);
+      showError(t('Bağlantı Hatası'), err.message);
     } finally {
       setIsCalibrating(false);
     }
@@ -178,12 +179,12 @@ export default function CustomerSimulatorPage() {
       if (res.ok && data.success) {
         setPersonas(data.personas);
         setSelectedPersonaIds(data.personas.map((p: CustomerPersona) => p.id));
-        showSuccess('Yeni karakterler eklendi', data.message || 'Yorumlardan yeni karakterler bulundu.');
+        showSuccess(t('Yeni karakterler eklendi'), data.message || t('Yorumlardan yeni karakterler bulundu.'));
       } else {
-        showError('Hata', data.error || 'Yeni karakter bulunamadı.');
+        showError(t('Hata'), data.error || t('Yeni karakter bulunamadı.'));
       }
     } catch (err: any) {
-      showError('Bağlantı Hatası', err.message);
+      showError(t('Bağlantı Hatası'), err.message);
     } finally {
       setIsDiscovering(false);
     }
@@ -191,7 +192,7 @@ export default function CustomerSimulatorPage() {
 
   // Reset to default 14
   const handleResetPersonas = async () => {
-    if (!confirm('Eklediğiniz karakterler silinip başlangıç kadrosuna dönülsün mü?')) return;
+    if (!confirm(t('Eklediğiniz karakterler silinip başlangıç kadrosuna dönülsün mü?'))) return;
     try {
       setLoadingPersonas(true);
       const res = await fetch(`/api/projects/${projectId}/personas`, {
@@ -203,10 +204,10 @@ export default function CustomerSimulatorPage() {
       if (res.ok && data.success) {
         setPersonas(data.personas);
         setSelectedPersonaIds(data.personas.map((p: CustomerPersona) => p.id));
-        showSuccess('Sıfırlandı', data.message);
+        showSuccess(t('Sıfırlandı'), data.message);
       }
     } catch (err: any) {
-      showError('Hata', err.message);
+      showError(t('Hata'), err.message);
     } finally {
       setLoadingPersonas(false);
     }
@@ -238,7 +239,7 @@ export default function CustomerSimulatorPage() {
         body: JSON.stringify({ text: ideaText })
       });
       const ideaData = await ideaRes.json();
-      if (!ideaRes.ok || !ideaData.success) throw new Error(ideaData.error || 'Fikir okunamadı.');
+      if (!ideaRes.ok || !ideaData.success) throw new Error(ideaData.error || t('Fikir okunamadı.'));
       const interpreted: InterpretedIdea = ideaData.idea;
       setIdea(interpreted);
       if (interpreted.question) return;
@@ -258,13 +259,13 @@ export default function CustomerSimulatorPage() {
       const data = await res.json();
       if (res.ok && data.success && data.report) {
         setSimulationReport(data.report);
-        if (data.saved) showSuccess('Simülasyon tamamlandı', 'Sonuç Geçmiş sekmesine kaydedildi.');
-        else showError('Geçmişe kaydedilemedi', 'Sonuç aşağıda, ama sayfayı yenilerseniz kaybolur.');
+        if (data.saved) showSuccess(t('Simülasyon tamamlandı'), t('Sonuç Geçmiş sekmesine kaydedildi.'));
+        else showError(t('Geçmişe kaydedilemedi'), t('Sonuç aşağıda, ama sayfayı yenilerseniz kaybolur.'));
       } else {
-        showError('Sonuç alınamadı', data.error || 'Yeniden deneyin.');
+        showError(t('Sonuç alınamadı'), data.error || t('Yeniden deneyin.'));
       }
     } catch (err: any) {
-      showError('Hata', err.message);
+      showError(t('Hata'), err.message);
     } finally {
       setIsSimulating(false);
     }
@@ -305,52 +306,27 @@ export default function CustomerSimulatorPage() {
     if (!simulationReport) return;
     const { proposalTitle, overallScore, acceptanceRatePct, churnRiskLevel, executiveSummary, personaResults, unintendedConsequences, pmActionableAdvice } = simulationReport;
 
-    const markdown = `# VoCus Müşteri Lab sonucu
-## Fikir: ${proposalTitle}
-
-- **Genel Kabul Oranı:** %${acceptanceRatePct}
-- **Tahmini Memnuniyet Puanı:** ${overallScore} / 5.0 (${simulationReport.projectedRatingDelta > 0 ? '+' : ''}${simulationReport.projectedRatingDelta}★)
-- **Ayrılma Riski:** ${CHURN_LABEL[churnRiskLevel] ?? churnRiskLevel}
-- **En çok tepki gösterenler:** ${simulationReport.highestRiskSegment}
-
-### Özet
-${executiveSummary}
-
-### Kim ne dedi? (${personaResults.length} kişi)
-${personaResults.map(p => `#### ${p.personaAvatar} ${p.personaName} (${p.segmentTitle}) - ${p.sentimentScore}★ [${VERDICTS[p.verdict]?.label ?? p.verdict}]
-> "${p.reactionQuote}"
-- **Beğendiği Noktalar:** ${p.pros.join(', ')}
-- **Tepki Gösterdiği Noktalar:** ${p.cons.join(', ')}
-- **Ayrılma riski:** %${p.churnProbabilityPct}
-- **Şartı / Talebi:** ${p.conditionalDemand}
-`).join('\n')}
-
-### Gözden kaçabilecek riskler
-${unintendedConsequences.map((c, i) => `${i + 1}. ${c}`).join('\n')}
-
-### Ne yapmalı?
-${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
-`;
+    const markdown = t('# VoCus Müşteri Lab sonucu\n## Fikir: {0}\n\n- **Genel Kabul Oranı:** %{1}\n- **Tahmini Memnuniyet Puanı:** {2} / 5.0 ({3}{4}★)\n- **Ayrılma Riski:** {5}\n- **En çok tepki gösterenler:** {6}\n\n### Özet\n{7}\n\n### Kim ne dedi? ({8} kişi)\n{9}\n\n### Gözden kaçabilecek riskler\n{10}\n\n### Ne yapmalı?\n{11}\n', proposalTitle, acceptanceRatePct, overallScore, simulationReport.projectedRatingDelta > 0 ? '+' : '', simulationReport.projectedRatingDelta, CHURN_LABEL[churnRiskLevel] ?? churnRiskLevel, simulationReport.highestRiskSegment, executiveSummary, personaResults.length, personaResults.map(p => t('#### {0} {1} ({2}) - {3}★ [{4}]\n> "{5}"\n- **Beğendiği Noktalar:** {6}\n- **Tepki Gösterdiği Noktalar:** {7}\n- **Ayrılma riski:** %{8}\n- **Şartı / Talebi:** {9}\n', p.personaAvatar, p.personaName, p.segmentTitle, p.sentimentScore, VERDICTS[p.verdict]?.label ?? p.verdict, p.reactionQuote, p.pros.join(', '), p.cons.join(', '), p.churnProbabilityPct, p.conditionalDemand)).join('\n'), unintendedConsequences.map((c, i) => `${i + 1}. ${c}`).join('\n'), pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n'));
 
     navigator.clipboard.writeText(markdown);
     setCopied(true);
-    showSuccess('Kopyalandı', 'Rapor panoya kopyalandı.');
+    showSuccess(t('Kopyalandı'), t('Rapor panoya kopyalandı.'));
     setTimeout(() => setCopied(false), 2500);
   };
 
   return (
     <div className="space-y-8 pb-12">
       <PageHeader
-        title={<span className="inline-flex items-center gap-2">Müşteri Lab <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 align-middle">Beta</span></span>}
-        description="Yeni bir özelliği, ücret ya da tasarım değişikliğini yayına almadan önce sanal müşterilere sorun."
+        title={<span className="inline-flex items-center gap-2">{t('Müşteri Lab')} <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 align-middle">Beta</span></span>}
+        description={t('Yeni bir özelliği, ücret ya da tasarım değişikliğini yayına almadan önce sanal müşterilere sorun.')}
       />
 
       {/* Top Header Hero */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/60 backdrop-blur-xl p-5 sm:p-6 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-white">{personas.length} sanal müşteri</h2>
-            <p className="text-xs text-slate-400">Farklı kullanıcı tiplerini canlandıran kurgusal karakterler. Aklınızdaki fikri yazın, her birinin tepkisini görün.</p>
+            <h2 className="text-base font-bold text-white">{t('{0} sanal müşteri', personas.length)}</h2>
+            <p className="text-xs text-slate-400">{t('Farklı kullanıcı tiplerini canlandıran kurgusal karakterler. Aklınızdaki fikri yazın, her birinin tepkisini görün.')}</p>
           </div>
 
           {/* Right Action Tools */}
@@ -360,20 +336,20 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               onClick={handleDiscoverNewPersonas}
               disabled={isDiscovering || isCalibrating}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 transition-all cursor-pointer shadow-sm disabled:opacity-50"
-              title="Yorumlarda öne çıkan ama listede olmayan kullanıcı tiplerini bulur"
+              title={t('Yorumlarda öne çıkan ama listede olmayan kullanıcı tiplerini bulur')}
             >
               <Sparkles className={`w-3.5 h-3.5 text-purple-400 ${isDiscovering ? 'animate-spin' : ''}`} />
-              <span>{isDiscovering ? 'Yorumlar okunuyor…' : 'Yorumlardan karakter bul'}</span>
+              <span>{isDiscovering ? t('Yorumlar okunuyor…') : t('Yorumlardan karakter bul')}</span>
             </button>
 
             {/* Custom Create Button */}
             <button
               onClick={() => setShowCreateModal(true)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 transition-all cursor-pointer shadow-sm"
-              title="Kendi karakterinizi oluşturun"
+              title={t('Kendi karakterinizi oluşturun')}
             >
               <UserPlus className="w-3.5 h-3.5 text-amber-400" />
-              <span>Karakter ekle</span>
+              <span>{t('Karakter ekle')}</span>
             </button>
 
             {/* Recalibrate Button */}
@@ -381,7 +357,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               onClick={handleRecalibrate}
               disabled={isCalibrating || isDiscovering}
               className="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer shrink-0"
-              title="Karakterleri son yorumlara göre günceller"
+              title={t('Karakterleri son yorumlara göre günceller')}
             >
               <RotateCcw className={`w-4 h-4 text-emerald-400 ${isCalibrating ? 'animate-spin' : ''}`} />
             </button>
@@ -400,7 +376,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>Simülasyon</span>
+              <span>{t('Simülasyon')}</span>
             </button>
             <button
               onClick={() => setActiveTab('personas')}
@@ -411,7 +387,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Karakterler ({personas.length})</span>
+              <span>{t('Karakterler (')}{personas.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('history')}
@@ -422,12 +398,12 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               }`}
             >
               <History className="w-4 h-4" />
-              <span>Geçmiş</span>
+              <span>{t('Geçmiş')}</span>
             </button>
           </div>
 
           <div className="text-xs text-slate-400 flex items-center gap-2 font-mono">
-            <span>{selectedPersonaIds.length} / {personas.length} kişi seçili</span>
+            <span>{selectedPersonaIds.length} / {t('{0} kişi seçili', personas.length)}</span>
           </div>
         </div>
       </div>
@@ -436,7 +412,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
       {activeTab === 'personas' && (
       <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
         <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 shrink-0 mr-1">
-          <Filter className="w-3.5 h-3.5" /> Kategori:
+          <Filter className="w-3.5 h-3.5" /> {t('Kategori:')}
         </span>
         {Object.entries(CATEGORY_NAMES).map(([key, cat]) => {
           const count = key === 'ALL' ? personas.length : personas.filter(p => p.categoryGroup === key).length;
@@ -468,7 +444,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
             <form onSubmit={handleRunSimulation} className="space-y-5">
               <div className="space-y-2">
                 <label htmlFor="idea" className="block text-base font-semibold text-white">
-                  Neyi denemek istiyorsunuz?
+                  {t('Neyi denemek istiyorsunuz?')}
                 </label>
                 <textarea
                   id="idea"
@@ -477,17 +453,17 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   value={ideaText}
                   disabled={isSimulating}
                   onChange={(e) => setIdeaText(e.target.value)}
-                  placeholder="Birkaç cümleyle, aklınıza geldiği gibi yazın. Örn: ayda 10 transferden sonra 2,5 TL ücret alsak ama oyun ödemelerinde iadeyi artırsak nasıl olur"
+                  placeholder={t('Birkaç cümleyle, aklınıza geldiği gibi yazın. Örn: ayda 10 transferden sonra 2,5 TL ücret alsak ama oyun ödemelerinde iadeyi artırsak nasıl olur')}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-base text-slate-100 leading-relaxed placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-60"
                 />
                 {idea?.question && (
                   <p role="alert" className="text-sm text-amber-300">
-                    Tam anlayamadım. {idea.question}
+                    {t('Tam anlayamadım.')} {idea.question}
                   </p>
                 )}
                 <div className="flex flex-col-reverse sm:flex-row sm:items-start justify-between gap-3 pt-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-slate-500">Örnekler:</span>
+                    <span className="text-sm text-slate-500">{t('Örnekler:')}</span>
                     {PRESET_SCENARIOS.map((preset) => (
                       <button
                         key={preset.tag}
@@ -507,7 +483,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSimulating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                    {isSimulating ? 'Değerlendiriliyor…' : `${selectedPersonaIds.length} kişiye sor`}
+                    {isSimulating ? t('Değerlendiriliyor…') : t('{0} kişiye sor', selectedPersonaIds.length)}
                   </button>
                 </div>
               </div>
@@ -516,7 +492,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <div className="space-y-2.5 pt-2 border-t border-slate-800/80">
                 <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
                   <span className="font-semibold text-slate-300">
-                    Kimlere soralım? ({selectedPersonaIds.length} / {personas.length})
+                    {t('Kimlere soralım? (')}{selectedPersonaIds.length} / {personas.length})
                   </span>
 
                   {/* Fast selection buttons */}
@@ -526,33 +502,33 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                       onClick={handleSelectAll}
                       className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                     >
-                      Tümünü Seç ({personas.length})
+                      {t('Tümünü Seç (')}{personas.length})
                     </button>
                     <button
                       type="button"
                       onClick={handleSelectRiskOnly}
                       className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 cursor-pointer"
                     >
-                      Ayrılmaya yakın
+                      {t('Ayrılmaya yakın')}
                     </button>
                     <button
                       type="button"
                       onClick={handleSelectGenZOnly}
                       className="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/30 cursor-pointer"
                     >
-                      Genç & Dijital
+                      {t('Genç & Dijital')}
                     </button>
                     <button
                       type="button"
                       onClick={handleClearSelection}
                       className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 cursor-pointer"
                     >
-                      Temizle
+                      {t('Temizle')}
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-500">Karaktere tıklayınca profili açılır, isme tıklayınca gruba eklenir veya çıkar.</p>
+                <p className="text-xs text-slate-500">{t('Karaktere tıklayınca profili açılır, isme tıklayınca gruba eklenir veya çıkar.')}</p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   {personas.map((p) => {
                     const isSelected = selectedPersonaIds.includes(p.id);
@@ -563,7 +539,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                           isSelected ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-slate-800 bg-slate-900 opacity-70 hover:opacity-100'
                         }`}
                       >
-                        <button type="button" onClick={() => setProfilePersona(p)} aria-label={`${p.name} profilini aç`} className="shrink-0 rounded-lg hover:ring-2 ring-emerald-500">
+                        <button type="button" onClick={() => setProfilePersona(p)} aria-label={t('{0} profilini aç', p.name)} className="shrink-0 rounded-lg hover:ring-2 ring-emerald-500">
                           <PersonaFigure persona={p} crop="face" className="w-11 h-11 rounded-lg" />
                         </button>
                         <button
@@ -599,7 +575,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-amber-400" />
                   <h2 className="text-lg font-bold text-white">
-                    Sonuç: {simulationReport.personaResults.length} kişinin tepkisi
+                    {t('Sonuç:')} {t('{0} kişinin tepkisi', simulationReport.personaResults.length)}
                   </h2>
                 </div>
                 <button
@@ -607,7 +583,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                   className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer shadow-sm"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-                  <span>{copied ? 'Kopyalandı!' : 'Raporu kopyala'}</span>
+                  <span>{copied ? t('Kopyalandı!') : t('Raporu kopyala')}</span>
                 </button>
               </div>
 
@@ -615,11 +591,11 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <Card className="p-5 border-slate-800 bg-slate-900/60">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 space-y-1">
-                    <div className="text-xs text-slate-500">Fikrinizi böyle anladım</div>
+                    <div className="text-xs text-slate-500">{t('Fikrinizi böyle anladım')}</div>
                     <h3 className="text-base font-semibold text-white">{simulationReport.proposalTitle}</h3>
                     <p className="text-sm text-slate-300 leading-relaxed">{simulationReport.proposalDetails}</p>
                     {idea?.assumptions.length ? (
-                      <p className="text-sm text-slate-400 pt-1">Varsaydıklarım: {idea.assumptions.join(' · ')}</p>
+                      <p className="text-sm text-slate-400 pt-1">{t('Varsaydıklarım:')} {idea.assumptions.join(' · ')}</p>
                     ) : null}
                   </div>
                   <button
@@ -630,7 +606,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     }}
                     className="shrink-0 h-9 px-3 rounded-lg text-sm text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700"
                   >
-                    Düzelt
+                    {t('Düzelt')}
                   </button>
                 </div>
               </Card>
@@ -638,17 +614,17 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               {/* Overall KPI Gauge Bar */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="p-4 border-slate-800 bg-slate-900/60">
-                  <div className="text-xs text-slate-400">Genel Kabul Oranı</div>
+                  <div className="text-xs text-slate-400">{t('Genel Kabul Oranı')}</div>
                   <div className="text-2xl sm:text-3xl font-extrabold text-white mt-1">
-                    %{simulationReport.acceptanceRatePct}
+                    {percent(simulationReport.acceptanceRatePct)}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    {simulationReport.acceptanceRatePct >= 60 ? 'Olumlu karşılama' : 'Ciddi direnç bekleniyor'}
+                    {simulationReport.acceptanceRatePct >= 60 ? t('Olumlu karşılama') : t('Ciddi direnç bekleniyor')}
                   </div>
                 </Card>
 
                 <Card className="p-4 border-slate-800 bg-slate-900/60">
-                  <div className="text-xs text-slate-400">Tahmini Puan Etkisi</div>
+                  <div className="text-xs text-slate-400">{t('Tahmini Puan Etkisi')}</div>
                   <div className="text-2xl sm:text-3xl font-extrabold flex items-baseline gap-1 mt-1">
                     <span className={simulationReport.projectedRatingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
                       {simulationReport.projectedRatingDelta > 0 ? '+' : ''}{simulationReport.projectedRatingDelta}★
@@ -656,12 +632,12 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     <span className="text-xs text-slate-400 font-normal">({simulationReport.overallScore}/5.0)</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    Mağaza puanına tahmini etkisi
+                    {t('Mağaza puanına tahmini etkisi')}
                   </div>
                 </Card>
 
                 <Card className="p-4 border-slate-800 bg-slate-900/60">
-                  <div className="text-xs text-slate-400">Ayrılma riski</div>
+                  <div className="text-xs text-slate-400">{t('Ayrılma riski')}</div>
                   <div className="text-2xl sm:text-3xl font-extrabold mt-1">
                     <span className={
                       simulationReport.churnRiskLevel === 'CRITICAL' ? 'text-rose-400' :
@@ -672,17 +648,17 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                     </span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    Uygulamayı bırakma ihtimali
+                    {t('Uygulamayı bırakma ihtimali')}
                   </div>
                 </Card>
 
                 <Card className="p-4 border-slate-800 bg-slate-900/60">
-                  <div className="text-xs text-slate-400">En çok tepki gösterenler</div>
+                  <div className="text-xs text-slate-400">{t('En çok tepki gösterenler')}</div>
                   <div className="text-sm sm:text-base font-bold text-rose-300 mt-1">
                     {simulationReport.highestRiskSegment}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-2">
-                    Şikayetin en çok geleceği grup
+                    {t('Şikayetin en çok geleceği grup')}
                   </div>
                 </Card>
               </div>
@@ -691,7 +667,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
               <Card className="p-4 sm:p-5 border-amber-500/30 bg-gradient-to-r from-amber-500/10 to-orange-950/20">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400 mb-1.5">
                   <Info className="w-4 h-4" />
-                  Özet
+                  {t('Özet')}
                 </div>
                 <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">
                   {simulationReport.executiveSummary}
@@ -703,7 +679,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">
                     <Users className="w-4 h-4 text-amber-400" />
-                    Kim ne dedi?
+                    {t('Kim ne dedi?')}
                   </h3>
                 </div>
 
@@ -720,7 +696,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2.5">
                               {matchedPersona ? (
-                                <button type="button" onClick={() => setProfilePersona(matchedPersona)} aria-label={`${res.personaName} profilini aç`} className="shrink-0 rounded-xl hover:ring-2 ring-emerald-500">
+                                <button type="button" onClick={() => setProfilePersona(matchedPersona)} aria-label={t('{0} profilini aç', res.personaName)} className="shrink-0 rounded-xl hover:ring-2 ring-emerald-500">
                                   <PersonaFigure persona={matchedPersona} crop="face" mood={VERDICTS[res.verdict]?.mood} className="w-14 h-14 rounded-xl" />
                                 </button>
                               ) : (
@@ -750,12 +726,12 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                           {/* Churn Risk Bar */}
                           <div className="space-y-1">
                             <div className="flex items-center justify-between text-[10px]">
-                              <span className="text-slate-400">Ayrılma riski</span>
+                              <span className="text-slate-400">{t('Ayrılma riski')}</span>
                               <span className={`font-bold font-mono ${
                                 res.churnProbabilityPct > 60 ? 'text-rose-400' :
                                 res.churnProbabilityPct > 30 ? 'text-amber-400' : 'text-emerald-400'
                               }`}>
-                                %{res.churnProbabilityPct}
+                                {percent(res.churnProbabilityPct)}
                               </span>
                             </div>
                             <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
@@ -773,14 +749,14 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                           <div className="grid grid-cols-2 gap-1.5 text-[10px] pt-1">
                             <div className="p-2 rounded-lg bg-emerald-950/20 border border-emerald-500/20 space-y-0.5">
                               <span className="text-emerald-400 font-bold block flex items-center gap-1">
-                                <ThumbsUp className="w-2.5 h-2.5" /> Beğendiği:
+                                <ThumbsUp className="w-2.5 h-2.5" /> {t('Beğendiği:')}
                               </span>
                               <span className="text-slate-300">{res.pros.join(', ')}</span>
                             </div>
 
                             <div className="p-2 rounded-lg bg-rose-950/20 border border-rose-500/20 space-y-0.5">
                               <span className="text-rose-400 font-bold block flex items-center gap-1">
-                                <ThumbsDown className="w-2.5 h-2.5" /> Çekincesi:
+                                <ThumbsDown className="w-2.5 h-2.5" /> {t('Çekincesi:')}
                               </span>
                               <span className="text-slate-300">{res.cons.join(', ')}</span>
                             </div>
@@ -788,7 +764,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
 
                           {/* Conditional demand */}
                           <div className="text-[10px] text-slate-300 bg-slate-950/50 p-2 rounded-lg border border-slate-800/80">
-                            <strong className="text-amber-400">Şartı:</strong> {res.conditionalDemand}
+                            <strong className="text-amber-400">{t('Şartı:')}</strong> {res.conditionalDemand}
                           </div>
                         </div>
 
@@ -801,7 +777,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                           className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-                          <span>{res.personaName} ile konuş</span>
+                          <span>{res.personaName} {t('ile konuş')}</span>
                         </button>
                       </Card>
                     );
@@ -816,7 +792,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <Card className="p-5 border-rose-500/30 bg-rose-950/15 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-rose-300 uppercase tracking-wider">
                     <AlertTriangle className="w-4 h-4 text-rose-400" />
-                    Gözden kaçabilecek riskler
+                    {t('Gözden kaçabilecek riskler')}
                   </div>
                   <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
                     {simulationReport.unintendedConsequences.map((cons, i) => (
@@ -832,7 +808,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <Card className="p-5 border-emerald-500/30 bg-emerald-950/15 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-300 uppercase tracking-wider">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    Ne yapmalı?
+                    {t('Ne yapmalı?')}
                   </div>
                   <ul className="space-y-2 text-xs text-slate-300 leading-relaxed">
                     {simulationReport.pmActionableAdvice.map((adv, i) => (
@@ -860,10 +836,10 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                <span>Karakterler</span>
+                <span>{t('Karakterler')}</span>
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Tanımak istediğiniz karaktere tıklayın: yaşı, mesleği, hobileri, bir günü ve uygulamadan beklentileri açılır.
+                {t('Tanımak istediğiniz karaktere tıklayın: yaşı, mesleği, hobileri, bir günü ve uygulamadan beklentileri açılır.')}
               </p>
             </div>
             
@@ -873,13 +849,13 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <UserPlus className="w-3.5 h-3.5" />
-                <span>Karakter ekle</span>
+                <span>{t('Karakter ekle')}</span>
               </button>
               <button
                 onClick={handleResetPersonas}
                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all cursor-pointer"
               >
-                Başlangıç kadrosuna dön
+                {t('Başlangıç kadrosuna dön')}
               </button>
             </div>
           </div>
@@ -896,10 +872,10 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
                 <div className="p-4 space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-semibold text-white truncate">{persona.name}</h3>
-                    {persona.isCustom && <span className="text-xs px-1.5 rounded bg-violet-500/20 text-violet-300">Özel</span>}
+                    {persona.isCustom && <span className="text-xs px-1.5 rounded bg-violet-500/20 text-violet-300">{t('Özel')}</span>}
                   </div>
                   <p className="text-sm text-slate-400">
-                    {persona.age} yaş · {persona.occupation}
+                    {t('{0} yaş ·', persona.age)} {persona.occupation}
                   </p>
                   <p className="text-sm text-slate-500 truncate">{persona.segmentTitle}</p>
                 </div>
@@ -950,7 +926,7 @@ ${pmActionableAdvice.map((a, i) => `${i + 1}. ${a}`).join('\n')}
         onCreated={(newP) => {
           setPersonas(prev => [newP, ...prev]);
           setSelectedPersonaIds(prev => [newP.id, ...prev]);
-          showSuccess('Eklendi', `"${newP.name}" eklendi.`);
+          showSuccess(t('Eklendi'), t('"{0}" eklendi.', newP.name));
         }}
         projectId={projectId}
       />

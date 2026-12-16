@@ -1,3 +1,4 @@
+import { STORE_COUNTRIES } from './store-countries';
 import gplay from 'google-play-scraper';
 // @ts-expect-error -- package ships without type definitions
 import appStore from 'app-store-scraper';
@@ -39,7 +40,7 @@ export async function searchStoreApps(query: string, country = 'tr'): Promise<{ 
     const app =
       link.platform === 'iOS'
         ? await appStore.app({ id: link.id, country }).then(toIos).catch(() => null)
-        : await gplay.app({ appId: link.id, lang: 'tr', country }).then(toAndroid).catch(() => null);
+        : await gplay.app({ appId: link.id, lang: STORE_COUNTRIES[country] ?? 'en', country }).then(toAndroid).catch(() => null);
     if (!app) return { ios: [], android: [] };
     const other = await searchStoreApps(app.name, country);
     return link.platform === 'iOS'
@@ -49,7 +50,7 @@ export async function searchStoreApps(query: string, country = 'tr'): Promise<{ 
 
   const [ios, android] = await Promise.all([
     appStore.search({ term: query, num: 5, country }).then((list: unknown[]) => list.map(toIos)).catch(() => []),
-    gplay.search({ term: query, num: 5, lang: 'tr', country }).then((list: unknown[]) => list.map(toAndroid)).catch(() => []),
+    gplay.search({ term: query, num: 5, lang: STORE_COUNTRIES[country] ?? 'en', country }).then((list: unknown[]) => list.map(toAndroid)).catch(() => []),
   ]);
   return { ios, android };
 }

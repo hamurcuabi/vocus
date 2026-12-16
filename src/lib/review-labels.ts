@@ -1,4 +1,5 @@
 import type { PrimaryCategory, ReviewStatus, Sentiment, UrgencyScore, DevInsight } from './types';
+import { t } from './i18n';
 
 /**
  * Single source of user-facing names for review enums. Raw values (BUG_CRASH, PRAISE, ...) must
@@ -6,13 +7,13 @@ import type { PrimaryCategory, ReviewStatus, Sentiment, UrgencyScore, DevInsight
  */
 
 export const CATEGORY_LABEL: Record<PrimaryCategory, string> = {
-  BUG_CRASH: 'Hata / Çökme',
-  FEATURE_REQUEST: 'Özellik talebi',
-  UX_UI_ISSUE: 'Kullanım / Arayüz',
-  PERFORMANCE: 'Performans',
-  PAYMENT_SUBSCRIPTION: 'Ödeme / Abonelik',
-  PRAISE: 'Memnuniyet',
-  SPAM_IRRELEVANT: 'Alakasız',
+  get BUG_CRASH() { return t('Hata / Çökme'); },
+  get FEATURE_REQUEST() { return t('Özellik talebi'); },
+  get UX_UI_ISSUE() { return t('Kullanım / Arayüz'); },
+  get PERFORMANCE() { return t('Performans'); },
+  get PAYMENT_SUBSCRIPTION() { return t('Ödeme / Abonelik'); },
+  get PRAISE() { return t('Memnuniyet'); },
+  get SPAM_IRRELEVANT() { return t('Alakasız'); },
 };
 
 /** Tailwind classes for a category dot / chip, dark-first (the light theme flips them). */
@@ -37,20 +38,20 @@ export const CATEGORY_ORDER: PrimaryCategory[] = [
 ];
 
 export const STATUS_LABEL: Record<ReviewStatus, string> = {
-  OPEN: 'Açık',
-  REVIEWED: 'İncelendi',
-  SOLVED: 'Çözüldü',
-  IGNORED: 'Yok sayıldı',
+  get OPEN() { return t('Açık'); },
+  get REVIEWED() { return t('İncelendi'); },
+  get SOLVED() { return t('Çözüldü'); },
+  get IGNORED() { return t('Yok sayıldı'); },
 };
 
 export const STATUS_ORDER: ReviewStatus[] = ['OPEN', 'REVIEWED', 'SOLVED', 'IGNORED'];
 
 export const URGENCY_LABEL: Record<UrgencyScore, string> = {
-  5: 'Kritik',
-  4: 'Yüksek',
-  3: 'Orta',
-  2: 'Düşük',
-  1: 'Bilgi',
+  get 5() { return t('Kritik'); },
+  get 4() { return t('Yüksek'); },
+  get 3() { return t('Orta'); },
+  get 2() { return t('Düşük'); },
+  get 1() { return t('Bilgi'); },
 };
 
 export const URGENCY_TONE: Record<UrgencyScore, string> = {
@@ -62,21 +63,21 @@ export const URGENCY_TONE: Record<UrgencyScore, string> = {
 };
 
 export const SENTIMENT_LABEL: Record<Sentiment, string> = {
-  POSITIVE: 'Olumlu',
-  NEUTRAL: 'Nötr',
-  NEGATIVE: 'Olumsuz',
+  get POSITIVE() { return t('Olumlu'); },
+  get NEUTRAL() { return t('Nötr'); },
+  get NEGATIVE() { return t('Olumsuz'); },
 };
 
 export const ISSUE_TYPE_LABEL: Record<DevInsight['issue_type'], string> = {
-  Crash: 'Çökme',
-  'Functional Bug': 'İşlevsel hata',
-  'Visual Bug': 'Görsel hata',
-  Performance: 'Performans',
-  None: 'Teknik sorun yok',
+  get Crash() { return t('Çökme'); },
+  get 'Functional Bug'() { return t('İşlevsel hata'); },
+  get 'Visual Bug'() { return t('Görsel hata'); },
+  get Performance() { return t('Performans'); },
+  get None() { return t('Teknik sorun yok'); },
 };
 
 export function categoryLabel(cat?: string): string {
-  return (cat && CATEGORY_LABEL[cat as PrimaryCategory]) || 'Sınıflandırılmadı';
+  return (cat && CATEGORY_LABEL[cat as PrimaryCategory]) || t('Sınıflandırılmadı');
 }
 
 export function urgencyLabel(score?: number): string {
@@ -85,7 +86,7 @@ export function urgencyLabel(score?: number): string {
 
 /** "unknown" / empty versions are shown as "Sürüm yok" instead of "vunknown". */
 export function versionLabel(version?: string): string {
-  if (!version || version === 'unknown') return 'Sürüm yok';
+  if (!version || version === 'unknown') return t('Sürüm yok');
   return version.startsWith('v') ? version : `v${version}`;
 }
 

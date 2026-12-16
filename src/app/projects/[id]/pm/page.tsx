@@ -8,6 +8,7 @@ import type { AnalyzedReview } from '@/lib/types';
 import { clusterReviews, neutralTopicName } from '@/lib/clustering';
 import { PageHeader } from '@/components/shell/page-header';
 import { PMDeepDiveModal } from '@/components/pm-deep-dive-modal';
+import { percent, t } from '@/lib/i18n';
 
 type Tab = 'problems' | 'requests' | 'praise';
 
@@ -60,8 +61,8 @@ function Quote({ review, projectId }: { review: AnalyzedReview; projectId: strin
     >
       <p className="text-sm text-slate-300 leading-relaxed line-clamp-2 print:line-clamp-none">&ldquo;{review.original_text || review.summary}&rdquo;</p>
       <p className="mt-1 text-xs text-slate-500">
-        <span className="text-amber-400">{'★'.repeat(review.rating)}</span> · {review.platform} · {review.user_name || 'Kullanıcı'}
-        <span className="ml-2 text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity">Yorumlarda aç →</span>
+        <span className="text-amber-400">{'★'.repeat(review.rating)}</span> · {review.platform} · {review.user_name || t('Kullanıcı')}
+        <span className="ml-2 text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity">{t('Yorumlarda aç →')}</span>
       </p>
     </Link>
   );
@@ -93,17 +94,17 @@ function TopicCard({
             <h3 className="text-base font-semibold text-slate-100">{topic.title}</h3>
             {tone === 'problem' && topic.criticalCount > 0 && (
               <span className="text-xs px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/25">
-                {topic.criticalCount} kritik
+                {t('{0} kritik', topic.criticalCount)}
               </span>
             )}
           </div>
           <p className="text-sm text-slate-400">{topic.description}</p>
           <div className="flex items-center gap-4 text-xs text-slate-400 flex-wrap">
             <span>
-              <strong className="text-slate-200 tabular-nums">{topic.reviews.length}</strong> yorum
+              <strong className="text-slate-200 tabular-nums">{topic.reviews.length}</strong> {t('yorum')}
             </span>
             <span>
-              Ortalama <strong className="text-slate-200 tabular-nums">{topic.avgRating.toFixed(1)}★</strong>
+              {t('Ortalama')} <strong className="text-slate-200 tabular-nums">{topic.avgRating.toFixed(1)}★</strong>
             </span>
             <span className="flex items-center gap-2 flex-1 min-w-[8rem] max-w-[12rem]">
               <span className="h-1.5 flex-1 rounded-full bg-slate-800 overflow-hidden">
@@ -112,12 +113,12 @@ function TopicCard({
                   style={{ width: `${Math.max(share, 3)}%` }}
                 />
               </span>
-              %{share}
+              {percent(share)}
             </span>
           </div>
           {tone === 'problem' && topic.action && (
             <p className="text-sm text-slate-300 border-l-2 border-emerald-500/50 pl-3">
-              <span className="text-slate-500">Önerilen aksiyon: </span>
+              <span className="text-slate-500">{t('Önerilen aksiyon:')} </span>
               {topic.action}
             </p>
           )}
@@ -133,10 +134,10 @@ function TopicCard({
           </div>
         ))}
         {topic.reviews.length > 6 && (
-          <p className="px-3 pt-1 text-xs text-slate-500 print:hidden">ve {topic.reviews.length - 6} yorum daha</p>
+          <p className="px-3 pt-1 text-xs text-slate-500 print:hidden">{t('ve')} {t('{0} yorum daha', topic.reviews.length - 6)}</p>
         )}
         {topic.reviews.length > 3 && (
-          <p className="hidden print:block px-3 pt-1 text-xs text-slate-500">ve {topic.reviews.length - 3} yorum daha</p>
+          <p className="hidden print:block px-3 pt-1 text-xs text-slate-500">{t('ve')} {t('{0} yorum daha', topic.reviews.length - 3)}</p>
         )}
       </div>
     </div>
@@ -204,41 +205,41 @@ export default function InsightsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh] text-sm text-slate-400 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin" /> İçgörüler hazırlanıyor…
+        <Loader2 className="w-4 h-4 animate-spin" /> {t('İçgörüler hazırlanıyor…')}
       </div>
     );
   }
 
   const requestReviewCount = requests.reduce((s, g) => s + g.reviews.length, 0);
   const tabs: { id: Tab; label: string; count: number; icon: React.ReactNode }[] = [
-    { id: 'problems', label: 'Sorunlar', count: problems.length, icon: <TriangleAlert className="w-4 h-4" /> },
-    { id: 'requests', label: 'Talepler', count: requests.length, icon: <Lightbulb className="w-4 h-4" /> },
-    { id: 'praise', label: 'Övgüler', count: praise.length, icon: <ThumbsUp className="w-4 h-4" /> },
+    { id: 'problems', label: t('Sorunlar'), count: problems.length, icon: <TriangleAlert className="w-4 h-4" /> },
+    { id: 'requests', label: t('Talepler'), count: requests.length, icon: <Lightbulb className="w-4 h-4" /> },
+    { id: 'praise', label: t('Övgüler'), count: praise.length, icon: <ThumbsUp className="w-4 h-4" /> },
   ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="İçgörüler"
-        description="Yorumlar konu konu gruplandı: kullanıcıyı ne kaybettiriyor, ne istiyor, neyi seviyor."
+        title={t('İçgörüler')}
+        description={t('Yorumlar konu konu gruplandı: kullanıcıyı ne kaybettiriyor, ne istiyor, neyi seviyor.')}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-xs text-slate-400">Olumsuz yorum</p>
+          <p className="text-xs text-slate-400">{t('Olumsuz yorum')}</p>
           <p className="mt-1 text-2xl font-bold text-slate-100 tabular-nums">{negativeCount}</p>
-          <p className="text-xs text-slate-500 mt-0.5">{problems.length} konuda toplandı</p>
+          <p className="text-xs text-slate-500 mt-0.5">{t('{0} konuda toplandı', problems.length)}</p>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-xs text-slate-400">Özellik talebi</p>
+          <p className="text-xs text-slate-400">{t('Özellik talebi')}</p>
           <p className="mt-1 text-2xl font-bold text-slate-100 tabular-nums">{requestReviewCount}</p>
-          <p className="text-xs text-slate-500 mt-0.5">{requests.length} farklı talep</p>
+          <p className="text-xs text-slate-500 mt-0.5">{t('{0} farklı talep', requests.length)}</p>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
-          <p className="text-xs text-slate-400">Olumlu yorum</p>
+          <p className="text-xs text-slate-400">{t('Olumlu yorum')}</p>
           <p className="mt-1 text-2xl font-bold text-slate-100 tabular-nums">{positiveCount}</p>
           <p className="text-xs text-slate-500 mt-0.5">
-            tüm yorumlara oranı %{reviews.length ? Math.round((positiveCount / reviews.length) * 100) : 0}
+            {t('tüm yorumlara oranı %{0}', reviews.length ? Math.round((positiveCount / reviews.length) * 100) : 0)}
           </p>
         </div>
       </div>
@@ -265,7 +266,7 @@ export default function InsightsPage() {
       {tab === 'problems' && (
         <div className="space-y-3" role="tabpanel">
           {problems.length === 0 ? (
-            <p className="text-sm text-slate-400 py-8 text-center">Olumsuz yorum yok. Kullanıcıların şikayet ettiği bir konu görünmüyor.</p>
+            <p className="text-sm text-slate-400 py-8 text-center">{t('Olumsuz yorum yok. Kullanıcıların şikayet ettiği bir konu görünmüyor.')}</p>
           ) : (
             problems.map((t) => <TopicCard key={t.id} topic={t} total={negativeCount} projectId={projectId} tone="problem" />)
           )}
@@ -275,14 +276,14 @@ export default function InsightsPage() {
       {tab === 'requests' && (
         <div className="space-y-3" role="tabpanel">
           {requests.length === 0 ? (
-            <p className="text-sm text-slate-400 py-8 text-center">Henüz yeni özellik isteyen yorum yok.</p>
+            <p className="text-sm text-slate-400 py-8 text-center">{t('Henüz yeni özellik isteyen yorum yok.')}</p>
           ) : (
             requests.map((g) => (
               <div key={g.key} className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 space-y-3">
                 <div className="flex items-start justify-between gap-4">
                   <p className="text-base font-medium text-slate-100 leading-snug">{g.text}</p>
                   <span className="shrink-0 text-xs px-2 py-1 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                    {g.reviews.length} yorum
+                    {t('{0} yorum', g.reviews.length)}
                   </span>
                 </div>
                 <div className="-mx-3">
@@ -295,7 +296,7 @@ export default function InsightsPage() {
                   onClick={() => setDeepDive(g.reviews[0])}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25"
                 >
-                  <Sparkles className="w-4 h-4" /> Fikri derinleştir
+                  <Sparkles className="w-4 h-4" /> {t('Fikri derinleştir')}
                 </button>
               </div>
             ))
@@ -306,10 +307,10 @@ export default function InsightsPage() {
       {tab === 'praise' && (
         <div className="space-y-3" role="tabpanel">
           <p className="text-sm text-slate-400 flex items-center gap-2">
-            <MessageSquareQuote className="w-4 h-4" /> Mağaza sayfası, kampanya ve sunumlarda kullanılabilecek gerçek kullanıcı cümleleri.
+            <MessageSquareQuote className="w-4 h-4" /> {t('Mağaza sayfası, kampanya ve sunumlarda kullanılabilecek gerçek kullanıcı cümleleri.')}
           </p>
           {praise.length === 0 ? (
-            <p className="text-sm text-slate-400 py-8 text-center">Henüz olumlu yorum yok.</p>
+            <p className="text-sm text-slate-400 py-8 text-center">{t('Henüz olumlu yorum yok.')}</p>
           ) : (
             praise.map((t) => <TopicCard key={t.id} topic={t} total={positiveCount} projectId={projectId} tone="praise" />)
           )}

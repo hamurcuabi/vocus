@@ -5,10 +5,11 @@ import { Loader2, MessageCircleReply } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import type { AnalyzedReview } from '@/lib/types';
 import { CATEGORY_TONE, categoryLabel, urgencyLabel } from '@/lib/review-labels';
+import { locale, t } from '@/lib/i18n';
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="text-[11px] tracking-tight" aria-label={`${rating} yıldız`}>
+    <span className="text-[11px] tracking-tight" aria-label={t('{0} yıldız', rating)}>
       <span className="text-amber-400">{'★'.repeat(rating)}</span>
       <span className="text-slate-700">{'★'.repeat(Math.max(0, 5 - rating))}</span>
     </span>
@@ -16,14 +17,14 @@ function Stars({ rating }: { rating: number }) {
 }
 
 function dayKey(date?: string) {
-  if (!date) return 'Tarihsiz';
+  if (!date) return t('Tarihsiz');
   const d = new Date(date);
   const today = new Date();
   const yesterday = new Date(Date.now() - 86400000);
   const same = (a: Date, b: Date) => a.toDateString() === b.toDateString();
-  if (same(d, today)) return 'Bugün';
-  if (same(d, yesterday)) return 'Dün';
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
+  if (same(d, today)) return t('Bugün');
+  if (same(d, yesterday)) return t('Dün');
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: d.getFullYear() === today.getFullYear() ? undefined : 'numeric' });
 }
 
 function ReviewRow({
@@ -64,9 +65,9 @@ function ReviewRow({
           <GooglePlayIcon className="w-3.5 h-3.5 shrink-0" aria-label="Android" />
         )}
         <Stars rating={review.rating} />
-        <span className="truncate text-slate-300 font-medium">{review.user_name || 'Kullanıcı'}</span>
+        <span className="truncate text-slate-300 font-medium">{review.user_name || t('Kullanıcı')}</span>
         <span className="ml-auto flex items-center gap-1.5 shrink-0">
-          {review.reply_text && <MessageCircleReply className="w-3.5 h-3.5 text-cyan-400" aria-label="Mağazada cevaplandı" />}
+          {review.reply_text && <MessageCircleReply className="w-3.5 h-3.5 text-cyan-400" aria-label={t('Mağazada cevaplandı')} />}
         </span>
       </div>
 
@@ -88,7 +89,7 @@ function ReviewRow({
           </>
         ) : (
           <span className="inline-flex items-center gap-1 text-[11px] text-amber-300">
-            <Loader2 className="w-3 h-3 animate-spin" /> Analiz bekliyor
+            <Loader2 className="w-3 h-3 animate-spin" /> {t('Analiz bekliyor')}
           </span>
         )}
       </div>
@@ -118,7 +119,7 @@ export function ReviewList({
   });
 
   return (
-    <div role="list" aria-label="Yorumlar">
+    <div role="list" aria-label={t('Yorumlar')}>
       {groups.map((g) => (
         <section key={`${g.key}-${g.items[0].review_id}`} aria-label={g.key}>
           {g.key && (

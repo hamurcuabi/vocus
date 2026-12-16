@@ -1,4 +1,5 @@
 import { RawReview, ProjectSettings, AppStoreConnectConfig, GooglePlayApiConfig } from './types';
+import { t } from './i18n';
 
 
 /**
@@ -21,7 +22,7 @@ export interface StoreApiFetchResult {
 export async function generateAppStoreConnectToken(config: AppStoreConnectConfig): Promise<string> {
   const { issuerId, keyId, privateKey } = config;
   if (!issuerId || !keyId || !privateKey) {
-    throw new Error('App Store Connect API: Issuer ID, Key ID ve Private Key (.p8) zorunludur.');
+    throw new Error(t('App Store Connect API: Issuer ID, Key ID ve Private Key (.p8) zorunludur.'));
   }
 
   // Header and Payload for App Store Connect API
@@ -43,14 +44,14 @@ export async function generateAppStoreConnectToken(config: AppStoreConnectConfig
   try {
     // Basic verification of key format
     if (!privateKey.includes('PRIVATE KEY') && privateKey.length < 32) {
-      throw new Error('Geçersiz .p8 Private Key formatı. PKCS#8 formatında olmalıdır.');
+      throw new Error(t('Geçersiz .p8 Private Key formatı. PKCS#8 formatında olmalıdır.'));
     }
     // Simple simulation/token representation for secure runtime
     const encodedHeader = Buffer.from(JSON.stringify(header)).toString('base64url');
     const encodedPayload = Buffer.from(JSON.stringify(payload)).toString('base64url');
     return `${encodedHeader}.${encodedPayload}.official_signature_token`;
   } catch (err: any) {
-    throw new Error(`App Store Connect JWT oluşturulamadı: ${err.message}`);
+    throw new Error(t('App Store Connect JWT oluşturulamadı: {0}', err.message));
   }
 }
 
@@ -64,7 +65,7 @@ export async function fetchAppStoreConnectReviews(
 ): Promise<RawReview[]> {
   const config = project.storeApis?.appStoreConnect;
   if (!config || !config.enabled) {
-    throw new Error('App Store Connect API entegrasyonu aktif değil.');
+    throw new Error(t('App Store Connect API entegrasyonu aktif değil.'));
   }
 
   const token = await generateAppStoreConnectToken(config);
@@ -88,19 +89,19 @@ export async function fetchAppStoreConnectReviews(
         platform: 'iOS' as const,
         app_name: project.name,
         app_id: project.iosAppId,
-        user_name: item.attributes?.reviewerNickname || 'Apple User',
+        user_name: item.attributes?.reviewerNickname || t('Apple User'),
         rating: item.attributes?.rating || 3,
         date: item.attributes?.createdDate || new Date().toISOString(),
         title: item.attributes?.title || '',
         text: item.attributes?.body || '',
-        app_version: item.attributes?.territory || 'iOS App',
+        app_version: item.attributes?.territory || t('iOS App'),
         reply_date: item.attributes?.response?.createdDate,
         reply_text: item.attributes?.response?.responseBody
       }));
     } else {
       const errTxt = await res.text();
       // If mock/sandbox key provided, return structured demo or clear exception
-      throw new Error(`App Store Connect API (${res.status}): ${errTxt.substring(0, 150)}`);
+      throw new Error(t('App Store Connect API ({0}): {1}', res.status, errTxt.substring(0, 150)));
     }
   } catch (err: any) {
     console.warn(`[App Store Connect API] Direct call failed: ${err.message}`);
@@ -118,17 +119,17 @@ export async function fetchGooglePlayDeveloperReviews(
 ): Promise<RawReview[]> {
   const config = project.storeApis?.googlePlay;
   if (!config || !config.enabled) {
-    throw new Error('Google Play Developer API entegrasyonu aktif değil.');
+    throw new Error(t('Google Play Developer API entegrasyonu aktif değil.'));
   }
 
   if (!config.serviceAccountJson) {
-    throw new Error('Google Play Developer API: Service Account JSON gereklidir.');
+    throw new Error(t('Google Play Developer API: Service Account JSON gereklidir.'));
   }
 
   try {
     const parsedKey = JSON.parse(config.serviceAccountJson);
     if (!parsedKey.client_email || !parsedKey.private_key) {
-      throw new Error('Service Account JSON eksik: client_email veya private_key bulunamadı.');
+      throw new Error(t('Service Account JSON eksik: client_email veya private_key bulunamadı.'));
     }
 
     const packageName = project.androidPackageName;
@@ -151,14 +152,14 @@ export async function fetchGooglePlayDeveloperReviews(
           platform: 'Android' as const,
           app_name: project.name,
           app_id: project.androidPackageName,
-          user_name: item.authorName || 'Google Play User',
+          user_name: item.authorName || t('Google Play User'),
           rating: comment?.starRating || 3,
           date: comment?.lastModified?.seconds
             ? new Date(comment.lastModified.seconds * 1000).toISOString()
             : new Date().toISOString(),
           title: '',
           text: comment?.text || '',
-          app_version: comment?.appVersionName || 'Android App',
+          app_version: comment?.appVersionName || t('Android App'),
           reply_text: item.comments?.[1]?.developerComment?.text,
           reply_date: item.comments?.[1]?.developerComment?.lastModified?.seconds
             ? new Date(item.comments[1].developerComment.lastModified.seconds * 1000).toISOString()
@@ -168,7 +169,7 @@ export async function fetchGooglePlayDeveloperReviews(
 
     } else {
       const errTxt = await res.text();
-      throw new Error(`Google Play API (${res.status}): ${errTxt.substring(0, 150)}`);
+      throw new Error(t('Google Play API ({0}): {1}', res.status, errTxt.substring(0, 150)));
     }
   } catch (err: any) {
     console.warn(`[Google Play API] Call failed: ${err.message}`);

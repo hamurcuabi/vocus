@@ -35,6 +35,7 @@ import {
   Info,
 } from 'lucide-react';
 import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
+import { locale, percent, t } from '@/lib/i18n';
 
 export default function ExecutiveSummaryPage() {
   const params = useParams();
@@ -194,13 +195,13 @@ export default function ExecutiveSummaryPage() {
   // Shown only on paper: the screen has the filter strip instead.
   const periodLabel = startDate || endDate
     ? `${startDate || '…'} – ${endDate || '…'}`
-    : { all: 'Tüm zamanlar', '7d': 'Son 7 gün', '30d': 'Son 30 gün', '90d': 'Son 90 gün' }[quickDatePreset];
-  const versionScopeLabel = selectedVersion === 'ALL' ? 'Tüm sürümler' : `Sürüm ${selectedVersion}`;
+    : { all: t('Tüm zamanlar'), '7d': t('Son 7 gün'), '30d': t('Son 30 gün'), '90d': t('Son 90 gün') }[quickDatePreset];
+  const versionScopeLabel = selectedVersion === 'ALL' ? t('Tüm sürümler') : t('Sürüm {0}', selectedVersion);
   const scopeLabel = [
     periodLabel,
     selectedPlatform === 'iOS' ? 'App Store' : 'Google Play',
     versionScopeLabel,
-    `${filteredReviews.length} yorum`,
+    t('{0} yorum', filteredReviews.length),
   ].join(' · ');
 
   // Top 3 Critical Pain Points
@@ -212,19 +213,7 @@ export default function ExecutiveSummaryPage() {
 
   // Copy Executive Summary text
   const handleCopySummary = () => {
-    const summaryText = `📊 VoCus Yönetici Özeti: ${project?.name || projectId.toUpperCase()} 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⭐ Mağaza puanı: ${storePage?.rating !== undefined ? formatRating(storePage.rating) : '—'} · Yazılı yorumların ortalaması: ${avgRating} (${totalCount} yorum)
-📈 Duygu Dağılımı: %${sentimentStats.pos} Pozitif | %${sentimentStats.neu} Nötr | %${sentimentStats.neg} Negatif
-📱 Platformlar: iOS: ${platformStats.ios.avg}⭐ (${platformStats.ios.count} yorum) | Android: ${platformStats.android.avg}⭐ (${platformStats.android.count} yorum)
-🚨 Kritik / P0 Sorunlar: ${criticalReviews.length} adet
-
-📌 Öne Çıkan Başlıklar:
-1. En çok şikayet: ${insights.risks.slice(0, 2).map(r => `${r.topic} (${r.reviewCount})`).join(', ') || 'Belirgin şikayet yok'}
-2. Güçlü alanlar: ${insights.strengths.map(s => s.topic).join(', ') || '—'}
-3. Talepler: En çok talep edilen özellikler: ${insights.requests.slice(0, 2).map(o => o.text).join(', ') || 'Bu dönemde belirgin bir özellik talebi yok'}
-
-Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
+    const summaryText = t('📊 VoCus Yönetici Özeti: {0} \n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n⭐ Mağaza puanı: {1} · Yazılı yorumların ortalaması: {2} ({3} yorum)\n📈 Duygu Dağılımı: %{4} Pozitif | %{5} Nötr | %{6} Negatif\n📱 Platformlar: iOS: {7}⭐ ({8} yorum) | Android: {9}⭐ ({10} yorum)\n🚨 Kritik / P0 Sorunlar: {11} adet\n\n📌 Öne Çıkan Başlıklar:\n1. En çok şikayet: {12}\n2. Güçlü alanlar: {13}\n3. Talepler: En çok talep edilen özellikler: {14}\n\nRapor detayları için VoCus Paneli: /projects/{15}/summary', project?.name || projectId.toUpperCase(), storePage?.rating !== undefined ? formatRating(storePage.rating) : '—', avgRating, totalCount, sentimentStats.pos, sentimentStats.neu, sentimentStats.neg, platformStats.ios.avg, platformStats.ios.count, platformStats.android.avg, platformStats.android.count, criticalReviews.length, insights.risks.slice(0, 2).map(r => `${r.topic} (${r.reviewCount})`).join(', ') || t('Belirgin şikayet yok'), insights.strengths.map(s => s.topic).join(', ') || '—', insights.requests.slice(0, 2).map(o => o.text).join(', ') || t('Bu dönemde belirgin bir özellik talebi yok'), projectId);
 
     navigator.clipboard.writeText(summaryText);
     setCopied(true);
@@ -240,7 +229,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
       <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm">Yönetici özeti oluşturuluyor...</p>
+          <p className="text-sm">{t('Yönetici özeti oluşturuluyor...')}</p>
         </div>
       </div>
     );
@@ -256,13 +245,13 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
       />
       <div className="space-y-8 print:hidden">
         <PageHeader
-          title="Genel Bakış"
-          description="Puan, hacim, kritik riskler ve öne çıkan konular. Ekip ve yönetim için özet."
+          title={t('Genel Bakış')}
+          description={t('Puan, hacim, kritik riskler ve öne çıkan konular. Ekip ve yönetim için özet.')}
           tabs={<PageTabs tabs={overviewTabs(projectId, 'summary')} />}
           printMeta={
             <>
-              <strong className="text-slate-200">{project?.name || projectId}</strong> · {scopeLabel} · Oluşturulma:{' '}
-              {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+              <strong className="text-slate-200">{project?.name || projectId}</strong> · {scopeLabel} {t('· Oluşturulma:')}{' '}
+              {new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}
             </>
           }
           actions={
@@ -270,18 +259,18 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
               <button
                 onClick={handleCopySummary}
                 className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-200 transition-colors"
-                title="Slack veya e-posta için metin olarak kopyala"
+                title={t('Slack veya e-posta için metin olarak kopyala')}
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-slate-400" />}
-                <span>{copied ? 'Kopyalandı' : 'Özeti kopyala'}</span>
+                <span>{copied ? t('Kopyalandı') : t('Özeti kopyala')}</span>
               </button>
               <button
                 onClick={handlePrint}
                 className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-200 transition-colors"
-                title="Yazdır veya PDF olarak kaydet"
+                title={t('Yazdır veya PDF olarak kaydet')}
               >
                 <Printer className="w-4 h-4 text-slate-400" />
-                <span>Yönetici raporu (PDF)</span>
+                <span>{t('Yönetici raporu (PDF)')}</span>
               </button>
             </>
           }
@@ -289,20 +278,20 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
 
         {reviews.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-800 py-16 px-6 text-center space-y-3">
-            <h2 className="text-lg font-semibold text-slate-100">Özet için henüz yorum yok</h2>
+            <h2 className="text-lg font-semibold text-slate-100">{t('Özet için henüz yorum yok')}</h2>
             <p className="text-sm text-slate-400 max-w-md mx-auto">
-              Yorumlar çekilip analiz edildikçe puan, kritik sorunlar ve kullanıcı talepleri burada özetlenir.
+              {t('Yorumlar çekilip analiz edildikçe puan, kritik sorunlar ve kullanıcı talepleri burada özetlenir.')}
             </p>
             <Link
               href={`/projects/${projectId}`}
               className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white"
             >
-              Yorumlara git
+              {t('Yorumlara git')}
             </Link>
           </div>
         ) : (<>
         {/* Store selector: each store is reviewed on its own */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 w-fit print:hidden" role="radiogroup" aria-label="Mağaza">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 w-fit print:hidden" role="radiogroup" aria-label={t('Mağaza')}>
           {([
             ['iOS', 'App Store'],
             ['Android', 'Google Play'],
@@ -334,7 +323,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
             {/* Version Filter */}
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 min-w-[70px]">
-                Versiyon:
+                {t('Versiyon:')}
               </span>
               <div className="flex items-center gap-1 flex-wrap">
                 <button
@@ -345,7 +334,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                       : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                   }`}
                 >
-                  Tüm Sürümler
+                  {t('Tüm Sürümler')}
                 </button>
                 {availableVersions.map((v) => (
                   <button
@@ -366,7 +355,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
             {/* Quick Date Range Presets */}
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 min-w-[70px]">
-                Zaman Aralığı:
+                {t('Zaman Aralığı:')}
               </span>
               <div className="flex items-center gap-1">
                 {(['7d', '30d', '90d', 'all'] as const).map((preset) => (
@@ -383,7 +372,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                         : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                     }`}
                   >
-                    {preset === '7d' ? 'Son 7 Gün' : preset === '30d' ? 'Son 30 Gün' : preset === '90d' ? 'Son 90 Gün' : 'Tüm Zamanlar'}
+                    {preset === '7d' ? t('Son 7 Gün') : preset === '30d' ? t('Son 30 Gün') : preset === '90d' ? t('Son 90 Gün') : t('Tüm Zamanlar')}
                   </button>
                 ))}
               </div>
@@ -394,7 +383,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           {/* Custom Date Pickers & Active Scope Indicator */}
           <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] text-slate-500 font-semibold uppercase">Özel Tarih Seçimi:</span>
+              <span className="text-[10px] text-slate-500 font-semibold uppercase">{t('Özel Tarih Seçimi:')}</span>
               <div className="flex items-center gap-2">
                 <input
                   type="date"
@@ -425,16 +414,16 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                     }}
                     className="text-[11px] text-rose-400 hover:text-rose-300 font-semibold underline ml-1 cursor-pointer"
                   >
-                    Filtreleri Sıfırla
+                    {t('Filtreleri Sıfırla')}
                   </button>
                 )}
               </div>
             </div>
 
             <div className="flex items-center gap-2 text-[11px] text-slate-400">
-              <span>Seçili kapsam:</span>
+              <span>{t('Seçili kapsam:')}</span>
               <span className="font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                {totalCount} / {selectedPlatform === 'iOS' ? iosReviewCount : androidReviewCount} yorum
+                {totalCount} / {selectedPlatform === 'iOS' ? iosReviewCount : androidReviewCount} {t('yorum')}
               </span>
             </div>
           </div>
@@ -446,7 +435,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           {/* 1. Ortalama Puan & CSAT */}
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/90 to-slate-900/50 border border-slate-800/90 shadow-lg relative overflow-hidden print-unclip">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">Mağaza puanı</span>
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">{t('Mağaza puanı')}</span>
               <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
                 <Star className="w-4 h-4 fill-amber-400" />
               </div>
@@ -456,13 +445,13 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
               <span className="text-sm text-slate-400">{formatRatingCount(storePage)}</span>
             </div>
             <p className="mt-1 text-xs text-slate-400">
-              Yazılı yorumların ortalaması <strong className="text-slate-200">{avgRating.replace('.', ',')}★</strong>
+              {t('Yazılı yorumların ortalaması')} <strong className="text-slate-200">{formatRating(Number(avgRating))}★</strong>
             </p>
             {/* Mini Sentiment Bar */}
             <div className="mt-3">
               <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                <span className="text-emerald-400">%{sentimentStats.pos} Pozitif</span>
-                <span className="text-rose-400">%{sentimentStats.neg} Negatif</span>
+                <span className="text-emerald-400">{percent(sentimentStats.pos)} {t('Pozitif')}</span>
+                <span className="text-rose-400">{percent(sentimentStats.neg)} {t('Negatif')}</span>
               </div>
               <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
                 <div style={{ width: `${sentimentStats.pos}%` }} className="bg-emerald-500 h-full" />
@@ -475,14 +464,14 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           {/* 2. Toplam İncelenen Hacim */}
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/90 to-slate-900/50 border border-slate-800/90 shadow-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">Toplam yorum</span>
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">{t('Toplam yorum')}</span>
               <div className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400">
                 <Users className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-white">{totalCount}</span>
-              <span className="text-xs text-slate-400">yorum işlendi</span>
+              <span className="text-xs text-slate-400">{t('yorum işlendi')}</span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-300 pt-1 border-t border-slate-800/60">
               {selectedPlatform === 'iOS' ? <AppStoreIcon className="w-3 h-3" /> : <GooglePlayIcon className="w-3 h-3 text-emerald-400" />}
@@ -493,7 +482,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           {/* 3. Kritik P0 / Risk Sayısı */}
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/90 to-slate-900/50 border border-slate-800/90 shadow-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">Kritik yorumlar</span>
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">{t('Kritik yorumlar')}</span>
               <div className={`p-1.5 rounded-lg ${criticalReviews.length > 5 ? 'bg-rose-500/10 text-rose-400' : 'bg-amber-500/10 text-amber-400'}`}>
                 <ShieldAlert className="w-4 h-4" />
               </div>
@@ -502,16 +491,16 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
               <span className={`text-3xl font-extrabold ${criticalReviews.length > 5 ? 'text-rose-400' : 'text-amber-400'}`}>
                 {criticalReviews.length}
               </span>
-              <span className="text-xs text-slate-400">aciliyeti yüksek</span>
+              <span className="text-xs text-slate-400">{t('aciliyeti yüksek')}</span>
             </div>
             <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 pt-1 border-t border-slate-800/60">
               {criticalReviews.length > 5 ? (
                 <span className="text-rose-400 font-medium flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3" /> <span className="hidden print:inline">Müdahale gerektiriyor</span><Link href={`/projects/${projectId}?view=critical&status=ALL`} className="underline-offset-2 hover:underline print:hidden">Yorumları incele →</Link>
+                  <AlertTriangle className="w-3 h-3" /> <span className="hidden print:inline">{t('Müdahale gerektiriyor')}</span><Link href={`/projects/${projectId}?view=critical&status=ALL`} className="underline-offset-2 hover:underline print:hidden">{t('Yorumları incele →')}</Link>
                 </span>
               ) : (
                 <span className="text-emerald-400 font-medium flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" /> Yönetilebilir Seviyede
+                  <ShieldCheck className="w-3 h-3" /> {t('Yönetilebilir Seviyede')}
                 </span>
               )}
             </div>
@@ -520,18 +509,18 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           {/* 4. Roadmap / Fırsat İştahı */}
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/90 to-slate-900/50 border border-slate-800/90 shadow-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">Özellik talepleri</span>
+              <span className="text-xs font-medium text-slate-400 uppercase tracking-wide">{t('Özellik talepleri')}</span>
               <div className="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
                 <Lightbulb className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold text-teal-300">{opportunities.length}</span>
-              <span className="text-xs text-slate-400">yorumda yeni özellik isteniyor</span>
+              <span className="text-xs text-slate-400">{t('yorumda yeni özellik isteniyor')}</span>
             </div>
             <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/60">
-              <span className="text-slate-300">Tüm yorumlara oranı</span>
-              <span className="text-teal-400 font-semibold">%{Math.round((opportunities.length / Math.max(totalCount, 1)) * 100)}</span>
+              <span className="text-slate-300">{t('Tüm yorumlara oranı')}</span>
+              <span className="text-teal-400 font-semibold">{percent(Math.round((opportunities.length / Math.max(totalCount, 1)) * 100))}</span>
             </div>
           </div>
 
@@ -545,8 +534,8 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Bu dönemin özeti</h2>
-                <p className="text-xs text-slate-400">Seçili {insights.total} yorumun AI analizinden derlendi</p>
+                <h2 className="text-base font-bold text-white">{t('Bu dönemin özeti')}</h2>
+                <p className="text-xs text-slate-400">{t('Seçili')} {t('{0} yorumun AI analizinden derlendi', insights.total)}</p>
               </div>
             </div>
           </div>
@@ -555,12 +544,12 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
             <div className="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
               <div className="flex items-center gap-2 mb-2 text-emerald-400">
                 <CheckCircle2 className="w-4 h-4" />
-                <h3 className="text-sm font-semibold">Güçlü alanlar</h3>
+                <h3 className="text-sm font-semibold">{t('Güçlü alanlar')}</h3>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Olumlu yorum oranı %{insights.positivePct}.
+                {t('Olumlu yorum oranı %{0}.', insights.positivePct)}
                 {insights.strengths.length > 0 && (
-                  <> En çok övülen: {insights.strengths.map((st, i) => (
+                  <> {t('En çok övülen:')} {insights.strengths.map((st, i) => (
                     <React.Fragment key={st.topic}>{i > 0 && ', '}<strong className="text-slate-100">{st.topic}</strong> ({st.count})</React.Fragment>
                   ))}.</>
                 )}
@@ -570,35 +559,35 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
             <div className="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
               <div className="flex items-center gap-2 mb-2 text-rose-400">
                 <AlertTriangle className="w-4 h-4" />
-                <h3 className="text-sm font-semibold">Öncelikli sorunlar</h3>
+                <h3 className="text-sm font-semibold">{t('Öncelikli sorunlar')}</h3>
               </div>
               {insights.risks.length > 0 ? (
                 <ul className="text-sm text-slate-300 leading-relaxed space-y-1">
                   {insights.risks.slice(0, 3).map(r => (
                     <li key={r.clusterId}>
-                      <strong className="text-slate-100">{r.topic}</strong>: {r.reviewCount} olumsuz yorum
-                      {r.criticalCount > 0 && <>, {r.criticalCount} kritik</>}
+                      <strong className="text-slate-100">{r.topic}</strong>: {t('{0} olumsuz yorum', r.reviewCount)}
+                      {r.criticalCount > 0 && <>, {t('{0} kritik', r.criticalCount)}</>}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-400">Bu dönemde öne çıkan bir sorun yok.</p>
+                <p className="text-sm text-slate-400">{t('Bu dönemde öne çıkan bir sorun yok.')}</p>
               )}
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
               <div className="flex items-center gap-2 mb-2 text-teal-400">
                 <Lightbulb className="w-4 h-4" />
-                <h3 className="text-sm font-semibold">Kullanıcı talepleri</h3>
+                <h3 className="text-sm font-semibold">{t('Kullanıcı talepleri')}</h3>
               </div>
               {insights.requests.length > 0 ? (
                 <ul className="text-sm text-slate-300 leading-relaxed space-y-1 list-disc pl-4">
                   {insights.requests.slice(0, 3).map(r => (
-                    <li key={r.text}>{r.text}{r.count > 1 && <span className="text-slate-500"> ({r.count} yorum)</span>}</li>
+                    <li key={r.text}>{r.text}{r.count > 1 && <span className="text-slate-500"> ({t('{0} yorum)', r.count)}</span>}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-slate-400">Bu dönemde yeni özellik isteyen yorum yok.</p>
+                <p className="text-sm text-slate-400">{t('Bu dönemde yeni özellik isteyen yorum yok.')}</p>
               )}
             </div>
           </div>
@@ -610,17 +599,17 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
                 <Layers className="w-4 h-4 text-emerald-400" />
-                Konulara göre yorumlar
+                {t('Konulara göre yorumlar')}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Yorumların konu başlıklarına göre dağılımı
+                {t('Yorumların konu başlıklarına göre dağılımı')}
               </p>
             </div>
             <Link
               href={`/projects/${projectId}`}
               className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 print:hidden"
             >
-              Yorumlara git <ArrowRight className="w-3.5 h-3.5" />
+              {t('Yorumlara git')} <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -640,16 +629,16 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                   <div className="flex items-center justify-between text-xs mb-2">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-white">{cluster.topic}</span>
-                      <span className="text-[11px] text-slate-400">({cluster.reviewCount} yorum)</span>
+                      <span className="text-[11px] text-slate-400">({t('{0} yorum)', cluster.reviewCount)}</span>
                       {cluster.criticalCount > 0 && (
                         <span className="text-[10px] bg-rose-500/15 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded font-medium">
-                          {cluster.criticalCount} Acil
+                          {t('{0} Acil', cluster.criticalCount)}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-slate-400 text-[11px]">Ort. Puan: <strong className="text-slate-200">{cluster.avgRating.toFixed(1)}⭐</strong></span>
-                      <span className="font-mono text-emerald-400 font-semibold">%{clusterPct}</span>
+                      <span className="text-slate-400 text-[11px]">{t('Ort. Puan:')} <strong className="text-slate-200">{cluster.avgRating.toFixed(1)}⭐</strong></span>
+                      <span className="font-mono text-emerald-400 font-semibold">{percent(clusterPct)}</span>
                     </div>
                   </div>
 
@@ -685,7 +674,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                             >
                               <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 mb-1">
                                 <span>
-                                  <span className="text-amber-400">{'★'.repeat(r.rating)}</span> · {r.platform === 'iOS' ? 'App Store' : 'Google Play'} · {r.user_name || 'Kullanıcı'}
+                                  <span className="text-amber-400">{'★'.repeat(r.rating)}</span> · {r.platform === 'iOS' ? 'App Store' : 'Google Play'} · {r.user_name || t('Kullanıcı')}
                                 </span>
                                 {(r.urgency_score || 0) >= 4 && <span className="text-rose-400 font-medium">{urgencyLabel(r.urgency_score)}</span>}
                               </div>
@@ -694,7 +683,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                           </li>
                         ))}
                         {sorted.length > 3 && (
-                          <li className="hidden print:block text-[11px] text-slate-500 pl-1">ve {sorted.length - 3} yorum daha</li>
+                          <li className="hidden print:block text-[11px] text-slate-500 pl-1">{t('ve')} {t('{0} yorum daha', sorted.length - 3)}</li>
                         )}
                       </ul>
                     );
@@ -712,7 +701,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md space-y-4">
             <div className="flex items-center gap-2">
               <Lightbulb className="w-4 h-4 text-teal-400" />
-              <h3 className="text-sm font-bold text-white">Öne çıkan özellik talepleri</h3>
+              <h3 className="text-sm font-bold text-white">{t('Öne çıkan özellik talepleri')}</h3>
             </div>
             <div className="space-y-2.5">
               {opportunities.slice(0, 3).map((item) => (
@@ -724,7 +713,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                 </div>
               ))}
               {opportunities.length === 0 && (
-                <p className="text-xs text-slate-500">Bu dönemde yeni özellik isteyen yorum yok.</p>
+                <p className="text-xs text-slate-500">{t('Bu dönemde yeni özellik isteyen yorum yok.')}</p>
               )}
             </div>
           </div>
@@ -733,7 +722,7 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
           <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900/80 to-slate-950 border border-slate-800/80 backdrop-blur-md space-y-4">
             <div className="flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-400" />
-              <h3 className="text-sm font-bold text-white">Sıradaki işler için öneriler</h3>
+              <h3 className="text-sm font-bold text-white">{t('Sıradaki işler için öneriler')}</h3>
             </div>
             
             <ol className="space-y-3 text-xs">
@@ -749,13 +738,13 @@ Rapor detayları için VoCus Paneli: /projects/${projectId}/summary`;
                 </li>
               ))}
               {insights.risks.every(r => !r.action) && (
-                <li className="text-slate-500">Önerilecek aksiyon yok: öncelikli bir sorun görünmüyor.</li>
+                <li className="text-slate-500">{t('Önerilecek aksiyon yok: öncelikli bir sorun görünmüyor.')}</li>
               )}
             </ol>
 
             <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 flex items-center gap-2">
               <Info className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Öneriler, her konudaki en acil yorumun AI teknik değerlendirmesinden alınır.</span>
+              <span>{t('Öneriler, her konudaki en acil yorumun AI teknik değerlendirmesinden alınır.')}</span>
             </div>
           </div>
 

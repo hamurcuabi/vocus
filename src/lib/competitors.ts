@@ -12,6 +12,7 @@ import { runScraper } from './scraper';
 import { getProjectById, readProjectReviews } from './storage';
 import { fetchStorePages, getStoreListing } from './store-listing';
 import { searchStoreApps, type StoreAppMatch } from './store-search';
+import { t } from './i18n';
 
 export const MAX_COMPETITORS = 5;
 const REVIEWS_PER_STORE = 100;
@@ -425,7 +426,7 @@ ${own.map((r, i) => `${i} | ${r.rating} | ${clip(oneLine(r.original_text!), 320)
 
 export async function analyzeCompetitors(projectId: string, chosen: AppCandidate[]): Promise<CompetitorState> {
   const project = getProjectById(projectId);
-  if (!project) throw new Error('Uygulama bulunamadı.');
+  if (!project) throw new Error(t('Uygulama bulunamadı.'));
   const country = project.country || 'tr';
   const selected = await Promise.all(chosen.slice(0, MAX_COMPETITORS).map((c) => completeStores(c, country)));
   const language = project.language || 'tr';
@@ -433,7 +434,7 @@ export async function analyzeCompetitors(projectId: string, chosen: AppCandidate
     Promise.all(selected.map((c, i) => collectReviews(c, i, country, language))),
     Promise.all(selected.map((c) => fetchStorePages({ iosAppId: c.ios?.id, androidPackageName: c.android?.id, country, language }))),
   ]);
-  if (perApp.every((l) => l.length === 0) && pages.every((p) => !p.ios && !p.android)) throw new Error('Seçtiğiniz uygulamaların bilgileri alınamadı. Biraz sonra yeniden deneyin.');
+  if (perApp.every((l) => l.length === 0) && pages.every((p) => !p.ios && !p.android)) throw new Error(t('Seçtiğiniz uygulamaların bilgileri alınamadı. Biraz sonra yeniden deneyin.'));
 
   // Longer reviews say more about features. Praise and complaints are picked separately so neither drowns the other.
   const richest = (list: CompactReview[]) => list.filter((r) => r.text.length >= 20).sort((a, b) => b.text.length - a.text.length).slice(0, REVIEWS_PER_APP_FOR_AI);

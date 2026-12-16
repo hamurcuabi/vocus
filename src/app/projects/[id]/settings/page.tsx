@@ -39,6 +39,7 @@ import { BrandVoiceCard } from '@/components/brand-voice-card';
 import { formatRating, formatRatingCount, useStoreListing } from '@/components/store-ratings';
 import { StoreScreenshots } from '@/components/store-screenshots';
 import { useToast } from '@/components/toast-provider';
+import { locale, t } from '@/lib/i18n';
 
 export default function ProjectSettingsPage() {
   const params = useParams();
@@ -125,7 +126,7 @@ export default function ProjectSettingsPage() {
     const post = async (path: string) => {
       const res = await fetch(`/api/projects/${projectId}/${path}`, { method: 'POST' });
       const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Yorumlar çekilemedi.');
+      if (!data.success) throw new Error(data.error || t('Yorumlar çekilemedi.'));
       return data;
     };
     try {
@@ -152,14 +153,14 @@ export default function ProjectSettingsPage() {
       if (!data.success) throw new Error(data.error);
       router.push('/');
     } catch (err) {
-      showError('Uygulama silinemedi', (err as Error).message);
+      showError(t('Uygulama silinemedi'), (err as Error).message);
       setDeletingApp(false);
     }
   };
 
   const handleTestWebhook = async () => {
     if (!webhookUrl) {
-      showWarning('Adres eksik', 'Önce bildirim adresini girin.');
+      showWarning(t('Adres eksik'), t('Önce bildirim adresini girin.'));
       return;
     }
     setTestingWebhook(true);
@@ -178,16 +179,16 @@ export default function ProjectSettingsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setWebhookTestStatus('✓ Deneme bildirimi gönderildi.');
-        showSuccess('Deneme bildirimi gönderildi', 'Kanalınızı kontrol edin.');
+        setWebhookTestStatus(t('✓ Deneme bildirimi gönderildi.'));
+        showSuccess(t('Deneme bildirimi gönderildi'), t('Kanalınızı kontrol edin.'));
       } else {
-        const errMsg = data.error || 'Adresi kontrol edin.';
-        setWebhookTestStatus(`Hata: ${errMsg}`);
-        showError('Bildirim gönderilemedi', errMsg);
+        const errMsg = data.error || t('Adresi kontrol edin.');
+        setWebhookTestStatus(t('Hata: {0}', errMsg));
+        showError(t('Bildirim gönderilemedi'), errMsg);
       }
     } catch (err: any) {
-      setWebhookTestStatus(`Hata: ${err.message}`);
-      showError('Bildirim gönderilemedi', err.message);
+      setWebhookTestStatus(t('Hata: {0}', err.message));
+      showError(t('Bildirim gönderilemedi'), err.message);
     } finally {
       setTestingWebhook(false);
     }
@@ -195,7 +196,7 @@ export default function ProjectSettingsPage() {
 
   const handleTestStoreApi = async () => {
     if (!appStoreConnectEnabled && !googlePlayEnabled) {
-      showWarning('Mağaza bağlanmadı', 'Önce App Store Connect veya Google Play hesabınızı bağlayın.');
+      showWarning(t('Mağaza bağlanmadı'), t('Önce App Store Connect veya Google Play hesabınızı bağlayın.'));
       return;
     }
 
@@ -209,16 +210,16 @@ export default function ProjectSettingsPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setStoreApiTestStatus(`✓ Başarılı: ${data.source || 'Resmi Mağaza API'} üzerinden doğrulandı.`);
-        showSuccess('Mağaza API Bağlantısı Başarılı', data.message);
+        setStoreApiTestStatus(t('✓ Başarılı: {0} üzerinden doğrulandı.', data.source || t('Resmi Mağaza API')));
+        showSuccess(t('Mağaza API Bağlantısı Başarılı'), data.message);
       } else {
-        const errMsg = data.error || 'Mağaza API bağlantı hatası.';
-        setStoreApiTestStatus(`Hata: ${errMsg}`);
-        showError('Mağaza API Hatası', errMsg);
+        const errMsg = data.error || t('Mağaza API bağlantı hatası.');
+        setStoreApiTestStatus(t('Hata: {0}', errMsg));
+        showError(t('Mağaza API Hatası'), errMsg);
       }
     } catch (err: any) {
-      setStoreApiTestStatus(`Hata: ${err.message}`);
-      showError('Bağlantı Hatası', err.message);
+      setStoreApiTestStatus(t('Hata: {0}', err.message));
+      showError(t('Bağlantı Hatası'), err.message);
     } finally {
       setTestingStoreApi(false);
     }
@@ -268,15 +269,15 @@ export default function ProjectSettingsPage() {
 
       if (res.ok) {
         setSaveSuccess(true);
-        showSuccess('Ayarlar Kaydedildi', 'Proje yapılandırması başarıyla güncellendi.');
+        showSuccess(t('Ayarlar Kaydedildi'), t('Proje yapılandırması başarıyla güncellendi.'));
         setTimeout(() => setSaveSuccess(false), 2500);
       } else {
         const data = await res.json().catch(() => ({}));
-        showError('Kayıt Başarısız', data.error || 'Ayarlar kaydedilirken hata oluştu.');
+        showError(t('Kayıt Başarısız'), data.error || t('Ayarlar kaydedilirken hata oluştu.'));
       }
     } catch (err: any) {
       console.error('Error saving settings:', err);
-      showError('Kayıt Hatası', err.message || 'Bağlantı hatası.');
+      showError(t('Kayıt Hatası'), err.message || t('Bağlantı hatası.'));
     } finally {
       setSaving(false);
     }
@@ -295,18 +296,18 @@ export default function ProjectSettingsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setResetSuccessMsg('Tüm yorumlar ve analizler başarıyla sıfırlandı.');
-        showSuccess('Veriler Sıfırlandı', 'Tüm yorumlar ve AI analiz geçmişi temizlendi.');
+        setResetSuccessMsg(t('Tüm yorumlar ve analizler başarıyla sıfırlandı.'));
+        showSuccess(t('Veriler Sıfırlandı'), t('Tüm yorumlar ve AI analiz geçmişi temizlendi.'));
         setShowResetDialog(false);
         setTimeout(() => setResetSuccessMsg(''), 4000);
       } else {
-        const errMsg = data.error || 'Yorumlar silinemedi';
-        setResetSuccessMsg(`Hata: ${errMsg}`);
-        showError('Sıfırlama Başarısız', errMsg);
+        const errMsg = data.error || t('Yorumlar silinemedi');
+        setResetSuccessMsg(t('Hata: {0}', errMsg));
+        showError(t('Sıfırlama Başarısız'), errMsg);
       }
     } catch (err: any) {
-      setResetSuccessMsg(`Hata: ${err.message}`);
-      showError('Sıfırlama Hatası', err.message);
+      setResetSuccessMsg(t('Hata: {0}', err.message));
+      showError(t('Sıfırlama Hatası'), err.message);
     } finally {
       setResettingReviews(false);
     }
@@ -316,7 +317,7 @@ export default function ProjectSettingsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-xs uppercase tracking-widest text-slate-400 font-mono">Yükleniyor...</p>
+        <p className="text-xs uppercase tracking-widest text-slate-400 font-mono">{t('Yükleniyor...')}</p>
       </div>
     );
   }
@@ -326,15 +327,15 @@ export default function ProjectSettingsPage() {
       {/* Top Bar */}
       <div className="flex items-end justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Ayarlar</h1>
-          <p className="text-sm text-slate-400 mt-1">Uygulamanız, mağaza bağlantısı ve bildirimler.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">{t('Ayarlar')}</h1>
+          <p className="text-sm text-slate-400 mt-1">{t('Uygulamanız, mağaza bağlantısı ve bildirimler.')}</p>
         </div>
 
         <div className="flex items-center gap-2">
           {saveSuccess && (
             <span className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/15 px-3 py-1.5 rounded-xl border border-emerald-500/30">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Kaydedildi</span>
+              <span>{t('Kaydedildi')}</span>
             </span>
           )}
           <Button
@@ -345,7 +346,7 @@ export default function ProjectSettingsPage() {
             className="flex items-center gap-2 font-bold"
           >
             <Save className="w-3.5 h-3.5" />
-            <span>{saving ? 'Kaydediliyor...' : 'Kaydet'}</span>
+            <span>{saving ? t('Kaydediliyor...') : t('Kaydet')}</span>
           </Button>
         </div>
       </div>
@@ -364,7 +365,7 @@ export default function ProjectSettingsPage() {
             </div>
             <div className="min-w-0">
               <h2 className="text-lg font-semibold text-white">{project?.name}</h2>
-              <p className="text-sm text-slate-400">Uygulama bilgileri mağazadan alınır ve değiştirilemez.</p>
+              <p className="text-sm text-slate-400">{t('Uygulama bilgileri mağazadan alınır ve değiştirilemez.')}</p>
             </div>
           </div>
           <dl className="mt-5 pt-5 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -389,7 +390,7 @@ export default function ProjectSettingsPage() {
                       {storeId} <ExternalLink className="w-3.5 h-3.5 shrink-0 text-slate-500" />
                     </a>
                   ) : (
-                    'Eklenmedi'
+                    t('Eklenmedi')
                   )}
                 </dd>
               </div>
@@ -405,21 +406,21 @@ export default function ProjectSettingsPage() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Cloud className="w-4 h-4 text-emerald-400" />
-              <span>Yorumlar nereden gelsin?</span>
+              <span>{t('Yorumlar nereden gelsin?')}</span>
             </div>
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            Çoğu ekip için herkese açık mağaza sayfaları yeterlidir. Resmi API, kendi mağaza hesabınızı bağlamak isterseniz gerekir.
+            {t('Çoğu ekip için herkese açık mağaza sayfaları yeterlidir. Resmi API, kendi mağaza hesabınızı bağlamak isterseniz gerekir.')}
           </p>
 
           {/* Ingestion Mode Selector Tabs */}
-          <div role="radiogroup" aria-label="Yorum kaynağı" className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div role="radiogroup" aria-label={t('Yorum kaynağı')} className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {(
               [
-                { id: 'scraper', title: 'Mağaza sayfası', desc: 'Hemen çalışır, anahtar gerekmez. Herkese açık yorumları okur.' },
-                { id: 'official_api', title: 'Resmi API', desc: 'App Store Connect ve Google Play hesabınızla bağlanır.' },
-                { id: 'hybrid', title: 'İkisi birlikte', desc: 'Önce resmi API denenir, yorum gelmezse mağaza sayfası kullanılır.' }
+                { id: 'scraper', title: t('Mağaza sayfası'), desc: t('Hemen çalışır, anahtar gerekmez. Herkese açık yorumları okur.') },
+                { id: 'official_api', title: t('Resmi API'), desc: t('App Store Connect ve Google Play hesabınızla bağlanır.') },
+                { id: 'hybrid', title: t('İkisi birlikte'), desc: t('Önce resmi API denenir, yorum gelmezse mağaza sayfası kullanılır.') }
               ] as const
             ).map((m) => {
               const selected = sourceMode === m.id;
@@ -461,7 +462,7 @@ export default function ProjectSettingsPage() {
                       onChange={(e) => setAppStoreConnectEnabled(e.target.checked)}
                       className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700"
                     />
-                    <span className="text-xs text-slate-300 font-semibold">Bağla</span>
+                    <span className="text-xs text-slate-300 font-semibold">{t('Bağla')}</span>
                   </label>
                 </div>
 
@@ -472,7 +473,7 @@ export default function ProjectSettingsPage() {
                       <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
                         <span className="flex items-center gap-1.5">
                           <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
-                          Bu bilgiler nereden alınır?
+                          {t('Bu bilgiler nereden alınır?')}
                         </span>
                         <a
                           href="https://appstoreconnect.apple.com/access/api"
@@ -480,14 +481,14 @@ export default function ProjectSettingsPage() {
                           rel="noreferrer"
                           className="flex items-center gap-1 text-emerald-400 hover:text-emerald-300 hover:underline font-mono"
                         >
-                          <span>App Store Connect API</span>
+                          <span>{t('App Store Connect API')}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
                       <p className="text-slate-400 leading-relaxed">
-                        1. <strong className="text-slate-200">App Store Connect &gt; Kullanıcılar ve Erişim &gt; Entegrasyonlar</strong> sekmesine gidin.<br/>
-                        2. <em>App Store Connect API</em> seçeneğini açın. Ekranın üstündeki <strong className="text-slate-200">Issuer ID</strong> bilgisini kopyalayın.<br/>
-                        3. Yeni bir API anahtarı ekleyin (Erişim: <em>Müşteri Desteği</em> veya <em>Yönetici</em>). Oluşan <strong className="text-slate-200">Key ID</strong> ve indirilen <strong className="text-slate-200">.p8 dosyasının</strong> metin içeriğini yapıştırın.
+                        1. <strong className="text-slate-200">{t('App Store Connect > Kullanıcılar ve Erişim > Entegrasyonlar')}</strong> {t('sekmesine gidin.')}<br/>
+                        2. <em>{t('App Store Connect API')}</em> {t('seçeneğini açın. Ekranın üstündeki')} <strong className="text-slate-200">Issuer ID</strong> {t('bilgisini kopyalayın.')}<br/>
+                        {t('3. Yeni bir API anahtarı ekleyin (Erişim:')} <em>{t('Müşteri Desteği')}</em> {t('veya')} <em>{t('Yönetici')}</em>{t('). Oluşan')} <strong className="text-slate-200">Key ID</strong> {t('ve indirilen')} <strong className="text-slate-200">{t('.p8 dosyasının')}</strong> {t('metin içeriğini yapıştırın.')}
                       </p>
                     </div>
 
@@ -496,7 +497,7 @@ export default function ProjectSettingsPage() {
                         <label className="block text-slate-400 font-semibold mb-1">Issuer ID</label>
                         <input
                           type="text"
-                          placeholder="ör. 57246542-96fe-1a63-e053-0824d011072a"
+                          placeholder={t('ör. 57246542-96fe-1a63-e053-0824d011072a')}
                           value={ascIssuerId}
                           onChange={(e) => setAscIssuerId(e.target.value)}
                           className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono text-[11px]"
@@ -506,17 +507,17 @@ export default function ProjectSettingsPage() {
                         <label className="block text-slate-400 font-semibold mb-1">Key ID</label>
                         <input
                           type="text"
-                          placeholder="ör. 2X9R4HXF34"
+                          placeholder={t('ör. 2X9R4HXF34')}
                           value={ascKeyId}
                           onChange={(e) => setAscKeyId(e.target.value)}
                           className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono text-[11px]"
                         />
                       </div>
                       <div className="md:col-span-2">
-                        <label className="block text-slate-400 font-semibold mb-1">Özel anahtar (.p8 dosyasının içeriği)</label>
+                        <label className="block text-slate-400 font-semibold mb-1">{t('Özel anahtar (.p8 dosyasının içeriği)')}</label>
                         <textarea
                           rows={2}
-                          placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"
+                          placeholder={'-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----'}
                           value={ascPrivateKey}
                           onChange={(e) => setAscPrivateKey(e.target.value)}
                           className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono text-[11px] focus:outline-none"
@@ -541,7 +542,7 @@ export default function ProjectSettingsPage() {
                       onChange={(e) => setGooglePlayEnabled(e.target.checked)}
                       className="w-4 h-4 rounded text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700"
                     />
-                    <span className="text-xs text-slate-300 font-semibold">Bağla</span>
+                    <span className="text-xs text-slate-300 font-semibold">{t('Bağla')}</span>
                   </label>
                 </div>
 
@@ -552,7 +553,7 @@ export default function ProjectSettingsPage() {
                       <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
                         <span className="flex items-center gap-1.5">
                           <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
-                          Bu bilgiler nereden alınır?
+                          {t('Bu bilgiler nereden alınır?')}
                         </span>
                         <a
                           href="https://play.google.com/console/developers/api-access"
@@ -560,19 +561,19 @@ export default function ProjectSettingsPage() {
                           rel="noreferrer"
                           className="flex items-center gap-1 text-emerald-400 hover:text-emerald-300 hover:underline font-mono"
                         >
-                          <span>Google Play API erişimi</span>
+                          <span>{t('Google Play API erişimi')}</span>
                           <ExternalLink className="w-3 h-3" />
                         </a>
                       </div>
                       <p className="text-slate-400 leading-relaxed">
-                        1. <strong className="text-slate-200">Google Play Console &gt; API Erişimi</strong> sayfasına gidin ve bir Google Cloud Projesine bağlayın.<br/>
-                        2. <em>Hizmet hesabı</em> oluşturun ve <strong className="text-slate-200">"Kullanıcı Yorumlarını Yanıtlama"</strong> yetkisi verin.<br/>
-                        3. Google Cloud Console'dan bu servis hesabı için bir <strong className="text-slate-200">JSON Anahtarı</strong> oluşturup indirin ve dosyanın içeriğini aşağıya yapıştırın.
+                        1. <strong className="text-slate-200">{t('Google Play Console > API Erişimi')}</strong> {t('sayfasına gidin ve bir Google Cloud Projesine bağlayın.')}<br/>
+                        2. <em>{t('Hizmet hesabı')}</em> {t('oluşturun ve')} <strong className="text-slate-200">{t('"Kullanıcı Yorumlarını Yanıtlama"')}</strong> {t('yetkisi verin.')}<br/>
+                        {t('3. Google Cloud Console\'dan bu servis hesabı için bir')} <strong className="text-slate-200">{t('JSON Anahtarı')}</strong> {t('oluşturup indirin ve dosyanın içeriğini aşağıya yapıştırın.')}
                       </p>
                     </div>
 
                     <div className="text-xs">
-                      <label className="block text-slate-400 font-semibold mb-1">Google Cloud servis hesabı JSON anahtarı</label>
+                      <label className="block text-slate-400 font-semibold mb-1">{t('Google Cloud servis hesabı JSON anahtarı')}</label>
                       <textarea
                         rows={3}
                         placeholder='{ "type": "service_account", "project_id": "...", "private_key": "...", "client_email": "..." }'
@@ -587,7 +588,7 @@ export default function ProjectSettingsPage() {
 
               <p className="flex items-start gap-2 text-sm text-slate-400 leading-relaxed">
                 <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0 text-emerald-400" />
-                VoCus bu bağlantıyla yalnızca yorumları okur. Uygulama yükleyemez, gelir raporlarınıza veya kaynak kodunuza erişemez.
+                {t('VoCus bu bağlantıyla yalnızca yorumları okur. Uygulama yükleyemez, gelir raporlarınıza veya kaynak kodunuza erişemez.')}
               </p>
             </div>
           )}
@@ -613,12 +614,12 @@ export default function ProjectSettingsPage() {
               {testingStoreApi ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                  Deneniyor…
+                  {t('Deneniyor…')}
                 </>
               ) : (
                 <>
                   <Activity className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
-                  Yorum çekmeyi dene
+                  {t('Yorum çekmeyi dene')}
                 </>
               )}
             </Button>
@@ -632,7 +633,7 @@ export default function ProjectSettingsPage() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Bell className="w-4 h-4 text-rose-400" />
-              <span>Slack, Discord ve Teams bildirimleri</span>
+              <span>{t('Slack, Discord ve Teams bildirimleri')}</span>
             </div>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
@@ -641,17 +642,17 @@ export default function ProjectSettingsPage() {
                 onChange={(e) => setWebhookEnabled(e.target.checked)}
                 className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-950 border-slate-800"
               />
-              <span className="text-xs text-slate-300 font-semibold">Bildirimleri aç</span>
+              <span className="text-xs text-slate-300 font-semibold">{t('Bildirimleri aç')}</span>
             </label>
           </div>
 
           <p className="text-xs text-slate-400">
-            Acil bir yorum geldiğinde ekibinizin Slack, Discord veya Microsoft Teams kanalına mesaj gider.
+            {t('Acil bir yorum geldiğinde ekibinizin Slack, Discord veya Microsoft Teams kanalına mesaj gider.')}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="md:col-span-2">
-              <label className="block text-slate-400 font-semibold mb-1">Bildirim adresi (webhook)</label>
+              <label className="block text-slate-400 font-semibold mb-1">{t('Bildirim adresi (webhook)')}</label>
               <input
                 type="url"
                 placeholder="https://hooks.slack.com/…"
@@ -662,16 +663,16 @@ export default function ProjectSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-semibold mb-1">Hangi yorumlarda?</label>
+              <label className="block text-slate-400 font-semibold mb-1">{t('Hangi yorumlarda?')}</label>
               <select
                 value={webhookMinUrgency}
                 onChange={(e) => setWebhookMinUrgency(Number(e.target.value))}
                 disabled={!webhookEnabled}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={5}>Yalnızca kritik yorumlar</option>
-                <option value={4}>Kritik ve yüksek</option>
-                <option value={3}>Orta ve üstü</option>
+                <option value={5}>{t('Yalnızca kritik yorumlar')}</option>
+                <option value={4}>{t('Kritik ve yüksek')}</option>
+                <option value={3}>{t('Orta ve üstü')}</option>
               </select>
             </div>
           </div>
@@ -688,7 +689,7 @@ export default function ProjectSettingsPage() {
                 className="text-xs font-semibold flex items-center gap-1.5"
               >
                 <Send className="w-3 h-3 text-indigo-400" />
-                <span>{testingWebhook ? 'Gönderiliyor…' : 'Deneme bildirimi gönder'}</span>
+                <span>{testingWebhook ? t('Gönderiliyor…') : t('Deneme bildirimi gönder')}</span>
               </Button>
               {webhookTestStatus && (
                 <span className={`text-xs font-medium ${webhookTestStatus.startsWith('✓') ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -704,50 +705,50 @@ export default function ProjectSettingsPage() {
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Radio className="w-4 h-4 text-emerald-400" />
-              <span>Yorum çekme</span>
+              <span>{t('Yorum çekme')}</span>
             </div>
           </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
-            VoCus açıkken yeni yorumlar kendiliğinden çekilir ve AI ile incelenir.
+            {t('VoCus açıkken yeni yorumlar kendiliğinden çekilir ve AI ile incelenir.')}
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div>
-              <label htmlFor="fetch-frequency" className="block text-slate-400 font-semibold mb-1">Ne sıklıkla çekilsin?</label>
+              <label htmlFor="fetch-frequency" className="block text-slate-400 font-semibold mb-1">{t('Ne sıklıkla çekilsin?')}</label>
               <select
                 id="fetch-frequency"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as typeof frequency)}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="every_6h">6 saatte bir</option>
-                <option value="daily">Günde bir</option>
-                <option value="manual">Yalnızca ben istediğimde</option>
+                <option value="every_6h">{t('6 saatte bir')}</option>
+                <option value="daily">{t('Günde bir')}</option>
+                <option value="manual">{t('Yalnızca ben istediğimde')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-slate-400 font-semibold mb-1">Geriye dönük gün sayısı</label>
+              <label className="block text-slate-400 font-semibold mb-1">{t('Geriye dönük gün sayısı')}</label>
               <select
                 value={ingestionDays}
                 onChange={(e) => setIngestionDays(Number(e.target.value))}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={7}>Son 7 gün</option>
-                <option value={14}>Son 14 gün</option>
-                <option value={30}>Son 30 gün</option>
+                <option value={7}>{t('Son 7 gün')}</option>
+                <option value={14}>{t('Son 14 gün')}</option>
+                <option value={30}>{t('Son 30 gün')}</option>
               </select>
             </div>
             <div>
-              <label className="block text-slate-400 font-semibold mb-1">Bir seferde en çok</label>
+              <label className="block text-slate-400 font-semibold mb-1">{t('Bir seferde en çok')}</label>
               <select
                 value={ingestionCount}
                 onChange={(e) => setIngestionCount(Number(e.target.value))}
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value={20}>20 yorum</option>
-                <option value={30}>30 yorum</option>
-                <option value={50}>50 yorum</option>
+                <option value={20}>{t('20 yorum')}</option>
+                <option value={30}>{t('30 yorum')}</option>
+                <option value={50}>{t('50 yorum')}</option>
               </select>
             </div>
           </div>
@@ -764,7 +765,7 @@ export default function ProjectSettingsPage() {
                 className="text-xs font-semibold flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-emerald-400 ${isTriggeringPoll ? 'animate-spin' : ''}`} />
-                <span>{isTriggeringPoll ? 'Yorumlar çekiliyor…' : 'Şimdi çek'}</span>
+                <span>{isTriggeringPoll ? t('Yorumlar çekiliyor…') : t('Şimdi çek')}</span>
               </Button>
 
               {pollStatusMsg && (
@@ -777,9 +778,9 @@ export default function ProjectSettingsPage() {
             {project?.ingestion?.lastPolledAt && (
               <div className="text-[11px] text-slate-400 flex items-center gap-1.5 font-mono">
                 <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Son çekim: {new Date(project.ingestion.lastPolledAt).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>
+                <span>{t('Son çekim:')} {new Date(project.ingestion.lastPolledAt).toLocaleString(locale(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>
                 {project.ingestion.lastDetectedNewCount !== undefined && (
-                  <span className="text-slate-500">({project.ingestion.lastDetectedNewCount} yeni)</span>
+                  <span className="text-slate-500">({t('{0} yeni)', project.ingestion.lastDetectedNewCount)}</span>
                 )}
               </div>
             )}
@@ -791,7 +792,7 @@ export default function ProjectSettingsPage() {
           <div className="flex items-center justify-between border-b border-rose-900/30 pb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-rose-300">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
-              <span>Silme</span>
+              <span>{t('Silme')}</span>
             </div>
             {resetSuccessMsg && (
               <span className="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
@@ -802,9 +803,9 @@ export default function ProjectSettingsPage() {
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h4 className="text-sm font-semibold text-white">Bütün yorumları ve analizleri sil</h4>
+              <h4 className="text-sm font-semibold text-white">{t('Bütün yorumları ve analizleri sil')}</h4>
               <p className="text-xs text-slate-400 mt-1 max-w-xl">
-                Çekilen yorumlar, durumları ve analizleri kalıcı olarak silinir. Ayarlarınız kalır.
+                {t('Çekilen yorumlar, durumları ve analizleri kalıcı olarak silinir. Ayarlarınız kalır.')}
               </p>
             </div>
             <Button
@@ -816,15 +817,15 @@ export default function ProjectSettingsPage() {
               className="border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/50 hover:text-rose-100 flex items-center gap-2 text-xs font-bold shrink-0 cursor-pointer"
             >
               <Trash2 className={`w-3.5 h-3.5 text-rose-400 ${resettingReviews ? 'animate-spin' : ''}`} />
-              <span>{resettingReviews ? 'Siliniyor…' : 'Bütün yorumları sil'}</span>
+              <span>{resettingReviews ? t('Siliniyor…') : t('Bütün yorumları sil')}</span>
             </Button>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-rose-900/30">
             <div>
-              <h4 className="text-sm font-semibold text-white">Uygulamayı kaldır</h4>
+              <h4 className="text-sm font-semibold text-white">{t('Uygulamayı kaldır')}</h4>
               <p className="text-xs text-slate-400 mt-1 max-w-xl">
-                Uygulama listenizden çıkar. Yorumları, raporları, fikirleri ve sohbetleri kalıcı olarak silinir.
+                {t('Uygulama listenizden çıkar. Yorumları, raporları, fikirleri ve sohbetleri kalıcı olarak silinir.')}
               </p>
             </div>
             <Button
@@ -835,7 +836,7 @@ export default function ProjectSettingsPage() {
               className="border-rose-900/60 bg-rose-950/30 text-rose-300 hover:bg-rose-900/50 hover:text-rose-100 flex items-center gap-2 text-xs font-bold shrink-0 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5 text-rose-400" />
-              <span>Uygulamayı kaldır</span>
+              <span>{t('Uygulamayı kaldır')}</span>
             </Button>
           </div>
         </Card>
@@ -843,9 +844,9 @@ export default function ProjectSettingsPage() {
 
       {showResetDialog && (
         <ConfirmDeleteDialog
-          title="Bütün yorumlar silinsin mi?"
-          description={`${project?.name} için çekilen yorumlar, durumları ve analizleri silinir. Ayarlarınız kalır. Bu işlem geri alınamaz.`}
-          confirmLabel="Yorumları sil"
+          title={t('Bütün yorumlar silinsin mi?')}
+          description={t('{0} için çekilen yorumlar, durumları ve analizleri silinir. Ayarlarınız kalır. Bu işlem geri alınamaz.', project?.name)}
+          confirmLabel={t('Yorumları sil')}
           busy={resettingReviews}
           onClose={() => setShowResetDialog(false)}
           onConfirm={handleResetReviews}
@@ -853,9 +854,9 @@ export default function ProjectSettingsPage() {
       )}
       {deleteDialogOpen && (
         <ConfirmDeleteDialog
-          title={`${project?.name} kaldırılsın mı?`}
-          description="Yorumları, raporları, kaydettiğiniz fikirler ve Müşteri Lab geçmişi de silinir. Mağazadaki uygulamanız etkilenmez. Bu işlem geri alınamaz."
-          confirmLabel="Kaldır"
+          title={t('{0} kaldırılsın mı?', project?.name)}
+          description={t('Yorumları, raporları, kaydettiğiniz fikirler ve Müşteri Lab geçmişi de silinir. Mağazadaki uygulamanız etkilenmez. Bu işlem geri alınamaz.')}
+          confirmLabel={t('Kaldır')}
           busy={deletingApp}
           onClose={() => setDeleteDialogOpen(false)}
           onConfirm={handleDeleteApp}

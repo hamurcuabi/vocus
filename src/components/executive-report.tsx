@@ -4,6 +4,7 @@ import { formatDelta, type ExecutiveReport as Report, type StoreSection } from '
 import { versionLabel } from '@/lib/review-labels';
 import type { StoreListing, StorePage } from '@/lib/store-listing';
 import { formatRating, formatRatingCount } from './store-ratings';
+import { locale, percent, t } from '@/lib/i18n';
 
 /**
  * Print-only executive report for Genel Bakış: page 1 summarises both stores, then one page
@@ -25,7 +26,7 @@ function Kpi({
   goodWhenUp?: boolean;
 }) {
   const tone =
-    !delta || delta === 'değişmedi'
+    !delta || delta === t('değişmedi')
       ? 'text-slate-500'
       : delta.startsWith('+') === goodWhenUp
         ? 'text-emerald-400'
@@ -44,18 +45,18 @@ function KpiRow({ s, comparison }: { s: StoreSection; comparison: string }) {
   return (
     <div className="space-y-1.5">
     <div className="grid grid-cols-4 gap-3">
-      <Kpi label="Yorumların ortalaması" value={`${s.current.avgRating}★`} delta={formatDelta(s.current.avgRating, p?.avgRating, '', 1)} comparison={comparison} />
-      <Kpi label="Yorum sayısı" value={String(s.current.count)} delta={formatDelta(s.current.count, p?.count)} comparison={comparison} />
-      <Kpi label="Olumlu yorum" value={`%${s.current.positivePct}`} delta={formatDelta(s.current.positivePct, p?.positivePct, 'puan')} comparison={comparison} />
+      <Kpi label={t('Yorumların ortalaması')} value={`${s.current.avgRating}★`} delta={formatDelta(s.current.avgRating, p?.avgRating, '', 1)} comparison={comparison} />
+      <Kpi label={t('Yorum sayısı')} value={String(s.current.count)} delta={formatDelta(s.current.count, p?.count)} comparison={comparison} />
+      <Kpi label={t('Olumlu yorum')} value={percent(s.current.positivePct)} delta={formatDelta(s.current.positivePct, p?.positivePct, 'puan')} comparison={comparison} />
       <Kpi
-        label="Kritik yorum"
+        label={t('Kritik yorum')}
         value={String(s.current.criticalCount)}
         delta={formatDelta(s.current.criticalCount, p?.criticalCount)}
         comparison={comparison}
         goodWhenUp={false}
       />
     </div>
-    {!p && <p className="text-[11px] text-slate-500">{comparison} için veri olmadığından karşılaştırma yapılamadı.</p>}
+    {!p && <p className="text-[11px] text-slate-500">{t('{0} için veri olmadığından karşılaştırma yapılamadı.', comparison)}</p>}
     </div>
   );
 }
@@ -76,15 +77,15 @@ function Summary({ lines }: { lines: string[] }) {
 
 function IssuesTable({ s }: { s: StoreSection }) {
   const risks = s.insights.risks.slice(0, 3);
-  if (risks.length === 0) return <p className="text-[13px] text-slate-400">Bu dönemde öne çıkan bir sorun yok.</p>;
+  if (risks.length === 0) return <p className="text-[13px] text-slate-400">{t('Bu dönemde öne çıkan bir sorun yok.')}</p>;
   return (
     <table className="w-full text-[11px] border-collapse">
       <thead>
         <tr className="text-left text-slate-400">
-          <th className="font-medium py-1 pr-3 w-[30%]">Konu</th>
-          <th className="font-medium py-1 pr-3 whitespace-nowrap">Olumsuz</th>
-          <th className="font-medium py-1 pr-3 whitespace-nowrap">Kritik</th>
-          <th className="font-medium py-1">Önerilen aksiyon</th>
+          <th className="font-medium py-1 pr-3 w-[30%]">{t('Konu')}</th>
+          <th className="font-medium py-1 pr-3 whitespace-nowrap">{t('Olumsuz')}</th>
+          <th className="font-medium py-1 pr-3 whitespace-nowrap">{t('Kritik')}</th>
+          <th className="font-medium py-1">{t('Önerilen aksiyon')}</th>
         </tr>
       </thead>
       <tbody>
@@ -128,66 +129,66 @@ function StorePage({
       {header}
       <h2 className="text-xl font-bold text-white">{s.label}</h2>
       {s.current.count === 0 ? (
-        <p className="text-[13px] text-slate-400">Bu mağaza için seçili dönemde yorum yok.</p>
+        <p className="text-[13px] text-slate-400">{t('Bu mağaza için seçili dönemde yorum yok.')}</p>
       ) : (
         <>
           <KpiRow s={s} comparison={comparison} />
           <div>
-            <SectionTitle>Özet</SectionTitle>
+            <SectionTitle>{t('Özet')}</SectionTitle>
             <Summary lines={s.summary} />
           </div>
           <div>
-            <SectionTitle>Öne çıkan sorunlar</SectionTitle>
+            <SectionTitle>{t('Öne çıkan sorunlar')}</SectionTitle>
             <IssuesTable s={s} />
           </div>
           <div className="grid grid-cols-2 gap-5">
             <div>
-              <SectionTitle>Kullanıcı talepleri</SectionTitle>
+              <SectionTitle>{t('Kullanıcı talepleri')}</SectionTitle>
               {s.insights.requests.length ? (
                 <ul className="space-y-1.5 text-[12px] text-slate-200 leading-snug list-disc pl-4">
                   {s.insights.requests.slice(0, 3).map((r) => (
                     <li key={r.text}>
                       {r.text}
-                      {r.count > 1 && <span className="text-slate-500"> ({r.count} yorum)</span>}
+                      {r.count > 1 && <span className="text-slate-500"> ({t('{0} yorum)', r.count)}</span>}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[12px] text-slate-400">Yeni özellik isteyen yorum yok.</p>
+                <p className="text-[12px] text-slate-400">{t('Yeni özellik isteyen yorum yok.')}</p>
               )}
             </div>
             <div>
-              <SectionTitle>Övülen alanlar</SectionTitle>
+              <SectionTitle>{t('Övülen alanlar')}</SectionTitle>
               {s.insights.strengths.length ? (
                 <ul className="space-y-1.5 text-[12px] text-slate-200 list-disc pl-4">
                   {s.insights.strengths.map((st) => (
                     <li key={st.topic}>
-                      {st.topic} <span className="text-slate-500">({st.count} yorum)</span>
+                      {st.topic} <span className="text-slate-500">({t('{0} yorum)', st.count)}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-[12px] text-slate-400">Belirgin bir övgü teması yok.</p>
+                <p className="text-[12px] text-slate-400">{t('Belirgin bir övgü teması yok.')}</p>
               )}
               {s.latestVersion && (
                 <p className="text-[12px] text-slate-300 mt-3">
-                  Son sürüm {versionLabel(s.latestVersion.version)}: {s.latestVersion.avgRating}★ ({s.latestVersion.count} yorum)
+                  {t('Son sürüm')} {versionLabel(s.latestVersion.version)}: {s.latestVersion.avgRating}★ ({t('{0} yorum)', s.latestVersion.count)}
                 </p>
               )}
             </div>
           </div>
           <div>
-            <SectionTitle>Kullanıcıların sözleri</SectionTitle>
+            <SectionTitle>{t('Kullanıcıların sözleri')}</SectionTitle>
             <div className="grid grid-cols-2 gap-3">
               <Quote
-                label="Memnun bir kullanıcı"
+                label={t('Memnun bir kullanıcı')}
                 text={s.praiseQuote?.original_text}
-                meta={s.praiseQuote ? `${'★'.repeat(s.praiseQuote.rating)} · ${s.praiseQuote.user_name || 'Kullanıcı'}` : undefined}
+                meta={s.praiseQuote ? `${'★'.repeat(s.praiseQuote.rating)} · ${s.praiseQuote.user_name || t('Kullanıcı')}` : undefined}
               />
               <Quote
-                label="Şikayetçi bir kullanıcı"
+                label={t('Şikayetçi bir kullanıcı')}
                 text={s.complaintQuote?.original_text}
-                meta={s.complaintQuote ? `${'★'.repeat(s.complaintQuote.rating)} · ${s.complaintQuote.user_name || 'Kullanıcı'}` : undefined}
+                meta={s.complaintQuote ? `${'★'.repeat(s.complaintQuote.rating)} · ${s.complaintQuote.user_name || t('Kullanıcı')}` : undefined}
               />
             </div>
           </div>
@@ -203,14 +204,14 @@ const storeRating = (page?: StorePage | null) =>
 function ComparisonTable({ report, listing }: { report: Report; listing?: StoreListing | null }) {
   const { iOS, Android } = report.stores;
   const rows: [string, (s: StoreSection) => string][] = [
-    ['Yorum sayısı', (s) => String(s.current.count)],
-    ...(listing ? ([['Mağaza puanı (bugün)', (s) => storeRating(s.key === 'iOS' ? listing.ios : listing.android)]] as [string, (s: StoreSection) => string][]) : []),
-    ['Yorumların ortalaması', (s) => `${s.current.avgRating}★`],
-    ['Olumlu yorum', (s) => `%${s.current.positivePct}`],
-    ['Kritik yorum', (s) => String(s.current.criticalCount)],
-    ['Cevaplanan olumsuz yorum', (s) => (s.current.negativeReplyPct === null ? 'Ölçülemiyor¹' : s.current.negativeCount ? `%${s.current.negativeReplyPct}` : '—')],
-    ['En büyük sorun', (s) => s.insights.risks[0]?.topic || '—'],
-    ['Son sürüm', (s) => (s.latestVersion ? `${versionLabel(s.latestVersion.version)} · ${s.latestVersion.avgRating}★` : '—')],
+    [t('Yorum sayısı'), (s) => String(s.current.count)],
+    ...(listing ? ([[t('Mağaza puanı (bugün)'), (s) => storeRating(s.key === 'iOS' ? listing.ios : listing.android)]] as [string, (s: StoreSection) => string][]) : []),
+    [t('Yorumların ortalaması'), (s) => `${s.current.avgRating}★`],
+    [t('Olumlu yorum'), (s) => percent(s.current.positivePct)],
+    [t('Kritik yorum'), (s) => String(s.current.criticalCount)],
+    [t('Cevaplanan olumsuz yorum'), (s) => (s.current.negativeReplyPct === null ? t('Ölçülemiyor¹') : s.current.negativeCount ? percent(s.current.negativeReplyPct) : '—')],
+    [t('En büyük sorun'), (s) => s.insights.risks[0]?.topic || '—'],
+    [t('Son sürüm'), (s) => (s.latestVersion ? `${versionLabel(s.latestVersion.version)} · ${s.latestVersion.avgRating}★` : '—')],
   ];
   return (
     <table className="w-full text-[12px] border-collapse">
@@ -239,7 +240,7 @@ function ReplyFootnote({ report }: { report: Report }) {
   if (!missing.length) return null;
   return (
     <p className="text-[10px] text-slate-500 mt-1.5">
-      ¹ App Store, geliştirici cevaplarını herkese açık kaynakta paylaşmıyor. Ölçmek için Ayarlar&apos;dan App Store Connect API bağlanmalı.
+      {t('¹ App Store, geliştirici cevaplarını herkese açık kaynakta paylaşmıyor. Ölçmek için Ayarlar’dan App Store Connect API bağlanmalı.')}
     </p>
   );
 }
@@ -250,7 +251,7 @@ function StoreActions({ s }: { s: StoreSection }) {
     <div>
       <div className="text-[13px] font-semibold text-white mb-1.5">{s.label}</div>
       {s.current.count === 0 ? (
-        <p className="text-[12px] text-slate-400">Bu dönemde yorum yok.</p>
+        <p className="text-[12px] text-slate-400">{t('Bu dönemde yorum yok.')}</p>
       ) : actions.length ? (
         <ol className="space-y-1.5 text-[12px] text-slate-200 leading-snug list-decimal pl-5">
           {actions.map((r) => (
@@ -260,7 +261,7 @@ function StoreActions({ s }: { s: StoreSection }) {
           ))}
         </ol>
       ) : (
-        <p className="text-[12px] text-slate-400">Öncelikli bir sorun görünmüyor.</p>
+        <p className="text-[12px] text-slate-400">{t('Öncelikli bir sorun görünmüyor.')}</p>
       )}
     </div>
   );
@@ -270,8 +271,8 @@ export function ExecutiveReport({
   report,
   projectName,
   scopeLabel,
-  title = 'Kullanıcı geri bildirimi raporu',
-  comparison = 'Önceki dönem',
+  title = t('Kullanıcı geri bildirimi raporu'),
+  comparison = t('Önceki dönem'),
   listing,
 }: {
   report: Report;
@@ -285,7 +286,7 @@ export function ExecutiveReport({
   /** Store page data; adds today's real store rating to the comparison. */
   listing?: StoreListing | null;
 }) {
-  const created = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const created = new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
   const header = (
     <div className="flex items-baseline justify-between border-b-2 border-slate-700 pb-2">
       <div className="text-sm font-semibold text-white">{projectName} · {title}</div>
@@ -301,9 +302,9 @@ export function ExecutiveReport({
       <section className="space-y-5">
         {header}
         <div>
-          <h1 className="text-2xl font-bold text-white">Yönetici özeti</h1>
+          <h1 className="text-2xl font-bold text-white">{t('Yönetici özeti')}</h1>
           <p className="text-[12px] text-slate-400 mt-1">
-            App Store ve Google Play ayrı değerlendirilir: kullanıcıları, sorunları ve çözecek ekipler farklıdır.
+            {t('App Store ve Google Play ayrı değerlendirilir: kullanıcıları, sorunları ve çözecek ekipler farklıdır.')}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-5">
@@ -315,12 +316,12 @@ export function ExecutiveReport({
           ))}
         </div>
         <div>
-          <SectionTitle>Mağaza karşılaştırması</SectionTitle>
+          <SectionTitle>{t('Mağaza karşılaştırması')}</SectionTitle>
           <ComparisonTable report={report} listing={listing} />
           <ReplyFootnote report={report} />
         </div>
         <div>
-          <SectionTitle>Öncelikli aksiyonlar</SectionTitle>
+          <SectionTitle>{t('Öncelikli aksiyonlar')}</SectionTitle>
           <div className="grid grid-cols-2 gap-5">
             <StoreActions s={report.stores.iOS} />
             <StoreActions s={report.stores.Android} />

@@ -6,6 +6,7 @@ import {
   parseReportPlatform,
   defaultReportPlatform
 } from '@/lib/monthly-reports';
+import { t } from '@/lib/i18n';
 
 export async function GET(
   request: NextRequest,
@@ -29,7 +30,7 @@ export async function GET(
   } catch (error: any) {
     console.error('[API Monthly Reports GET] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Aylık rapor yüklenemedi' },
+      { success: false, error: error.message || t('Aylık rapor yüklenemedi') },
       { status: 500 }
     );
   }
@@ -54,12 +55,12 @@ export async function POST(
       success: true,
       report,
       availableMonths,
-      message: `${report.monthLabel} dönemi için aylık rapor başarıyla güncellendi.`
+      message: t('{0} dönemi için aylık rapor başarıyla güncellendi.', report.monthLabel)
     });
   } catch (error: any) {
     console.error('[API Monthly Reports POST] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Aylık rapor üretilemedi' },
+      { success: false, error: error.message || t('Aylık rapor üretilemedi') },
       { status: 500 }
     );
   }

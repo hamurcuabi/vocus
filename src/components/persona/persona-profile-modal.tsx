@@ -6,18 +6,19 @@ import { MessageSquare, Quote, X } from 'lucide-react';
 import type { CustomerPersona } from '@/lib/customer-personas';
 import { getPersonaProfile } from '@/lib/persona-profile';
 import { PersonaFigure } from './persona-figure';
+import { t } from '@/lib/i18n';
 
 const LEVEL: Record<'HIGH' | 'MEDIUM' | 'LOW', { label: string; filled: number; bar: string }> = {
-  HIGH: { label: 'Yüksek', filled: 3, bar: 'bg-rose-500' },
-  MEDIUM: { label: 'Orta', filled: 2, bar: 'bg-amber-500' },
-  LOW: { label: 'Düşük', filled: 1, bar: 'bg-emerald-500' },
+  HIGH: { get label() { return t('Yüksek'); }, filled: 3, bar: 'bg-rose-500' },
+  MEDIUM: { get label() { return t('Orta'); }, filled: 2, bar: 'bg-amber-500' },
+  LOW: { get label() { return t('Düşük'); }, filled: 1, bar: 'bg-emerald-500' },
 };
 
 const SENSITIVITIES: { key: keyof CustomerPersona['sensitivities']; label: string }[] = [
-  { key: 'feesAndPricing', label: 'Ücret' },
-  { key: 'uiFriction', label: 'Zor arayüz' },
-  { key: 'supportAccessibility', label: 'Destek' },
-  { key: 'speedAndUptime', label: 'Hız ve kesinti' },
+  { key: 'feesAndPricing', get label() { return t('Ücret'); } },
+  { key: 'uiFriction', get label() { return t('Zor arayüz'); } },
+  { key: 'supportAccessibility', get label() { return t('Destek'); } },
+  { key: 'speedAndUptime', get label() { return t('Hız ve kesinti'); } },
 ];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -60,14 +61,14 @@ export function PersonaProfileModal({
   if (!persona) return null;
   const p = getPersonaProfile(persona);
   const facts = [
-    ['Yaş', String(persona.age)],
-    ['Cinsiyet', p.gender],
-    ['Meslek', persona.occupation],
-    ['Şehir', p.city],
-    ['Eğitim', p.education],
-    ['Aile', p.family],
-    ['Gelir', p.income],
-    ['Telefon', p.device],
+    [t('Yaş'), String(persona.age)],
+    [t('Cinsiyet'), p.gender],
+    [t('Meslek'), persona.occupation],
+    [t('Şehir'), p.city],
+    [t('Eğitim'), p.education],
+    [t('Aile'), p.family],
+    [t('Gelir'), p.income],
+    [t('Telefon'), p.device],
   ].filter((f): f is [string, string] => !!f[1]);
 
   return (
@@ -79,14 +80,14 @@ export function PersonaProfileModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`${persona.name} profili`}
+        aria-label={t('{0} profili', persona.name)}
         className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto md:overflow-hidden rounded-t-2xl sm:rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl md:grid md:grid-cols-[17rem_1fr]"
       >
         <button
           type="button"
           autoFocus
           onClick={onClose}
-          aria-label="Kapat"
+          aria-label={t('Kapat')}
           className="absolute right-3 top-3 z-10 p-2 rounded-lg text-slate-400 hover:text-slate-100 bg-slate-800 hover:bg-slate-700"
         >
           <X className="w-4 h-4" />
@@ -105,7 +106,7 @@ export function PersonaProfileModal({
               onClick={() => onInterview(persona)}
               className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white"
             >
-              <MessageSquare className="w-4 h-4" /> Sohbet et
+              <MessageSquare className="w-4 h-4" /> {t('Sohbet et')}
             </button>
           </div>
         </div>
@@ -121,29 +122,29 @@ export function PersonaProfileModal({
           </dl>
 
           {p.hobbies?.length ? (
-            <Section title="Hobileri">
+            <Section title={t('Hobileri')}>
               <Chips items={p.hobbies} />
             </Section>
           ) : null}
           {p.traits?.length ? (
-            <Section title="Kişiliği">
+            <Section title={t('Kişiliği')}>
               <Chips items={p.traits} />
             </Section>
           ) : null}
           {p.routine && (
-            <Section title="Bir günü">
+            <Section title={t('Bir günü')}>
               <p className="text-sm text-slate-200 leading-relaxed">{p.routine}</p>
             </Section>
           )}
           {(p.goal || p.worry) && (
             <div className="grid sm:grid-cols-2 gap-5">
               {p.goal && (
-                <Section title="Hedefi">
+                <Section title={t('Hedefi')}>
                   <p className="text-sm text-slate-200">{p.goal}</p>
                 </Section>
               )}
               {p.worry && (
-                <Section title="En büyük endişesi">
+                <Section title={t('En büyük endişesi')}>
                   <p className="text-sm text-slate-200">{p.worry}</p>
                 </Section>
               )}
@@ -151,18 +152,18 @@ export function PersonaProfileModal({
           )}
 
           <div className="border-t border-slate-800 pt-5 space-y-5">
-            <Section title="Uygulamayla ilişkisi">
+            <Section title={t('Uygulamayla ilişkisi')}>
               <p className="text-sm text-slate-200 leading-relaxed">{persona.description}</p>
             </Section>
             <div className="grid sm:grid-cols-2 gap-5">
-              <Section title="Ne için kullanıyor">
+              <Section title={t('Ne için kullanıyor')}>
                 <ul className="text-sm text-slate-200 space-y-1 list-disc pl-4">
                   {(persona.primaryUseCases ?? []).map((u) => (
                     <li key={u}>{u}</li>
                   ))}
                 </ul>
               </Section>
-              <Section title="Neye kızıyor">
+              <Section title={t('Neye kızıyor')}>
                 <ul className="text-sm text-slate-200 space-y-1 list-disc pl-4">
                   {(persona.topPainPoints ?? []).map((u) => (
                     <li key={u}>{u}</li>
@@ -170,7 +171,7 @@ export function PersonaProfileModal({
                 </ul>
               </Section>
             </div>
-            <Section title="Hassasiyetleri">
+            <Section title={t('Hassasiyetleri')}>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {SENSITIVITIES.map(({ key, label }) => {
                   const level = LEVEL[persona.sensitivities[key]] ?? LEVEL.MEDIUM;
@@ -189,13 +190,13 @@ export function PersonaProfileModal({
               </div>
             </Section>
             {persona.representativeQuotes?.[0] && (
-              <Section title={persona.isCustom ? 'Örnek yorum' : 'Bu kitleye yakın bir mağaza yorumu'}>
+              <Section title={persona.isCustom ? t('Örnek yorum') : t('Bu kitleye yakın bir mağaza yorumu')}>
                 <p className="flex gap-2 text-sm text-slate-300 leading-relaxed">
                   <Quote className="w-4 h-4 shrink-0 mt-0.5 text-slate-500" /> {persona.representativeQuotes[0]}
                 </p>
               </Section>
             )}
-            <p className="text-xs text-slate-500">{persona.name} kurgusal bir karakterdir; gerçek bir kullanıcıyı temsil etmez.</p>
+            <p className="text-xs text-slate-500">{persona.name} {t('kurgusal bir karakterdir; gerçek bir kullanıcıyı temsil etmez.')}</p>
           </div>
         </div>
       </div>

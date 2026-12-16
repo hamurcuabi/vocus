@@ -1,4 +1,5 @@
 import { getGeminiKey } from './app-settings';
+import { t } from './i18n';
 import fs from 'fs';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
@@ -660,6 +661,14 @@ Karakterin:
 - Küresel ölçekte çalışan, sınırsız ve modern özellikleri takdir edersin.`
   }
 ];
+
+/** The starting cast is stored in Turkish; this gives it in the interface language. Texts of other characters stay as written. */
+export function localizePersona(persona: CustomerPersona): CustomerPersona {
+  const translate = (value: unknown): unknown =>
+    typeof value === 'string' ? t(value) : Array.isArray(value) ? value.map(translate)
+      : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === 'gender' ? v : translate(v)])) : value;
+  return { ...(translate(persona) as CustomerPersona), id: persona.id, systemPrompt: persona.systemPrompt };
+}
 
 export function getProjectPersonasPath(projectId: string): string {
   ensureDirs();

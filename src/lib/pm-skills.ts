@@ -1,7 +1,7 @@
-import { getGeminiKey } from './app-settings';
 import { geminiGenerate } from './gemini';
 import { AnalyzedReview, AIProvider } from './types';
 import { PM_PERSONAS, PMPersonaId, PMPersonaDef, DeepDiveResponse } from './pm-personas';
+import { t } from './i18n';
 
 export { PM_PERSONAS };
 export type { PMPersonaId, PMPersonaDef, DeepDiveResponse };
@@ -13,7 +13,7 @@ export async function executePMDeepDive(
 ): Promise<DeepDiveResponse> {
   const persona = PM_PERSONAS[personaId] || PM_PERSONAS.lead_pm;
   const originalText = review.original_text || review.summary;
-  const opp = review.pm_insight?.feature_opportunity || review.summary || 'Özellik iyileştirmesi';
+  const opp = review.pm_insight?.feature_opportunity || review.summary || t('Özellik iyileştirmesi');
 
   const prompt = `${persona.systemPrompt}
 
@@ -37,59 +37,24 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   "priorityRating": "CRITICAL_P0" | "HIGH_P1" | "MEDIUM_P2" | "LOW_P3"
 }`;
 
-  const provider = config?.provider || 'gemini';
-  const apiKey = config?.apiKey || getGeminiKey();
+  const response = await geminiGenerate({
+    apiKey: config?.apiKey,
+    label: 'PM Skills',
+    model: config?.model,
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    config: { responseMimeType: 'application/json' }
+  });
+  const parsed = JSON.parse(response.text);
+  if (!parsed.analysisMarkdown) throw new Error(t('AI şu an yoğun, değerlendirme hazırlanamadı. Biraz sonra yeniden deneyin.'));
 
-  if (apiKey) {
-    try {
-      const model = config?.model || 'gemini-2.5-flash';
-      const response = await geminiGenerate({
-        apiKey,
-        label: 'PM Skills',
-        model,
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        config: { responseMimeType: 'application/json' }
-      });
-
-      const parsed = JSON.parse(response.text || '{}');
-      if (parsed.analysisMarkdown) {
-        return {
-          personaId: persona.id,
-          personaName: persona.name,
-          personaTitle: persona.title,
-          personaAvatar: persona.avatar,
-          featureTitle: parsed.featureTitle || opp,
-          analysisMarkdown: parsed.analysisMarkdown,
-          keyActionItems: parsed.keyActionItems || ['Detaylı analiz dokümanı hazırlandı.'],
-          priorityRating: parsed.priorityRating || (review.urgency_score >= 4 ? 'HIGH_P1' : 'MEDIUM_P2')
-        };
-      }
-    } catch (err: any) {
-      console.warn('[PM Deep Dive] Gemini API Error, using heuristic synthesis:', err.message);
-    }
-  }
-
-  // Fallback intelligent offline synthesis
   return {
     personaId: persona.id,
     personaName: persona.name,
-    personaTitle: persona.title,
+    personaTitle: t(persona.title),
     personaAvatar: persona.avatar,
-    featureTitle: opp,
-    analysisMarkdown: `### ${persona.title} Gözünden Stratejik Değerlendirme
-
-**1. Temel Odak ve Fırsat:**
-Kullanıcının ilettiği *" ${originalText.slice(0, 80)}... "* geri bildirimi incelendiğinde, bu durumun çözümü için **${opp}** geliştirmesi kritik bir kaldıraç noktasıdır.
-
-**2. ${persona.name} Tavsiyesi:**
-- Kullanıcı sürtünmesini azaltmak için sonraki sprint planlamasına dahil edilmeli.
-- İlgili analitik event'leri tanımlanarak retention üzerindeki etkisi takip edilmeli.
-- Mobil platform kısıtlamaları ve mağaza kuralları doğrulanarak MVP kapsamı dar tutulmalı.`,
-    keyActionItems: [
-      `User story ve MVP sınırlarını netleştir.`,
-      `Benzer kullanıcı yorumlarını bu küme ile ilişkilendir.`,
-      `Tasarım ve backend ekipleriyle fizibilite oturumu yap.`
-    ],
-    priorityRating: review.urgency_score >= 4 ? 'HIGH_P1' : 'MEDIUM_P2'
+    featureTitle: parsed.featureTitle || opp,
+    analysisMarkdown: parsed.analysisMarkdown,
+    keyActionItems: Array.isArray(parsed.keyActionItems) ? parsed.keyActionItems : [],
+    priorityRating: parsed.priorityRating || (review.urgency_score >= 4 ? 'HIGH_P1' : 'MEDIUM_P2')
   };
 }

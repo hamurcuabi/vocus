@@ -1,6 +1,7 @@
 import { after, NextResponse } from 'next/server';
 import { getBrandVoice } from '@/lib/brand-voice';
 import { getProjectById, recordProjectFeedback, readProjectFeedbackLogs } from '@/lib/storage';
+import { t } from '@/lib/i18n';
 
 export async function GET(
   req: Request,
@@ -10,7 +11,7 @@ export async function GET(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const logs = readProjectFeedbackLogs(id);
@@ -28,14 +29,14 @@ export async function POST(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const body = await req.json();
     const { feedback_type, review_id, original_value, corrected_value, user_review_text, user_rating } = body;
 
     if (!feedback_type || !review_id) {
-      return NextResponse.json({ error: 'Eksik bilgi gönderildi.' }, { status: 400 });
+      return NextResponse.json({ error: t('Eksik bilgi gönderildi.') }, { status: 400 });
     }
 
     const savedLog = recordProjectFeedback({

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { saveSimulation } from '@/lib/lab-history';
 import { runFocusGroupSimulation } from '@/lib/simulation-engine';
+import { t } from '@/lib/i18n';
 
 export async function POST(
   request: NextRequest,
@@ -13,7 +14,7 @@ export async function POST(
 
     if (!proposalTitle || !proposalDetails) {
       return NextResponse.json(
-        { success: false, error: 'Öneri başlığı ve detayları zorunludur.' },
+        { success: false, error: t('Öneri başlığı ve detayları zorunludur.') },
         { status: 400 }
       );
     }
@@ -46,7 +47,7 @@ export async function POST(
   } catch (error: any) {
     console.error('[API Simulator POST] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Simülasyon çalıştırılamadı' },
+      { success: false, error: error.message || t('Simülasyon çalıştırılamadı') },
       { status: 500 }
     );
   }

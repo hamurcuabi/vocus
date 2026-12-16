@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readProjectPersonas } from '@/lib/customer-personas';
+import { localizePersona, readProjectPersonas } from '@/lib/customer-personas';
 import { parseTopic } from '@/lib/chat-topic';
 import { saveChatTurn } from '@/lib/lab-history';
 import { chatWithCustomerPersona } from '@/lib/simulation-engine';
+import { t } from '@/lib/i18n';
 
 export async function POST(
   request: NextRequest,
@@ -15,17 +16,17 @@ export async function POST(
 
     if (!message) {
       return NextResponse.json(
-        { success: false, error: 'Mesaj metni zorunludur.' },
+        { success: false, error: t('Mesaj metni zorunludur.') },
         { status: 400 }
       );
     }
 
-    const personas = readProjectPersonas(id);
+    const personas = readProjectPersonas(id).map(localizePersona);
     const persona = personas.find(p => p.id === personaId);
 
     if (!persona) {
       return NextResponse.json(
-        { success: false, error: 'Karakter bulunamadı.' },
+        { success: false, error: t('Karakter bulunamadı.') },
         { status: 404 }
       );
     }
@@ -50,7 +51,7 @@ export async function POST(
   } catch (error: any) {
     console.error('[API Persona Chat POST] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Cevap alınamadı.' },
+      { success: false, error: error.message || t('Cevap alınamadı.') },
       { status: 500 }
     );
   }

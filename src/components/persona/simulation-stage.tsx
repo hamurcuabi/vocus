@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CustomerPersona } from '@/lib/customer-personas';
 import { getPersonaProfile } from '@/lib/persona-profile';
 import { PersonaFigure, type PersonaMood } from './persona-figure';
+import { t } from '@/lib/i18n';
 
 const TURN_MS = 2800;
 
@@ -11,12 +12,12 @@ const TURN_MS = 2800;
 function thoughtsOf(persona: CustomerPersona): { text: string; mood: PersonaMood }[] {
   const p = getPersonaProfile(persona);
   const s = persona.sensitivities;
-  const list: { text: string; mood: PersonaMood }[] = [{ text: 'Bir okuyayım bakalım, bu benim için ne değiştiriyor?', mood: 'thinking' }];
-  if (s.feesAndPricing === 'HIGH') list.push({ text: 'Bunun bana bir maliyeti olacak mı?', mood: 'thinking' });
-  if (s.uiFriction === 'HIGH') list.push({ text: 'Umarım kullanması kolaydır, uğraşmak istemiyorum.', mood: 'neutral' });
-  if (s.supportAccessibility === 'HIGH') list.push({ text: 'Sorun çıkarsa kime ulaşacağım?', mood: 'thinking' });
-  if (s.speedAndUptime === 'HIGH') list.push({ text: 'Hızlı çalışacaksa konuşuruz.', mood: 'neutral' });
-  if (p.goal) list.push({ text: `Aklımdaki şey belli: ${p.goal.charAt(0).toLocaleLowerCase('tr')}${p.goal.slice(1)}. Buna yarar mı?`, mood: 'happy' });
+  const list: { text: string; mood: PersonaMood }[] = [{ text: t('Bir okuyayım bakalım, bu benim için ne değiştiriyor?'), mood: 'thinking' }];
+  if (s.feesAndPricing === 'HIGH') list.push({ text: t('Bunun bana bir maliyeti olacak mı?'), mood: 'thinking' });
+  if (s.uiFriction === 'HIGH') list.push({ text: t('Umarım kullanması kolaydır, uğraşmak istemiyorum.'), mood: 'neutral' });
+  if (s.supportAccessibility === 'HIGH') list.push({ text: t('Sorun çıkarsa kime ulaşacağım?'), mood: 'thinking' });
+  if (s.speedAndUptime === 'HIGH') list.push({ text: t('Hızlı çalışacaksa konuşuruz.'), mood: 'neutral' });
+  if (p.goal) list.push({ text: t('Aklımdaki şey belli: {0}{1}. Buna yarar mı?', p.goal.charAt(0).toLocaleLowerCase('tr'), p.goal.slice(1)), mood: 'happy' });
   if (p.motto) list.push({ text: p.motto, mood: 'neutral' });
   return list;
 }
@@ -58,10 +59,10 @@ export function SimulationStage({
     <section ref={ref} className="rounded-2xl border border-slate-800 bg-slate-900 overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-4">
         <div className="min-w-0" role="status">
-          <h2 className="text-base font-semibold text-white">{title ? `${personas.length} kişi fikrinizi değerlendiriyor` : 'Fikriniz okunuyor'}</h2>
-          <p className="text-sm text-slate-400 mt-0.5">{title ?? 'Yazdıklarınız toparlanıyor, ardından gruba sunulacak.'}</p>
+          <h2 className="text-base font-semibold text-white">{title ? t('{0} kişi fikrinizi değerlendiriyor', personas.length) : t('Fikriniz okunuyor')}</h2>
+          <p className="text-sm text-slate-400 mt-0.5">{title ?? t('Yazdıklarınız toparlanıyor, ardından gruba sunulacak.')}</p>
         </div>
-        <span className="text-sm text-slate-500 tabular-nums shrink-0">{Math.floor(elapsed / 1000)} sn</span>
+        <span className="text-sm text-slate-500 tabular-nums shrink-0">{Math.floor(elapsed / 1000)} {t('sn')}</span>
       </div>
 
       <div className="grid sm:grid-cols-[13rem_1fr] gap-5 p-5 items-center">
@@ -77,7 +78,7 @@ export function SimulationStage({
         <div key={turn} className="min-w-0 animate-fade-in-up" aria-hidden="true">
           <div className="text-lg font-semibold text-white">{active.name}</div>
           <div className="text-sm text-slate-400">
-            {active.age} yaş · {active.occupation}
+            {t('{0} yaş ·', active.age)} {active.occupation}
           </div>
           <div className="mt-3 inline-block max-w-md rounded-2xl rounded-tl-sm bg-slate-800 border border-slate-700 px-4 py-3 text-base text-slate-100 leading-relaxed">
             {thought.text}

@@ -2,13 +2,14 @@ import React from 'react';
 import type { CompetitorFeature, FeatureDecision, FeatureKind } from '@/lib/competitors';
 import type { SavedSimulation } from '@/lib/lab-history';
 import { formatDate } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 /** Why the idea is on the list, in words a manager can read without seeing the screen. */
 const SOURCE: Record<FeatureKind, (f: CompetitorFeature) => string> = {
-  offered: () => 'Rakibin mağaza sayfasında tanıtılıyor',
-  wanted: (f) => `Rakibin ${f.evidence.length} kullanıcı yorumunda isteniyor`,
-  loved: (f) => `Rakibin ${f.evidence.length} kullanıcı yorumunda övülüyor`,
-  broken: (f) => `Rakipte kötü çalışıyor: ${f.evidence.length} şikayet`,
+  offered: () => t('Rakibin mağaza sayfasında tanıtılıyor'),
+  wanted: (f) => t('Rakibin {0} kullanıcı yorumunda isteniyor', f.evidence.length),
+  loved: (f) => t('Rakibin {0} kullanıcı yorumunda övülüyor', f.evidence.length),
+  broken: (f) => t('Rakipte kötü çalışıyor: {0} şikayet', f.evidence.length),
 };
 
 /** Latest Müşteri Lab run of exactly this idea. */
@@ -20,9 +21,9 @@ export function IdeaReport({ projectName, ideas, simulations }: { projectName: s
   return (
     <div className="hidden print:block text-slate-100">
       <header className="border-b-2 border-slate-700 pb-3">
-        <h1 className="text-2xl font-bold text-white">{projectName}: özellik fikirleri</h1>
+        <h1 className="text-2xl font-bold text-white">{projectName}{t(': özellik fikirleri')}</h1>
         <p className="text-sm text-slate-400 mt-1">
-          {ideas.length} fikir · Kaynak: {apps.join(', ')} · {formatDate(new Date().toISOString())}
+          {t('{0} fikir · Kaynak:', ideas.length)} {apps.join(', ')} · {formatDate(new Date().toISOString())}
         </p>
       </header>
 
@@ -30,10 +31,10 @@ export function IdeaReport({ projectName, ideas, simulations }: { projectName: s
         <thead>
           <tr className="text-left text-slate-400">
             <th className="font-medium py-1.5 pr-3 w-6" />
-            <th className="font-medium py-1.5 pr-3">Fikir</th>
-            <th className="font-medium py-1.5 pr-3">Nereden çıktı</th>
-            <th className="font-medium py-1.5 pr-3">Kendi yorumlarımız</th>
-            <th className="font-medium py-1.5">Müşteri Lab</th>
+            <th className="font-medium py-1.5 pr-3">{t('Fikir')}</th>
+            <th className="font-medium py-1.5 pr-3">{t('Nereden çıktı')}</th>
+            <th className="font-medium py-1.5 pr-3">{t('Kendi yorumlarımız')}</th>
+            <th className="font-medium py-1.5">{t('Müşteri Lab')}</th>
           </tr>
         </thead>
         <tbody>
@@ -44,8 +45,8 @@ export function IdeaReport({ projectName, ideas, simulations }: { projectName: s
                 <td className="py-1.5 pr-3 text-slate-400">{i + 1}</td>
                 <td className="py-1.5 pr-3 font-medium">{d.feature.name}</td>
                 <td className="py-1.5 pr-3 text-slate-300">{[...new Set(d.feature.evidence.map((e) => e.app))].join(', ')}</td>
-                <td className="py-1.5 pr-3 text-slate-300">{d.feature.ownDemand ? `${d.feature.ownDemand.length} yorumda geçiyor` : '—'}</td>
-                <td className="py-1.5">{lab ? `%${lab.report.acceptanceRatePct} kabul` : 'Denenmedi'}</td>
+                <td className="py-1.5 pr-3 text-slate-300">{d.feature.ownDemand ? t('{0} yorumda geçiyor', d.feature.ownDemand.length) : '—'}</td>
+                <td className="py-1.5">{lab ? t('%{0} kabul', lab.report.acceptanceRatePct) : t('Denenmedi')}</td>
               </tr>
             );
           })}
@@ -64,28 +65,28 @@ export function IdeaReport({ projectName, ideas, simulations }: { projectName: s
             <p className="text-sm text-slate-400 mt-2">{SOURCE[feature.kind](feature)}.</p>
             {feature.evidence.slice(0, 3).map((e, n) => (
               <p key={n} className="text-sm text-slate-300 mt-1.5 pl-3 border-l-2 border-slate-700">
-                “{e.text}” <span className="text-slate-500">({e.app}{e.rating ? `, ${e.rating}★` : ', mağaza sayfası'})</span>
+                “{e.text}” <span className="text-slate-500">({e.app}{e.rating ? `, ${e.rating}★` : t(', mağaza sayfası')})</span>
               </p>
             ))}
             {feature.ownDemand?.[0] && (
               <p className="text-sm text-slate-300 mt-2">
-                <strong>Kendi kullanıcılarımız da söylüyor ({feature.ownDemand.length} yorum):</strong> “{feature.ownDemand[0].text}”
+                <strong>{t('Kendi kullanıcılarımız da söylüyor (')}{t('{0} yorum):', feature.ownDemand.length)}</strong> “{feature.ownDemand[0].text}”
               </p>
             )}
             {lab && (
               <p className="text-sm mt-2">
-                <strong>Müşteri Lab (AI tahmini):</strong> {lab.report.personaResults.length} sanal müşteride %{lab.report.acceptanceRatePct} kabul. {lab.report.executiveSummary}
+                <strong>{t('Müşteri Lab (AI tahmini):')}</strong> {t('{0} sanal müşteride %{1} kabul.', lab.report.personaResults.length, lab.report.acceptanceRatePct)} {lab.report.executiveSummary}
               </p>
             )}
             {d.note.trim() && (
               <p className="text-sm mt-2 whitespace-pre-line">
-                <strong>Not:</strong> {d.note.trim()}
+                <strong>{t('Not:')}</strong> {d.note.trim()}
               </p>
             )}
           </section>
         );
       })}
-      <p className="text-xs text-slate-500 mt-5">Özellikler rakiplerin herkese açık mağaza sayfaları ve yorumlarından AI ile çıkarıldı. Alıntılar kaynağından aynen alındı.</p>
+      <p className="text-xs text-slate-500 mt-5">{t('Özellikler rakiplerin herkese açık mağaza sayfaları ve yorumlarından AI ile çıkarıldı. Alıntılar kaynağından aynen alındı.')}</p>
     </div>
   );
 }

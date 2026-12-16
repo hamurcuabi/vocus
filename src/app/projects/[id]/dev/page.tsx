@@ -18,6 +18,7 @@ import {
 import { VersionRatingChart } from '@/components/version-rating-chart';
 import { formatFeatureSet } from '@/lib/utils';
 import { isKnownVersion, urgencyLabel } from '@/lib/review-labels';
+import { t } from '@/lib/i18n';
 
 export default function ProjectDevWorkspacePage() {
   const params = useParams();
@@ -132,9 +133,9 @@ export default function ProjectDevWorkspacePage() {
     reviews.forEach(r => {
       const rawComp = r.dev_insight?.suspected_component;
       const feature = formatFeatureSet(rawComp);
-      if (!feature || feature === 'Genel Deneyim & Arayüz' && (!r.dev_insight?.reproduction_hint || r.dev_insight.reproduction_hint === 'None')) return;
+      if (!feature || feature === formatFeatureSet() && !r.dev_insight?.reproduction_hint) return;
       if (!compMap[feature]) {
-        compMap[feature] = { count: 0, maxUrgency: 1, sampleHint: r.dev_insight?.reproduction_hint || 'Kullanıcı geri bildirimi' };
+        compMap[feature] = { count: 0, maxUrgency: 1, sampleHint: r.dev_insight?.reproduction_hint || t('Kullanıcı geri bildirimi') };
       }
       compMap[feature].count++;
       if (r.urgency_score > compMap[feature].maxUrgency) {
@@ -152,7 +153,7 @@ export default function ProjectDevWorkspacePage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
         <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-xs uppercase tracking-widest text-slate-400 font-mono">Yükleniyor...</p>
+        <p className="text-xs uppercase tracking-widest text-slate-400 font-mono">{t('Yükleniyor...')}</p>
       </div>
     );
   }
@@ -160,8 +161,8 @@ export default function ProjectDevWorkspacePage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Sürümler"
-        description="Her sürümün puanı, hata ve çökme sayısı, en çok sorun çıkaran modüller."
+        title={t('Sürümler')}
+        description={t('Her sürümün puanı, hata ve çökme sayısı, en çok sorun çıkaran modüller.')}
       />
 
       {/* Version Rating Trend Chart */}
@@ -172,7 +173,7 @@ export default function ProjectDevWorkspacePage() {
         <div className="flex items-center gap-2">
           <Cpu className="w-4 h-4 text-rose-400" />
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300">
-            Sorunların modüllere dağılımı
+            {t('Sorunların modüllere dağılımı')}
           </h2>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -181,14 +182,14 @@ export default function ProjectDevWorkspacePage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-sm text-slate-100">{comp}</h3>
-                  <div className="text-xs text-slate-400 mt-1">{info.count} yorumda geçiyor</div>
+                  <div className="text-xs text-slate-400 mt-1">{t('{0} yorumda geçiyor', info.count)}</div>
                 </div>
                 <Badge variant={info.maxUrgency >= 4 ? 'destructive' : 'warning'}>
-                  En yüksek aciliyet: {urgencyLabel(info.maxUrgency)}
+                  {t('En yüksek aciliyet:')} {urgencyLabel(info.maxUrgency)}
                 </Badge>
               </div>
               <p className="text-xs text-slate-300 mt-3.5 bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 leading-relaxed">
-                <strong className="text-slate-400">Nasıl tetikleniyor:</strong> {info.sampleHint}
+                <strong className="text-slate-400">{t('Nasıl tetikleniyor:')}</strong> {info.sampleHint}
               </p>
             </Card>
           ))}
@@ -198,16 +199,16 @@ export default function ProjectDevWorkspacePage() {
       {/* Individual bug reports live in the inbox: link there instead of repeating the cards. */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-100">Hata ve çökme bildiren yorumlar</h2>
+          <h2 className="text-base font-semibold text-slate-100">{t('Hata ve çökme bildiren yorumlar')}</h2>
           <p className="text-sm text-slate-400 mt-0.5">
-            {techReviews.length} yorum teknik bir sorun bildiriyor. Tek tek incelemek ve cevaplamak için Yorumlar sayfasını kullanın.
+            {t('{0} yorum teknik bir sorun bildiriyor. Tek tek incelemek ve cevaplamak için Yorumlar sayfasını kullanın.', techReviews.length)}
           </p>
         </div>
         <Link
           href={`/projects/${projectId}?view=bugs`}
           className="shrink-0 inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700"
         >
-          Yorumlarda aç →
+          {t('Yorumlarda aç →')}
         </Link>
       </div>
     </div>

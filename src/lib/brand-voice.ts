@@ -4,6 +4,7 @@ import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { geminiGenerate, hasGeminiKey } from './gemini';
 import { getProjectById, readProjectFeedbackLogs, readProjectReviews } from './storage';
+import { t } from './i18n';
 
 /**
  * The brand's reply style, learned from replies that really went out: store replies that came in
@@ -145,7 +146,7 @@ JSON olarak yanıt ver:
     toPraise: list(parsed.toPraise, 3),
     ...countFacts(texts),
   };
-  if (!voice.summary) throw new Error('Marka dili özeti boş geldi.');
+  if (!voice.summary) throw new Error(t('Marka dili özeti boş geldi.'));
   fs.writeFileSync(voicePath(projectId), JSON.stringify(voice, null, 2), 'utf-8');
   return voice;
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { redactProject } from '@/lib/secrets';
 import { getProjects, createProject } from '@/lib/storage';
 import { fetchAppIcon } from '@/lib/scraper';
+import { t } from '@/lib/i18n';
 
 export async function GET() {
   const projects = getProjects();
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     if (!body.name || !body.id) {
-      return NextResponse.json({ error: 'Uygulama seçilmedi.' }, { status: 400 });
+      return NextResponse.json({ error: t('Uygulama seçilmedi.') }, { status: 400 });
     }
 
     const projects = getProjects();
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
       (p) => (body.iosAppId && p.iosAppId === body.iosAppId) || (body.androidPackageName && p.androidPackageName === body.androidPackageName)
     );
     if (duplicate) {
-      return NextResponse.json({ error: `Bu uygulama zaten ekli: ${duplicate.name}` }, { status: 409 });
+      return NextResponse.json({ error: t('Bu uygulama zaten ekli: {0}', duplicate.name) }, { status: 409 });
     }
     // Two different apps can share a name; they must never share an id, because reviews are stored under it.
     const baseId = String(body.id).toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'app';

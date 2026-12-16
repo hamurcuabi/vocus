@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAppContext } from '@/lib/store-listing';
 import { getProjectById, readProjectReviews } from '@/lib/storage';
 import { executePMDeepDive, PM_PERSONAS, PMPersonaId } from '@/lib/pm-skills';
+import { t } from '@/lib/i18n';
 
 export async function GET(
   req: Request,
@@ -28,7 +29,7 @@ export async function POST(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -41,7 +42,7 @@ export async function POST(
     }
 
     if (!targetReview) {
-      return NextResponse.json({ error: 'Yorum bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Yorum bulunamadı.') }, { status: 404 });
     }
 
     const result = await executePMDeepDive(targetReview, persona_id as PMPersonaId, {

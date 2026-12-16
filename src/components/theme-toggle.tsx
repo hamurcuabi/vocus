@@ -2,16 +2,10 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { Moon, Sun } from 'lucide-react';
+import { t } from '@/lib/i18n';
+import { setThemeChoice } from '@/lib/theme';
 
 type Theme = 'dark' | 'light';
-
-const STORAGE_KEY = 'vocus-theme';
-
-function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  root.classList.toggle('light', theme === 'light');
-  root.classList.toggle('dark', theme === 'dark');
-}
 
 // The theme lives on <html class>; subscribe to it so every toggle (and the init script) is reflected.
 function subscribe(onChange: () => void) {
@@ -26,18 +20,10 @@ const getServerSnapshot = (): Theme | null => null;
 export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme | null>(subscribe, getSnapshot, getServerSnapshot);
 
-  const toggle = () => {
-    const next: Theme = theme === 'light' ? 'dark' : 'light';
-    applyTheme(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Storage unavailable (private mode): the theme still applies for this page view.
-    }
-  };
+  const toggle = () => setThemeChoice(theme === 'light' ? 'dark' : 'light');
 
   const isLight = theme === 'light';
-  const label = isLight ? 'Koyu temaya geç' : 'Açık temaya geç';
+  const label = isLight ? t('Koyu temaya geç') : t('Açık temaya geç');
 
   return (
     <button

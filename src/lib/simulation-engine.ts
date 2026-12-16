@@ -1,11 +1,12 @@
 import { getGeminiKey } from './app-settings';
-import { geminiGenerate, NO_KEY_MESSAGE } from './gemini';
-import { CustomerPersona, readProjectPersonas } from './customer-personas';
+import { geminiGenerate, noKeyMessage } from './gemini';
+import { CustomerPersona, localizePersona, readProjectPersonas } from './customer-personas';
 import { topicBrief, type ChatTopic } from './chat-topic';
 import { profileBrief } from './persona-profile';
 import { getProjectById } from './storage';
 import { getAppContext } from './store-listing';
 import { ProjectSettings } from './types';
+import { t } from './i18n';
 
 export interface PersonaSimulationResult {
   personaId: string;
@@ -61,13 +62,13 @@ export async function runFocusGroupSimulation(
     updatedAt: ''
   };
 
-  const allPersonas = readProjectPersonas(projectId);
+  const allPersonas = readProjectPersonas(projectId).map(localizePersona);
   const personas = selectedPersonaIds && selectedPersonaIds.length > 0
     ? allPersonas.filter(p => selectedPersonaIds.includes(p.id))
     : allPersonas;
 
   const apiKey = project.aiApiKey || getGeminiKey();
-  if (!apiKey) throw new Error(NO_KEY_MESSAGE);
+  if (!apiKey) throw new Error(noKeyMessage());
 
   if (apiKey) {
     try {
@@ -78,7 +79,7 @@ export async function runFocusGroupSimulation(
 Aşağıda yer alan ${project.name} mobil uygulamasına eklenecek yeni ürün özelliği / politika değişikliğini ${personas.length} farklı müşteri personasına sunarak bir SANAL ODAK GRUP SİMÜLASYONU (Customer Digital Twins Simulation) gerçekleştireceksin.
 
 ŞİRKET / PROJE:
-${project.name} (${project.description || 'Fintech & Dijital Bankacılık'})
+${project.name} (${project.description || 'mobil uygulama'})
 ${appContext}
 
 ÖNERİLEN YENİ ÖZELLİK / DEĞİŞİKLİK:
@@ -155,11 +156,11 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
             segmentTitle: p.segmentTitle,
             sentimentScore: Number(match.sentimentScore) || (match.verdict === 'HIGH_CHURN_RISK' ? 1 : 3),
             verdict: match.verdict || (match.sentimentScore <= 1 ? 'HIGH_CHURN_RISK' : match.sentimentScore >= 4 ? 'POSITIVE' : 'NEUTRAL'),
-            reactionQuote: match.reactionQuote || `Bu değişiklik benim kullanım alışkanlıklarımı zorlaştırabilir.`,
-            pros: Array.isArray(match.pros) ? match.pros : ['Hizmet kapsamının genişlemesi'],
-            cons: Array.isArray(match.cons) ? match.cons : ['Mevcut akışın değişmesi'],
+            reactionQuote: match.reactionQuote || '',
+            pros: Array.isArray(match.pros) ? match.pros : [],
+            cons: Array.isArray(match.cons) ? match.cons : [],
             churnProbabilityPct: Number(match.churnProbabilityPct) || 25,
-            conditionalDemand: match.conditionalDemand || 'Mevcut hakların korunması şartıyla kabul edilebilir.'
+            conditionalDemand: match.conditionalDemand || ''
           };
         });
 
@@ -175,11 +176,11 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
           projectedRatingDelta: Number(parsed.projectedRatingDelta) || Number((avgScore - 3.5).toFixed(1)),
           acceptanceRatePct: Number(parsed.acceptanceRatePct) || avgAcceptance,
           churnRiskLevel: parsed.churnRiskLevel || (avgScore < 2.5 ? 'CRITICAL' : avgScore < 3.2 ? 'HIGH' : 'LOW'),
-          highestRiskSegment: parsed.highestRiskSegment || enrichedPersonaResults.sort((a, b) => b.churnProbabilityPct - a.churnProbabilityPct)[0]?.segmentTitle || 'Ticari ve Reaktif Kullanıcılar',
-          executiveSummary: parsed.executiveSummary || 'Simülasyon tamamlandı.',
+          highestRiskSegment: parsed.highestRiskSegment || enrichedPersonaResults.sort((a, b) => b.churnProbabilityPct - a.churnProbabilityPct)[0]?.segmentTitle || '',
+          executiveSummary: parsed.executiveSummary || '',
           personaResults: enrichedPersonaResults,
-          unintendedConsequences: parsed.unintendedConsequences || ['Kullanıcılar alternatif fintech uygulamalarını araştırmaya başlayabilir.'],
-          pmActionableAdvice: parsed.pmActionableAdvice || ['Özelliği kademeli olarak açın ve kullanıcılara ön bilgilendirme yapın.'],
+          unintendedConsequences: parsed.unintendedConsequences || [],
+          pmActionableAdvice: parsed.pmActionableAdvice || [],
           simulatedAt: new Date().toISOString(),
           isAiGenerated: true
         };
@@ -190,7 +191,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
   }
 
   // No rule-based stand-in: it would put made-up reactions in the personas' mouths.
-  throw new Error('AI şu an çok yoğun, kimseye sorulamadı. Bir iki dakika sonra yeniden deneyin.');
+  throw new Error(t('AI şu an çok yoğun, kimseye sorulamadı. Bir iki dakika sonra yeniden deneyin.'));
 }
 
 /**

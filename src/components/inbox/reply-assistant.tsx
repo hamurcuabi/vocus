@@ -5,15 +5,16 @@ import { ArrowRight, Check, Copy, Loader2, Sparkles } from 'lucide-react';
 import type { AnalyzedReview } from '@/lib/types';
 import { useToast } from '../toast-provider';
 import { errorMessage } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 type Tone = 'brand' | 'empathetic' | 'professional' | 'technical' | 'concise';
 
 const TONES: { id: Tone; label: string }[] = [
-  { id: 'brand', label: 'Marka dilimiz' },
-  { id: 'empathetic', label: 'Empatik' },
-  { id: 'professional', label: 'Profesyonel' },
-  { id: 'technical', label: 'Teknik' },
-  { id: 'concise', label: 'Kısa' },
+  { id: 'brand', get label() { return t('Marka dilimiz'); } },
+  { id: 'empathetic', get label() { return t('Empatik'); } },
+  { id: 'professional', get label() { return t('Profesyonel'); } },
+  { id: 'technical', get label() { return t('Teknik'); } },
+  { id: 'concise', get label() { return t('Kısa'); } },
 ];
 
 interface GeneratedReply {
@@ -56,10 +57,10 @@ export function ReplyAssistant({
         setGenerated(data.reply);
         setText(data.reply.replyText);
       } else {
-        showError('Cevap üretilemedi', data.error || 'AI cevap oluştururken bir sorun oluştu.');
+        showError(t('Cevap üretilemedi'), data.error || t('AI cevap oluştururken bir sorun oluştu.'));
       }
     } catch (err) {
-      showError('Bağlantı hatası', errorMessage(err));
+      showError(t('Bağlantı hatası'), errorMessage(err));
     } finally {
       setIsGenerating(false);
     }
@@ -89,7 +90,7 @@ export function ReplyAssistant({
     if (!text) return;
     navigator.clipboard.writeText(text);
     setCopied(true);
-    showInfo('Kopyalandı', 'Cevap panoya kopyalandı.');
+    showInfo(t('Kopyalandı'), t('Cevap panoya kopyalandı.'));
     logFeedback(text);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -106,14 +107,14 @@ export function ReplyAssistant({
       const data = await res.json();
       if (res.ok && data.success) {
         await navigator.clipboard.writeText(text).catch(() => {});
-        showSuccess('Cevaplandı olarak işaretlendi', 'Cevap panoya kopyalandı. Mağazada görünmesi için App Store Connect veya Play Console’a yapıştırın.');
+        showSuccess(t('Cevaplandı olarak işaretlendi'), t('Cevap panoya kopyalandı. Mağazada görünmesi için App Store Connect veya Play Console’a yapıştırın.'));
         logFeedback(text);
         onPublished?.();
       } else {
-        showError('Kaydedilemedi', data.error || 'Cevap kaydedilemedi.');
+        showError(t('Kaydedilemedi'), data.error || t('Cevap kaydedilemedi.'));
       }
     } catch (err) {
-      showError('Kaydedilemedi', errorMessage(err));
+      showError(t('Kaydedilemedi'), errorMessage(err));
     } finally {
       setIsPublishing(false);
     }
@@ -121,8 +122,8 @@ export function ReplyAssistant({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-1.5 flex-wrap" role="radiogroup" aria-label="Cevap tonu">
-        <span className="text-xs text-slate-500 mr-1">Ton</span>
+      <div className="flex items-center gap-1.5 flex-wrap" role="radiogroup" aria-label={t('Cevap tonu')}>
+        <span className="text-xs text-slate-500 mr-1">{t('Ton')}</span>
         {TONES.map((t) => (
           <button
             key={t.id}
@@ -144,7 +145,7 @@ export function ReplyAssistant({
       {isGenerating ? (
         <div className="py-6 flex items-center justify-center gap-2 text-sm text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-          Cevap hazırlanıyor…
+          {t('Cevap hazırlanıyor…')}
         </div>
       ) : !generated ? (
         <button
@@ -153,27 +154,27 @@ export function ReplyAssistant({
           className="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-2 transition-colors"
         >
           <Sparkles className="w-4 h-4" />
-          Cevap taslağı oluştur
+          {t('Cevap taslağı oluştur')}
         </button>
       ) : (
         <div className="space-y-2.5">
           {!!generated.fewShotExamplesCount && (
             <p className="text-xs text-slate-400">
-              Marka dilinize uyması için daha önce onaylanan {generated.fewShotExamplesCount} cevaptan örnek alındı.
+              {t('Marka dilinize uyması için daha önce onaylanan')} {t('{0} cevaptan örnek alındı.', generated.fewShotExamplesCount)}
             </p>
           )}
           <textarea
             rows={5}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            aria-label="Cevap taslağı"
+            aria-label={t('Cevap taslağı')}
             className="w-full bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500/40 resize-y"
           />
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-3 text-xs text-slate-500">
-              <span>{text.length} karakter</span>
+              <span>{t('{0} karakter', text.length)}</span>
               <button type="button" onClick={() => generate()} className="text-emerald-400 hover:text-emerald-300 font-medium">
-                Yeniden oluştur
+                {t('Yeniden oluştur')}
               </button>
             </div>
             <div className="flex items-center gap-2">
@@ -183,23 +184,23 @@ export function ReplyAssistant({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                {copied ? 'Kopyalandı' : 'Kopyala'}
+                {copied ? t('Kopyalandı') : t('Kopyala')}
               </button>
               <button
                 type="button"
                 onClick={publish}
                 disabled={isPublishing}
-                title="Cevabı kopyalar ve yorumu Çözüldü yapar. Mağazaya sizin yapıştırmanız gerekir."
+                title={t('Cevabı kopyalar ve yorumu Çözüldü yapar. Mağazaya sizin yapıştırmanız gerekir.')}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60"
               >
                 {isPublishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowRight className="w-3.5 h-3.5" />}
-                Kopyala ve cevaplandı yap
+                {t('Kopyala ve cevaplandı yap')}
               </button>
             </div>
           </div>
           {generated.adviceForDevsOrOps && (
             <p className="text-xs text-slate-400 border-l-2 border-slate-700 pl-3">
-              <span className="text-slate-300 font-medium">Ekibe not: </span>
+              <span className="text-slate-300 font-medium">{t('Ekibe not:')} </span>
               {generated.adviceForDevsOrOps}
             </p>
           )}

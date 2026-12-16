@@ -6,6 +6,7 @@ import { HelpCircle, Menu, Settings } from 'lucide-react';
 import { LogoAlt } from '../logo-alt';
 import { ThemeToggle } from '../theme-toggle';
 import { ProjectSwitcher } from './project-switcher';
+import { t } from '@/lib/i18n';
 
 export function TopBar({
   project,
@@ -21,7 +22,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenMenu}
-            aria-label="Menüyü aç"
+            aria-label={t('Menüyü aç')}
             className="md:hidden p-2 -ml-1 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/70"
           >
             <Menu className="w-5 h-5" />
@@ -31,7 +32,7 @@ export function TopBar({
         <Link
           href="/"
           className={`${project ? 'hidden sm:flex' : 'flex'} items-center shrink-0`}
-          aria-label="VoCus ana sayfa"
+          aria-label={t('VoCus ana sayfa')}
         >
           <LogoAlt className="h-8 w-auto" />
         </Link>
@@ -51,12 +52,12 @@ export function TopBar({
             className="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors"
           >
             <HelpCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Nasıl çalışır</span>
+            <span className="hidden sm:inline">{t('Nasıl çalışır')}</span>
           </Link>
           <Link
             href="/app-settings"
-            aria-label="Genel ayarlar"
-            title="Genel ayarlar"
+            aria-label={t('Genel ayarlar')}
+            title={t('Genel ayarlar')}
             className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors"
           >
             <Settings className="w-4 h-4" />

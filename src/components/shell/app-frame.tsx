@@ -8,6 +8,7 @@ import { LogoAlt } from '../logo-alt';
 import { TopBar } from './top-bar';
 import { ProjectSidebar } from './project-sidebar';
 import { parseProjectPath } from './project-nav';
+import { t } from '@/lib/i18n';
 
 /**
  * Page chrome. Inside a project: top bar + left rail (drawer on mobile).
@@ -45,22 +46,22 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Proje menüsü">
+        <div className="md:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t('Proje menüsü')}>
           <button
             type="button"
-            aria-label="Menüyü kapat"
+            aria-label={t('Menüyü kapat')}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setMenuOpen(false)}
           />
           <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-slate-950 border-r border-slate-800 shadow-2xl animate-fade-in-up flex flex-col">
             <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800/80">
-              <Link href="/" aria-label="VoCus ana sayfa" onClick={() => setMenuOpen(false)}>
+              <Link href="/" aria-label={t('VoCus ana sayfa')} onClick={() => setMenuOpen(false)}>
                 <LogoAlt className="h-8 w-auto" />
               </Link>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                aria-label="Menüyü kapat"
+                aria-label={t('Menüyü kapat')}
                 className="p-2 -mr-2 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800/70"
               >
                 <X className="w-5 h-5" />

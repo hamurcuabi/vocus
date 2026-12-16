@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 export type ToastType = 'error' | 'success' | 'warning' | 'info';
 
@@ -91,7 +92,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 export function useToast() {
   const context = useContext(ToastContext);
   if (!context) {
-    throw new Error('useToast yalnızca ToastProvider içinde kullanılabilir');
+    throw new Error('useToast works only inside ToastProvider');
   }
   return context;
 }
@@ -185,7 +186,7 @@ function ToastCard({
       <button
         onClick={onRemove}
         className="text-slate-400 hover:text-white transition-colors p-1 -mr-1 -mt-1 rounded-lg hover:bg-white/10 shrink-0 cursor-pointer"
-        aria-label="Kapat"
+        aria-label={t('Kapat')}
       >
         <X className="w-3.5 h-3.5" />
       </button>

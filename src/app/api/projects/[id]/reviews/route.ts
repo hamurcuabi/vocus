@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { redactProject } from '@/lib/secrets';
 import { getProjectById, readProjectReviews, saveProjectReviews } from '@/lib/storage';
 import { PipelineStats, PrimaryCategory, Sentiment, ReviewStatus } from '@/lib/types';
+import { t } from '@/lib/i18n';
 
 export async function GET(
   req: Request,
@@ -10,7 +11,7 @@ export async function GET(
   const { id } = await params;
   const project = getProjectById(id);
   if (!project) {
-    return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+    return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
   }
 
   const reviews = readProjectReviews(id);
@@ -90,7 +91,7 @@ export async function PATCH(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const body = await req.json();
@@ -106,7 +107,7 @@ export async function PATCH(
     const targetIdx = reviews.findIndex(r => r.review_id === review_id);
 
     if (targetIdx === -1) {
-      return NextResponse.json({ error: 'Yorum bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Yorum bulunamadı.') }, { status: 404 });
     }
 
     const review = reviews[targetIdx];
@@ -182,14 +183,14 @@ export async function DELETE(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     saveProjectReviews(id, []);
 
     return NextResponse.json({
       success: true,
-      message: 'Tüm yorumlar ve analiz verileri sıfırlandı.'
+      message: t('Tüm yorumlar ve analiz verileri sıfırlandı.')
     });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

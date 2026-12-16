@@ -3,15 +3,16 @@
 import React from 'react';
 import { Keyboard } from 'lucide-react';
 import { Popover } from './filter-menu';
+import { t } from '@/lib/i18n';
 
 const SHORTCUTS: { key: string; label: string }[] = [
-  { key: 'j', label: 'Sonraki yorum' },
-  { key: 'k', label: 'Önceki yorum' },
-  { key: 'e', label: 'Çözüldü olarak işaretle' },
-  { key: 'i', label: 'İncelendi olarak işaretle' },
-  { key: 'x', label: 'Yok say' },
-  { key: 'o', label: 'Yeniden aç' },
-  { key: '/', label: 'Yorumlarda ara' },
+  { key: 'j', get label() { return t('Sonraki yorum'); } },
+  { key: 'k', get label() { return t('Önceki yorum'); } },
+  { key: 'e', get label() { return t('Çözüldü olarak işaretle'); } },
+  { key: 'i', get label() { return t('İncelendi olarak işaretle'); } },
+  { key: 'x', get label() { return t('Yok say'); } },
+  { key: 'o', get label() { return t('Yeniden aç'); } },
+  { key: '/', get label() { return t('Yorumlarda ara'); } },
 ];
 
 /** Button that explains the inbox keyboard shortcuts on demand. */
@@ -27,7 +28,7 @@ export function ShortcutsHelp() {
           aria-expanded={open}
           className="inline-flex items-center gap-1.5 h-7 px-2 rounded-md text-xs text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
         >
-          <Keyboard className="w-3.5 h-3.5" /> Klavye kısayolları
+          <Keyboard className="w-3.5 h-3.5" /> {t('Klavye kısayolları')}
         </button>
       )}
     >
@@ -44,7 +45,7 @@ export function ShortcutsHelp() {
             ))}
           </ul>
           <p className="mt-2.5 pt-2 border-t border-slate-800 text-xs text-slate-500">
-            Durum kısayolları seçili yoruma hemen uygulanır.
+            {t('Durum kısayolları seçili yoruma hemen uygulanır.')}
           </p>
         </div>
       )}

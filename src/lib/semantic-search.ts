@@ -8,12 +8,12 @@ const STOP_WORDS = new Set([
 
 // Semantic Synonym clusters (e.g. login failures, crashes, slowness, card problems)
 const SEMANTIC_CLUSTERS: Record<string, string[]> = {
-  crash: ['çöküyor', 'kapanıyor', 'donuyor', 'açılmıyor', 'crash', 'freeze', 'yanıt vermiyor', 'hata veriyor', 'çöktü', 'atıyor'],
-  auth: ['giriş', 'şifre', 'sms', 'kod', 'oturum', 'login', 'doğrulama', 'parola', 'face id', 'parmak izi', 'biyometrik', 'hesap'],
-  payment: ['para', 'kart', 'bakiye', 'transfer', 'havale', 'eft', 'iban', 'yükleme', 'çekme', 'atm', 'pos', 'ödeme', 'ücret', 'kesinti'],
-  performance: ['yavaş', 'kasıyor', 'geç', 'donma', 'takılıyor', 'ısınma', 'şarj', 'pil', 'lag', 'slow', 'performans'],
-  design: ['tasarım', 'arayüz', 'ui', 'ux', 'renk', 'buton', 'yazı', 'font', 'karışık', 'kullanışsız', 'güncelleme'],
-  support: ['müşteri', 'hizmet', 'temsilci', 'cevap', 'yardım', 'destek', 'ulaşamıyorum', 'muhatap', 'ilgilenen']
+  crash: ['çöküyor', 'kapanıyor', 'donuyor', 'açılmıyor', 'crash', 'freeze', 'yanıt vermiyor', 'hata veriyor', 'çöktü', 'atıyor', 'crashes', 'closes', 'not opening'],
+  auth: ['giriş', 'şifre', 'sms', 'kod', 'oturum', 'login', 'doğrulama', 'parola', 'face id', 'parmak izi', 'biyometrik', 'hesap', 'password', 'verification', 'fingerprint', 'sign in', 'account'],
+  payment: ['para', 'kart', 'bakiye', 'transfer', 'havale', 'eft', 'iban', 'yükleme', 'çekme', 'atm', 'pos', 'ödeme', 'ücret', 'kesinti', 'money', 'card', 'balance', 'payment', 'fee', 'refund', 'charged'],
+  performance: ['yavaş', 'kasıyor', 'geç', 'donma', 'takılıyor', 'ısınma', 'şarj', 'pil', 'lag', 'slow', 'performans', 'loading', 'battery', 'performance', 'stuck'],
+  design: ['tasarım', 'arayüz', 'ui', 'ux', 'renk', 'buton', 'yazı', 'font', 'karışık', 'kullanışsız', 'güncelleme', 'design', 'interface', 'theme', 'button', 'layout', 'confusing', 'update'],
+  support: ['müşteri', 'hizmet', 'temsilci', 'cevap', 'yardım', 'destek', 'ulaşamıyorum', 'muhatap', 'ilgilenen', 'support', 'customer service', 'help', 'reply', 'answer']
 };
 
 export function tokenizeAndStem(text: string): string[] {

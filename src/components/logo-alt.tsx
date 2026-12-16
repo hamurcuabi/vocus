@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { t } from '@/lib/i18n';
 
 export function LogoAlt({ className }: { className?: string }) {
   // Unique gradient ids per instance: with fixed ids, a hidden copy of the logo (e.g. the top bar
@@ -90,7 +91,7 @@ export function LogoAlt({ className }: { className?: string }) {
         fill="#94A3B8"
         letterSpacing="2"
       >
-        MÜŞTERİNİN SESİ
+        {t('MÜŞTERİNİN SESİ')}
       </text>
     </svg>
   );

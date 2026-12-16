@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { t } from '@/lib/i18n';
 
 /** One heading pattern for every project page: the title matches the sidebar label. */
 export function PageHeader({
@@ -63,7 +64,7 @@ export function PageTabs({ tabs }: { tabs: PageTab[] }) {
 
 export function overviewTabs(projectId: string, active: 'summary' | 'reports'): PageTab[] {
   return [
-    { href: `/projects/${projectId}/summary`, label: 'Dönem özeti', active: active === 'summary' },
-    { href: `/projects/${projectId}/reports`, label: 'Aylık rapor', active: active === 'reports' },
+    { href: `/projects/${projectId}/summary`, label: t('Dönem özeti'), active: active === 'summary' },
+    { href: `/projects/${projectId}/reports`, label: t('Aylık rapor'), active: active === 'reports' },
   ];
 }

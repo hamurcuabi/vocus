@@ -3,6 +3,7 @@ import { getProjectById } from '@/lib/storage';
 import { sendWebhookAlert } from '@/lib/webhook';
 import { isMasked } from '@/lib/secrets';
 import { AnalyzedReview } from '@/lib/types';
+import { t } from '@/lib/i18n';
 
 export async function POST(
   req: Request,
@@ -12,7 +13,7 @@ export async function POST(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
 
     const body = await req.json().catch(() => ({}));
@@ -21,7 +22,7 @@ export async function POST(
     if (body.webhook && isMasked(testWebhook.url)) testWebhook.url = project.webhook?.url || '';
 
     if (!testWebhook?.url) {
-      return NextResponse.json({ error: 'Bildirim adresi girilmedi.' }, { status: 400 });
+      return NextResponse.json({ error: t('Bildirim adresi girilmedi.') }, { status: 400 });
     }
 
     // Retrieve real reviews from project database
@@ -37,7 +38,7 @@ export async function POST(
     if (reviewsToTest.length === 0) {
       return NextResponse.json({
         success: false,
-        error: 'Deneme için en az bir yorum gerekiyor. Önce yorumları çekin.'
+        error: t('Deneme için en az bir yorum gerekiyor. Önce yorumları çekin.')
       }, { status: 400 });
     }
 
@@ -51,9 +52,9 @@ export async function POST(
     });
 
     if (result.success) {
-      return NextResponse.json({ success: true, message: 'Deneme bildirimi gönderildi.' });
+      return NextResponse.json({ success: true, message: t('Deneme bildirimi gönderildi.') });
     } else {
-      return NextResponse.json({ success: false, error: 'Bildirim gönderilemedi. Adresi kontrol edin.' }, { status: 500 });
+      return NextResponse.json({ success: false, error: t('Bildirim gönderilemedi. Adresi kontrol edin.') }, { status: 500 });
     }
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

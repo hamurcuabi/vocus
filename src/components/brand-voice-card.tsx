@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2, MessageCircle } from 'lucide-react';
 import type { VoiceStatus } from '@/lib/brand-voice';
 import { Card } from '@/components/ui/primitives';
+import { locale, t } from '@/lib/i18n';
 
 function Habits({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
@@ -41,10 +42,10 @@ export function BrandVoiceCard({ projectId }: { projectId: string }) {
   const voice = status?.voice;
   const facts: [string, string][] = voice
     ? ([
-        ['Hitap', [voice.greeting, voice.address !== 'karışık' && `“${voice.address}” dili`].filter(Boolean).join(' · ')],
-        ['Uzunluk', `Yaklaşık ${voice.typicalLength} karakter`],
-        ['Emoji', voice.emojis.length ? `${voice.emojis.join(' ')} · kullanım oranı %${voice.emojiSharePct}` : 'Kullanılmıyor'],
-        ['Destek adresi', voice.supportEmails.join(', ')],
+        [t('Hitap'), [voice.greeting, voice.address !== 'karışık' && t('“{0}” dili', voice.address)].filter(Boolean).join(' · ')],
+        [t('Uzunluk'), t('Yaklaşık {0} karakter', voice.typicalLength)],
+        [t('Emoji'), voice.emojis.length ? t('{0} · kullanım oranı %{1}', voice.emojis.join(' '), voice.emojiSharePct) : t('Kullanılmıyor')],
+        [t('Destek adresi'), voice.supportEmails.join(', ')],
       ].filter(([, v]) => v) as [string, string][])
     : [];
 
@@ -53,24 +54,24 @@ export function BrandVoiceCard({ projectId }: { projectId: string }) {
       <div className="flex items-start gap-3">
         <MessageCircle className="w-5 h-5 mt-0.5 text-emerald-400 shrink-0" />
         <div>
-          <h2 className="text-base font-semibold text-white">Marka diliniz</h2>
-          <p className="text-sm text-slate-400 mt-0.5">Cevaplarınızdan kendiliğinden öğrenilir ve yeni cevap geldikçe güncellenir.</p>
+          <h2 className="text-base font-semibold text-white">{t('Marka diliniz')}</h2>
+          <p className="text-sm text-slate-400 mt-0.5">{t('Cevaplarınızdan kendiliğinden öğrenilir ve yeni cevap geldikçe güncellenir.')}</p>
         </div>
       </div>
 
       {!status && !failed && (
         <p className="flex items-center gap-2 text-sm text-slate-400">
-          <Loader2 className="w-4 h-4 animate-spin" /> Cevaplarınız okunuyor…
+          <Loader2 className="w-4 h-4 animate-spin" /> {t('Cevaplarınız okunuyor…')}
         </p>
       )}
-      {failed && <p role="alert" className="text-sm text-rose-300">Marka dili yüklenemedi. Sayfayı yenileyin.</p>}
+      {failed && <p role="alert" className="text-sm text-rose-300">{t('Marka dili yüklenemedi. Sayfayı yenileyin.')}</p>}
       {status && !voice && (
         <p className="text-sm text-slate-300">
           {status.available < status.required
-            ? `Öğrenmek için en az ${status.required} cevap gerekiyor, şu an ${status.available} var. O zamana kadar cevap taslakları nazik ve sade bir dille yazılır.`
+            ? t('Öğrenmek için en az {0} cevap gerekiyor, şu an {1} var. O zamana kadar cevap taslakları nazik ve sade bir dille yazılır.', status.required, status.available)
             : !status.aiReady
-              ? 'AI anahtarı eklenince cevaplarınızdan öğrenilecek.'
-              : 'AI şu an yanıt vermedi. Bir sonraki açılışta yeniden denenecek.'}
+              ? t('AI anahtarı eklenince cevaplarınızdan öğrenilecek.')
+              : t('AI şu an yanıt vermedi. Bir sonraki açılışta yeniden denenecek.')}
         </p>
       )}
 
@@ -86,11 +87,11 @@ export function BrandVoiceCard({ projectId }: { projectId: string }) {
             ))}
           </dl>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-slate-800">
-            <Habits title="Şikayetlerde" items={voice.toComplaints} />
-            <Habits title="Övgülerde" items={voice.toPraise} />
+            <Habits title={t('Şikayetlerde')} items={voice.toComplaints} />
+            <Habits title={t('Övgülerde')} items={voice.toPraise} />
           </div>
           <p className="text-xs text-slate-500">
-            Öğrenilen cevap: {voice.storeReplies} mağazadan{voice.teamReplies > 0 && `, ${voice.teamReplies} ekibinizden`} · {new Date(voice.learnedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {t('Öğrenilen cevap:')} {t('{0} mağazadan', voice.storeReplies)}{voice.teamReplies > 0 && t(', {0} ekibinizden', voice.teamReplies)} · {new Date(voice.learnedAt).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </>
       )}

@@ -2,6 +2,7 @@ import { after, NextResponse } from 'next/server';
 import { getBrandVoice } from '@/lib/brand-voice';
 import { fetchReviews, NoReviewsError } from '@/lib/review-pipeline';
 import { getProjectById } from '@/lib/storage';
+import { t } from '@/lib/i18n';
 
 /** Reads new reviews from the stores. They are shown at once; the AI analysis follows separately. */
 export async function POST(
@@ -12,10 +13,10 @@ export async function POST(
     const { id } = await params;
     const project = getProjectById(id);
     if (!project) {
-      return NextResponse.json({ success: false, error: 'Uygulama bulunamadı.' }, { status: 404 });
+      return NextResponse.json({ success: false, error: t('Uygulama bulunamadı.') }, { status: 404 });
     }
     if (!project.iosAppId && !project.androidPackageName) {
-      return NextResponse.json({ success: false, error: 'Bu örnek uygulamanın mağaza sayfası yok. Yorum çekmek için kendi uygulamanızı ekleyin.' }, { status: 400 });
+      return NextResponse.json({ success: false, error: t('Bu örnek uygulamanın mağaza sayfası yok. Yorum çekmek için kendi uygulamanızı ekleyin.') }, { status: 400 });
     }
 
     const { count, startDate, endDate } = await req.json().catch(() => ({}));
@@ -24,7 +25,7 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: result.pendingCount > 0 ? `${result.pendingCount} yeni veya değişmiş yorum bulundu.` : 'Yeni yorum yok, liste güncel.',
+      message: result.pendingCount > 0 ? t('{0} yeni veya değişmiş yorum bulundu.', result.pendingCount) : t('Yeni yorum yok, liste güncel.'),
       source: result.source,
       total: result.reviews.length,
       cachedCount: result.cachedCount,

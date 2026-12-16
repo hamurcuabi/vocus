@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ModalLayer } from '@/components/ui/modal-layer';
+import { t } from '@/lib/i18n';
 
 interface ConfirmDeleteDialogProps {
   title: string;
@@ -28,7 +29,7 @@ export function ConfirmDeleteDialog({ title, description, confirmLabel, busy, on
           <p id="confirm-text" className="mt-2 text-sm text-slate-400 leading-relaxed">{description}</p>
           <div className="mt-6 flex justify-end gap-3">
             <button type="button" autoFocus disabled={busy} onClick={onClose} className="h-10 px-4 rounded-xl text-sm font-medium text-slate-200 border border-slate-700 hover:bg-slate-800 disabled:opacity-50">
-              Vazgeç
+              {t('Vazgeç')}
             </button>
             <button type="button" disabled={busy} onClick={onConfirm} className="h-10 px-4 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 disabled:opacity-50 inline-flex items-center gap-2">
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}

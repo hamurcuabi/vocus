@@ -9,6 +9,7 @@ import {
   isNavItemActive,
   type ProjectNavItem,
 } from './project-nav';
+import { t } from '@/lib/i18n';
 
 function NavLink({
   item,
@@ -69,7 +70,7 @@ export function ProjectSidebar({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Proje menüsü" className="flex flex-col h-full py-4 px-3">
+    <nav aria-label={t('Proje menüsü')} className="flex flex-col h-full py-4 px-3">
       <div className={`flex flex-col gap-1 ${compact ? 'items-center xl:items-stretch' : ''}`}>
         {PROJECT_NAV.map((item) => (
           <NavLink key={item.segment} item={item} projectId={projectId} segment={segment} compact={compact} onNavigate={onNavigate} />

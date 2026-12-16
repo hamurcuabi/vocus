@@ -20,11 +20,12 @@ import {
   type InboxSort,
 } from '@/lib/inbox-filter';
 import { MultiSelectFilter, Popover, FilterButton } from './filter-menu';
+import { t } from '@/lib/i18n';
 
 const SORT_LABEL: Record<InboxSort, string> = {
-  newest: 'En yeni',
-  urgent: 'En acil',
-  lowest: 'En düşük puan',
+  get newest() { return t('En yeni'); },
+  get urgent() { return t('En acil'); },
+  get lowest() { return t('En düşük puan'); },
 };
 
 function countBy<T extends string | number>(reviews: AnalyzedReview[], key: (r: AnalyzedReview) => T) {
@@ -55,7 +56,7 @@ export function InboxFilters({
     return {
       platforms: (['iOS', 'Android'] as Platform[]).map((p) => ({
         value: p,
-        label: p === 'iOS' ? 'App Store (iOS)' : 'Google Play (Android)',
+        label: p === 'iOS' ? t('App Store (iOS)') : t('Google Play (Android)'),
         count: byPlatform.get(p) || 0,
       })),
       categories: CATEGORY_ORDER.filter((c) => byCategory.get(c)).map((c) => ({
@@ -93,7 +94,7 @@ export function InboxFilters({
     })),
     ...filters.urgencies.map((u) => ({
       key: `u-${u}`,
-      label: `Aciliyet: ${URGENCY_LABEL[u]}`,
+      label: t('Aciliyet: {0}', URGENCY_LABEL[u]),
       remove: () => set('urgencies', filters.urgencies.filter((x) => x !== u)),
     })),
     ...filters.versions.map((v) => ({
@@ -111,14 +112,14 @@ export function InboxFilters({
         ]
       : []),
     ...(filters.unansweredOnly
-      ? [{ key: 'unanswered', label: 'Cevapsız, 3★ ve altı', remove: () => set('unansweredOnly', false) }]
+      ? [{ key: 'unanswered', label: t('Cevapsız, 3★ ve altı'), remove: () => set('unansweredOnly', false) }]
       : []),
   ];
 
   return (
     <div className="space-y-3">
       {/* Ready-made views */}
-      <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 -mx-1 px-1" role="tablist" aria-label="Hazır görünümler">
+      <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden pb-0.5 -mx-1 px-1" role="tablist" aria-label={t('Hazır görünümler')}>
         {INBOX_VIEWS.map((v) => {
           const active = currentView === v.id;
           return (
@@ -144,34 +145,34 @@ export function InboxFilters({
       {/* Search + filter menus + sort */}
       <div className="flex flex-col lg:flex-row gap-2">
         <label className="relative flex-1 min-w-0">
-          <span className="sr-only">Yorumlarda ara</span>
+          <span className="sr-only">{t('Yorumlarda ara')}</span>
           <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             ref={searchRef}
             type="search"
             value={filters.query}
             onChange={(e) => set('query', e.target.value)}
-            placeholder="Yorumlarda ara: “giriş yapamıyorum”, “kart gelmedi”…  ( / )"
+            placeholder={t('Yorumlarda ara: “giriş yapamıyorum”, “kart gelmedi”…  ( / )')}
             className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-900/70 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40"
           />
         </label>
 
         {/* Wraps instead of scrolling: a scroll container would clip the dropdowns. */}
         <div className="flex items-center gap-2 flex-wrap">
-          <MultiSelectFilter label="Platform" options={options.platforms} selected={filters.platforms} onChange={(v) => set('platforms', v)} />
-          <MultiSelectFilter label="Kategori" options={options.categories} selected={filters.categories} onChange={(v) => set('categories', v)} />
-          <MultiSelectFilter label="Aciliyet" options={options.urgencies} selected={filters.urgencies} onChange={(v) => set('urgencies', v)} />
+          <MultiSelectFilter label={t('Platform')} options={options.platforms} selected={filters.platforms} onChange={(v) => set('platforms', v)} />
+          <MultiSelectFilter label={t('Kategori')} options={options.categories} selected={filters.categories} onChange={(v) => set('categories', v)} />
+          <MultiSelectFilter label={t('Aciliyet')} options={options.urgencies} selected={filters.urgencies} onChange={(v) => set('urgencies', v)} />
           <MultiSelectFilter
-            label="Sürüm"
+            label={t('Sürüm')}
             options={options.versions}
             selected={filters.versions}
             onChange={(v) => set('versions', v)}
-            emptyText="Sürüm bilgisi olan yorum yok"
+            emptyText={t('Sürüm bilgisi olan yorum yok')}
           />
           <Popover
             width="w-64"
             trigger={({ open, toggle }) => (
-              <FilterButton label="Tarih" count={filters.startDate || filters.endDate ? 1 : 0} open={open} onClick={toggle} />
+              <FilterButton label={t('Tarih')} count={filters.startDate || filters.endDate ? 1 : 0} open={open} onClick={toggle} />
             )}
           >
             {(close) => (
@@ -188,12 +189,12 @@ export function InboxFilters({
                       }}
                       className="px-2 py-1.5 rounded-lg text-xs text-slate-300 bg-slate-800/70 hover:bg-slate-800"
                     >
-                      Son {days} gün
+                      {t('Son')} {t('{0} gün', days)}
                     </button>
                   ))}
                 </div>
                 <label className="block text-xs text-slate-400">
-                  Başlangıç
+                  {t('Başlangıç')}
                   <input
                     type="date"
                     value={filters.startDate}
@@ -202,7 +203,7 @@ export function InboxFilters({
                   />
                 </label>
                 <label className="block text-xs text-slate-400">
-                  Bitiş
+                  {t('Bitiş')}
                   <input
                     type="date"
                     value={filters.endDate}
@@ -222,7 +223,7 @@ export function InboxFilters({
                 type="button"
                 onClick={toggle}
                 aria-expanded={open}
-                aria-label={`Sıralama: ${SORT_LABEL[filters.sort]}`}
+                aria-label={t('Sıralama: {0}', SORT_LABEL[filters.sort])}
                 className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-slate-100 whitespace-nowrap"
               >
                 <ArrowDownUp className="w-3.5 h-3.5 opacity-70" />
@@ -262,7 +263,7 @@ export function InboxFilters({
               <button
                 type="button"
                 onClick={c.remove}
-                aria-label={`${c.label} filtresini kaldır`}
+                aria-label={t('{0} filtresini kaldır', c.label)}
                 className="p-0.5 rounded-full hover:bg-slate-700 text-slate-400 hover:text-slate-100"
               >
                 <X className="w-3 h-3" />
@@ -274,7 +275,7 @@ export function InboxFilters({
             onClick={() => onChange({ ...EMPTY_FILTERS, status: filters.status, query: filters.query })}
             className="text-xs text-slate-400 hover:text-slate-100 px-2"
           >
-            Filtreleri temizle
+            {t('Filtreleri temizle')}
           </button>
         </div>
       )}

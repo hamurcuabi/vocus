@@ -3,11 +3,13 @@ import {
   readProjectPersonas,
   saveProjectPersonas,
   calibratePersonasWithReviews,
+  localizePersona,
   EXTENDED_CUSTOMER_PERSONAS,
   discoverNewPersonasWithAI,
   CustomerPersona
 } from '@/lib/customer-personas';
 import { readProjectReviews } from '@/lib/storage';
+import { t } from '@/lib/i18n';
 
 export async function GET(
   request: NextRequest,
@@ -15,7 +17,7 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
-    const personas = readProjectPersonas(id);
+    const personas = readProjectPersonas(id).map(localizePersona);
     return NextResponse.json({
       success: true,
       personas
@@ -23,7 +25,7 @@ export async function GET(
   } catch (error: any) {
     console.error('[API Personas GET] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Karakterler yüklenemedi.' },
+      { success: false, error: error.message || t('Karakterler yüklenemedi.') },
       { status: 500 }
     );
   }
@@ -42,8 +44,8 @@ export async function POST(
       const updatedPersonas = await discoverNewPersonasWithAI(id);
       return NextResponse.json({
         success: true,
-        personas: updatedPersonas,
-        message: 'Yorumlardan yeni karakterler bulundu.'
+        personas: updatedPersonas.map(localizePersona),
+        message: t('Yorumlardan yeni karakterler bulundu.')
       });
     }
 
@@ -51,7 +53,7 @@ export async function POST(
       const customPersona: CustomerPersona = body.persona;
       if (!customPersona || !customPersona.name || !customPersona.segmentTitle) {
         return NextResponse.json(
-          { success: false, error: 'Ad ve kullanıcı tipi gerekli.' },
+          { success: false, error: t('Ad ve kullanıcı tipi gerekli.') },
           { status: 400 }
         );
       }
@@ -68,8 +70,8 @@ export async function POST(
 
       return NextResponse.json({
         success: true,
-        personas: merged,
-        message: `"${newPersona.name}" eklendi.`
+        personas: merged.map(localizePersona),
+        message: t('"{0}" eklendi.', newPersona.name)
       });
     }
 
@@ -79,8 +81,8 @@ export async function POST(
       saveProjectPersonas(id, calibrated);
       return NextResponse.json({
         success: true,
-        personas: calibrated,
-        message: 'Karakterler başlangıç kadrosuna döndü.'
+        personas: calibrated.map(localizePersona),
+        message: t('Karakterler başlangıç kadrosuna döndü.')
       });
     }
 
@@ -92,13 +94,13 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      personas: calibrated,
-      message: `${calibrated.length} karakter son yorumlara göre güncellendi.`
+      personas: calibrated.map(localizePersona),
+      message: t('{0} karakter son yorumlara göre güncellendi.', calibrated.length)
     });
   } catch (error: any) {
     console.error('[API Personas POST] Error:', error);
     return NextResponse.json(
-      { success: false, error: error.message || 'Karakterler güncellenemedi.' },
+      { success: false, error: error.message || t('Karakterler güncellenemedi.') },
       { status: 500 }
     );
   }

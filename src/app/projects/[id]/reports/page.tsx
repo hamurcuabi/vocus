@@ -12,12 +12,12 @@ import { useStoreListing } from '@/components/store-ratings';
 import { ExecutiveReport } from '@/components/executive-report';
 
 const TEAM_LABEL: Record<string, string> = {
-  Product: 'Ürün',
-  'Mobile iOS/Android': 'Mobil',
-  'Backend / Core': 'Backend',
-  'CX / Support': 'Müşteri deneyimi',
+  get Product() { return t('Ürün'); },
+  get 'Mobile iOS/Android'() { return t('Mobil'); },
+  get 'Backend / Core'() { return t('Backend'); },
+  get 'CX / Support'() { return t('Müşteri deneyimi'); },
 };
-const RISK_LABEL: Record<string, string> = { HIGH: 'Yüksek risk', MEDIUM: 'Orta risk', LOW: 'Düşük risk' };
+const RISK_LABEL: Record<string, string> = { get HIGH() { return t('Yüksek risk'); }, get MEDIUM() { return t('Orta risk'); }, get LOW() { return t('Düşük risk'); } };
 import {
   Calendar,
   Sparkles,
@@ -46,6 +46,7 @@ import { AppStoreIcon, GooglePlayIcon } from '@/components/ui/store-icons';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, Badge } from '@/components/ui/primitives';
 import { useToast } from '@/components/toast-provider';
 import { MonthlyReport } from '@/lib/monthly-reports';
+import { locale, percent, t } from '@/lib/i18n';
 
 export default function MonthlyReportsPage() {
   const params = useParams();
@@ -100,10 +101,10 @@ export default function MonthlyReportsPage() {
         setSelectedMonth(data.report.month);
         if (data.report.platform && data.report.platform !== 'ALL') setPlatform(data.report.platform);
       } else {
-        showError('Hata', data.error || 'Aylık rapor yüklenemedi.');
+        showError(t('Hata'), data.error || t('Aylık rapor yüklenemedi.'));
       }
     } catch (err: any) {
-      showError('Bağlantı Hatası', err.message);
+      showError(t('Bağlantı Hatası'), err.message);
     } finally {
       setLoading(false);
     }
@@ -141,12 +142,12 @@ export default function MonthlyReportsPage() {
       const data = await res.json();
       if (res.ok && data.success && data.report) {
         setReport(data.report);
-        showSuccess('Bülten Yenilendi', `${data.report.monthLabel} dönemi AI bülteni başarıyla güncellendi.`);
+        showSuccess(t('Bülten Yenilendi'), t('{0} dönemi AI bülteni başarıyla güncellendi.', data.report.monthLabel));
       } else {
-        showError('Yenileme Başarısız', data.error || 'AI bülteni oluşturulamadı.');
+        showError(t('Yenileme Başarısız'), data.error || t('AI bülteni oluşturulamadı.'));
       }
     } catch (err: any) {
-      showError('Hata', err.message);
+      showError(t('Hata'), err.message);
     } finally {
       setIsRegenerating(false);
     }
@@ -156,36 +157,11 @@ export default function MonthlyReportsPage() {
     if (!report) return;
     const { kpis, brief } = report;
 
-    const text = `📊 VoCus Aylık Yönetici Bülteni: ${report.monthLabel}
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📢 Manşet: ${brief.executiveHeadline}
-⭐ Genel Sağlık Durumu: ${brief.healthVerdict}
-📝 Durum Özeti: ${brief.verdictSummary}
-
-📈 TEMEL METRİKLER (önceki ayla karşılaştırmalı):
-• Toplam Yorum Hacmi: ${kpis.reviewCount} (Önceki Ay: ${kpis.reviewCountPrev}, Değişim: %${kpis.reviewCountDeltaPct > 0 ? '+' : ''}${kpis.reviewCountDeltaPct})
-• Yorumların ortalama puanı: ${kpis.avgRating}★ / 5.0 (Fark: ${kpis.avgRatingDelta > 0 ? '+' : ''}${kpis.avgRatingDelta}★)
-• Memnuniyet Dağılımı: %${kpis.sentimentBreakdown.positivePct} Pozitif | %${kpis.sentimentBreakdown.neutralPct} Nötr | %${kpis.sentimentBreakdown.negativePct} Negatif
-• Kritik Hata & Çökme (P0/P1): ${kpis.criticalIssuesCount} adet (%${kpis.criticalIssuesDeltaPct > 0 ? '+' : ''}${kpis.criticalIssuesDeltaPct} önceki aya göre)
-• Çözüm Oranı: %${kpis.solvedRatePct}
-
-🏆 AYIN KAZANIMLARI:
-${brief.topWins.map(w => `• ${w.title}: ${w.impact}`).join('\n')}
-
-🚨 KRİTİK SÜRTÜNME ALANLARI:
-${brief.topFrictionPoints.map(f => `• [${RISK_LABEL[f.churnRisk] || f.churnRisk}] ${f.title} (${f.affectedArea})`).join('\n')}
-
-💡 TALEP EDİLEN ÜRÜN FIRSATLARI:
-${brief.topFeatureOpportunities.map(o => `• ${o.title} (${o.userDemandLevel} Talep)`).join('\n')}
-
-🎯 GELECEK AY STRATEJİK AKSİYON PLANI:
-${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s.team] || s.team}] ${s.action} ➔ Hedef: ${s.expectedOutcome}`).join('\n')}
-
-🔗 VoCus Detaylı Rapor: /projects/${projectId}/reports?month=${selectedMonth}`;
+    const text = t('📊 VoCus Aylık Yönetici Bülteni: {0}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📢 Manşet: {1}\n⭐ Genel Sağlık Durumu: {2}\n📝 Durum Özeti: {3}\n\n📈 TEMEL METRİKLER (önceki ayla karşılaştırmalı):\n• Toplam Yorum Hacmi: {4} (Önceki Ay: {5}, Değişim: %{6}{7})\n• Yorumların ortalama puanı: {8}★ / 5.0 (Fark: {9}{10}★)\n• Memnuniyet Dağılımı: %{11} Pozitif | %{12} Nötr | %{13} Negatif\n• Kritik Hata & Çökme (P0/P1): {14} adet (%{15}{16} önceki aya göre)\n• Çözüm Oranı: %{17}\n\n🏆 AYIN KAZANIMLARI:\n{18}\n\n🚨 KRİTİK SÜRTÜNME ALANLARI:\n{19}\n\n💡 TALEP EDİLEN ÜRÜN FIRSATLARI:\n{20}\n\n🎯 GELECEK AY STRATEJİK AKSİYON PLANI:\n{21}\n\n🔗 VoCus Detaylı Rapor: /projects/{22}/reports?month={23}', report.monthLabel, brief.executiveHeadline, brief.healthVerdict, brief.verdictSummary, kpis.reviewCount, kpis.reviewCountPrev, kpis.reviewCountDeltaPct > 0 ? '+' : '', kpis.reviewCountDeltaPct, kpis.avgRating, kpis.avgRatingDelta > 0 ? '+' : '', kpis.avgRatingDelta, kpis.sentimentBreakdown.positivePct, kpis.sentimentBreakdown.neutralPct, kpis.sentimentBreakdown.negativePct, kpis.criticalIssuesCount, kpis.criticalIssuesDeltaPct > 0 ? '+' : '', kpis.criticalIssuesDeltaPct, kpis.solvedRatePct, brief.topWins.map(w => `• ${w.title}: ${w.impact}`).join('\n'), brief.topFrictionPoints.map(f => `• [${RISK_LABEL[f.churnRisk] || f.churnRisk}] ${f.title} (${f.affectedArea})`).join('\n'), brief.topFeatureOpportunities.map(o => t('• {0} ({1} Talep)', o.title, o.userDemandLevel)).join('\n'), brief.strategicActionPlan.map(s => t('{0}. [{1} - {2}] {3} ➔ Hedef: {4}', s.step, s.priority, TEAM_LABEL[s.team] || s.team, s.action, s.expectedOutcome)).join('\n'), projectId, selectedMonth);
 
     navigator.clipboard.writeText(text);
     setCopied(true);
-    showSuccess('Kopyalandı', 'Aylık bülten Slack, Teams veya e-posta için panoya kopyalandı.');
+    showSuccess(t('Kopyalandı'), t('Aylık bülten Slack, Teams veya e-posta için panoya kopyalandı.'));
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -201,7 +177,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           <div className="absolute inset-0 rounded-full border-4 border-amber-500 border-t-transparent animate-spin"></div>
         </div>
         <p className="text-xs uppercase tracking-widest text-slate-400 font-mono">
-          Aylık Yönetici Raporları Derleniyor...
+          {t('Aylık Yönetici Raporları Derleniyor...')}
         </p>
       </div>
     );
@@ -210,9 +186,9 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
   if (!report) {
     return (
       <div className="p-8 text-center text-slate-400 space-y-4">
-        <p>Aylık rapor verisi bulunamadı.</p>
+        <p>{t('Aylık rapor verisi bulunamadı.')}</p>
         <Link href={`/projects/${projectId}`} className="text-amber-400 underline text-sm">
-          Projeye Geri Dön
+          {t('Projeye Geri Dön')}
         </Link>
       </div>
     );
@@ -222,12 +198,12 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
 
   // Verdict style mapping
   const verdictConfig = {
-    EXCELLENT: { text: 'Çok iyi', bg: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' },
-    IMPROVING: { text: 'İyiye gidiyor', bg: 'bg-teal-500/15 border-teal-500/40 text-teal-300' },
-    STABLE: { text: 'Dengeli', bg: 'bg-blue-500/15 border-blue-500/40 text-blue-300' },
-    NEEDS_ATTENTION: { text: 'Dikkat Gerektiriyor', bg: 'bg-amber-500/15 border-amber-500/40 text-amber-300' },
-    CRITICAL: { text: 'Kritik: kullanıcı kaybı riski', bg: 'bg-rose-500/15 border-rose-500/40 text-rose-300' }
-  }[brief.healthVerdict] || { text: 'Dengeli', bg: 'bg-slate-800 border-slate-700 text-slate-300' };
+    EXCELLENT: { text: t('Çok iyi'), bg: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' },
+    IMPROVING: { text: t('İyiye gidiyor'), bg: 'bg-teal-500/15 border-teal-500/40 text-teal-300' },
+    STABLE: { text: t('Dengeli'), bg: 'bg-blue-500/15 border-blue-500/40 text-blue-300' },
+    NEEDS_ATTENTION: { text: t('Dikkat Gerektiriyor'), bg: 'bg-amber-500/15 border-amber-500/40 text-amber-300' },
+    CRITICAL: { text: t('Kritik: kullanıcı kaybı riski'), bg: 'bg-rose-500/15 border-rose-500/40 text-rose-300' }
+  }[brief.healthVerdict] || { text: t('Dengeli'), bg: 'bg-slate-800 border-slate-700 text-slate-300' };
 
   return (
     <div>
@@ -235,27 +211,27 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
       <ExecutiveReport
         report={executiveReport}
         projectName={projectName || projectId}
-        title={`${report.monthLabel} aylık raporu`}
-        scopeLabel={`${report.monthLabel} · önceki ayla karşılaştırmalı`}
-        comparison="Önceki ay"
+        title={t('{0} aylık raporu', report.monthLabel)}
+        scopeLabel={t('{0} · önceki ayla karşılaştırmalı', report.monthLabel)}
+        comparison={t('Önceki ay')}
         listing={listing}
       />
     )}
     <div className="space-y-8 pb-12 print:hidden">
       <PageHeader
-        title="Genel Bakış"
-        description="Ay ay karşılaştırmalı rapor: hacim, puan, kritik hatalar ve gelecek ayın aksiyon planı."
+        title={t('Genel Bakış')}
+        description={t('Ay ay karşılaştırmalı rapor: hacim, puan, kritik hatalar ve gelecek ayın aksiyon planı.')}
         tabs={<PageTabs tabs={overviewTabs(projectId, 'reports')} />}
         printMeta={
           <>
-            <strong className="text-slate-200">{projectName || projectId}</strong> · {report.monthLabel} aylık raporu ·{' '}
-            {platform === 'iOS' ? 'App Store' : 'Google Play'} · Oluşturulma:{' '}
-            {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            <strong className="text-slate-200">{projectName || projectId}</strong> · {report.monthLabel} {t('aylık raporu ·')}{' '}
+            {platform === 'iOS' ? 'App Store' : 'Google Play'} {t('· Oluşturulma:')}{' '}
+            {new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })}
           </>
         }
       />
 
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 w-fit print:hidden" role="radiogroup" aria-label="Mağaza">
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 w-fit print:hidden" role="radiogroup" aria-label={t('Mağaza')}>
         {([
           ['iOS', 'App Store'],
           ['Android', 'Google Play'],
@@ -284,17 +260,17 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-amber-400" />
-                Aylık rapor
+                {t('Aylık rapor')}
               </span>
               <span className="text-xs text-slate-400">
-                • {kpis.previousMonthLabel ? `${kpis.previousMonthLabel} Karşılaştırmalı` : 'Dönemsel'}
+                • {kpis.previousMonthLabel ? t('{0} Karşılaştırmalı', kpis.previousMonthLabel) : t('Dönemsel')}
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-3">
-              <span>{report.monthLabel} Raporu</span>
+              <span>{report.monthLabel} {t('Raporu')}</span>
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-              Mağaza yorumları, sürüm sağlığı ve kullanıcı kaybı sinyalleri; önceki ayla karşılaştırmalı.
+              {t('Mağaza yorumları, sürüm sağlığı ve kullanıcı kaybı sinyalleri; önceki ayla karşılaştırmalı.')}
             </p>
           </div>
 
@@ -305,31 +281,31 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
               onClick={handleRegenerateBrief}
               disabled={isRegenerating}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 transition-all cursor-pointer shadow-sm disabled:opacity-50"
-              title="Bu ayın özetini AI ile yeniden üretir"
+              title={t('Bu ayın özetini AI ile yeniden üretir')}
             >
               <RefreshCw className={`w-3.5 h-3.5 text-amber-400 ${isRegenerating ? 'animate-spin' : ''}`} />
-              <span>{isRegenerating ? 'Analiz Yapılıyor...' : 'AI Bültenini Yenile'}</span>
+              <span>{isRegenerating ? t('Analiz Yapılıyor...') : t('AI Bültenini Yenile')}</span>
             </button>
 
             {/* Copy Button */}
             <button
               onClick={handleCopyBrief}
               className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all cursor-pointer shadow-sm"
-              title="Slack, Teams veya E-posta için kopyala"
+              title={t('Slack, Teams veya E-posta için kopyala')}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-              <span>{copied ? 'Kopyalandı!' : 'Bülteni Kopyala'}</span>
+              <span>{copied ? t('Kopyalandı!') : t('Bülteni Kopyala')}</span>
             </button>
 
             {/* Print / PDF Button */}
             <button
               onClick={handlePrint}
               className="p-2 rounded-xl text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all cursor-pointer shrink-0"
-              title="İki mağazayı ayrı sayfalarda içeren yönetici raporunu PDF olarak kaydet"
+              title={t('İki mağazayı ayrı sayfalarda içeren yönetici raporunu PDF olarak kaydet')}
             >
               <span className="inline-flex items-center gap-1.5 px-1">
                 <Printer className="w-4 h-4 text-slate-400" />
-                Yönetici raporu (PDF)
+                {t('Yönetici raporu (PDF)')}
               </span>
             </button>
           </div>
@@ -340,7 +316,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5 mr-1">
               <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              Dönem Seçimi:
+              {t('Dönem Seçimi:')}
             </span>
             {availableMonths.map(m => {
               const isActive = m === selectedMonth;
@@ -367,10 +343,10 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             {brief.isAiGenerated ? (
               <span className="inline-flex items-center gap-1.5 text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md text-[11px]">
                 <Sparkles className="w-3 h-3 text-amber-400" />
-                AI ile hazırlandı
+                {t('AI ile hazırlandı')}
               </span>
             ) : (
-              <span className="text-slate-500 text-[11px]">Verilerden otomatik derlendi</span>
+              <span className="text-slate-500 text-[11px]">{t('Verilerden otomatik derlendi')}</span>
             )}
           </div>
         </div>
@@ -382,7 +358,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
         <Card className="p-4 sm:p-5 border-slate-800 bg-slate-900/60 flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Toplam yorum</span>
+              <span>{t('Toplam yorum')}</span>
               <Users className="w-4 h-4 text-indigo-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white">
@@ -390,7 +366,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Önceki Ay: {kpis.reviewCountPrev}</span>
+            <span className="text-slate-400">{t('Önceki Ay:')} {kpis.reviewCountPrev}</span>
             <span className={`font-bold font-mono flex items-center gap-0.5 ${
               kpis.reviewCountDeltaPct >= 0 ? 'text-emerald-400' : 'text-slate-400'
             }`}>
@@ -404,7 +380,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
         <Card className="p-4 sm:p-5 border-slate-800 bg-slate-900/60 flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Yorumların ortalama puanı</span>
+              <span>{t('Yorumların ortalama puanı')}</span>
               <Star className="w-4 h-4 text-amber-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-white flex items-baseline gap-1.5">
@@ -413,7 +389,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Önceki: {kpis.avgRatingPrev.toFixed(1)}★</span>
+            <span className="text-slate-400">{t('Önceki:')} {kpis.avgRatingPrev.toFixed(1)}★</span>
             <span className={`font-bold font-mono flex items-center gap-0.5 ${
               kpis.avgRatingDelta > 0 ? 'text-emerald-400' : kpis.avgRatingDelta < 0 ? 'text-rose-400' : 'text-slate-400'
             }`}>
@@ -426,15 +402,15 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
         <Card className="p-4 sm:p-5 border-slate-800 bg-slate-900/60 flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Olumlu yorum</span>
+              <span>{t('Olumlu yorum')}</span>
               <ThumbsUp className="w-4 h-4 text-emerald-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400">
-              %{kpis.sentimentBreakdown.positivePct}
+              {percent(kpis.sentimentBreakdown.positivePct)}
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Negatif: %{kpis.sentimentBreakdown.negativePct}</span>
+            <span className="text-slate-400">{t('Negatif')}: {percent(kpis.sentimentBreakdown.negativePct)}</span>
             <span className={`font-bold font-mono ${
               kpis.sentimentDeltaPosPct >= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}>
@@ -447,7 +423,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
         <Card className="p-4 sm:p-5 border-slate-800 bg-slate-900/60 flex flex-col justify-between">
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Kritik hata / çökme</span>
+              <span>{t('Kritik hata / çökme')}</span>
               <ShieldAlert className="w-4 h-4 text-rose-400" />
             </div>
             <div className="text-2xl sm:text-3xl font-extrabold text-rose-400">
@@ -455,7 +431,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             </div>
           </div>
           <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
-            <span className="text-slate-400">Çözüm: %{kpis.solvedRatePct}</span>
+            <span className="text-slate-400">{t('Çözüm: %{0}', kpis.solvedRatePct)}</span>
             <span className={`font-bold font-mono ${
               kpis.criticalIssuesDeltaPct <= 0 ? 'text-emerald-400' : 'text-rose-400'
             }`}>
@@ -471,7 +447,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-400" />
-              <h2 className="text-lg font-bold text-white">Ayın özeti</h2>
+              <h2 className="text-lg font-bold text-white">{t('Ayın özeti')}</h2>
             </div>
             <span className={`px-3 py-1 rounded-full text-xs font-extrabold border ${verdictConfig.bg}`}>
               {verdictConfig.text}
@@ -495,10 +471,10 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                 <ThumbsUp className="w-4 h-4 text-emerald-400" />
-                Ayın kazanımları
+                {t('Ayın kazanımları')}
               </span>
               <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
-                Memnuniyet
+                {t('Memnuniyet')}
               </span>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -521,10 +497,10 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4 text-rose-400" />
-                Kullanıcıyı kaybettiren sorunlar
+                {t('Kullanıcıyı kaybettiren sorunlar')}
               </span>
               <span className="text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded">
-                Sürtünme
+                {t('Sürtünme')}
               </span>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -552,10 +528,10 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-cyan-400" />
-                Kullanıcı talepleri
+                {t('Kullanıcı talepleri')}
               </span>
               <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded">
-                Yol Haritası
+                {t('Yol Haritası')}
               </span>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -578,10 +554,10 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-amber-400" />
-                Gelecek ayın aksiyon planı
+                {t('Gelecek ayın aksiyon planı')}
               </span>
               <span className="text-[10px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
-                Aksiyonlar
+                {t('Aksiyonlar')}
               </span>
             </div>
             <div className="space-y-2.5 text-xs">
@@ -602,7 +578,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
                   </div>
                   <p className="text-slate-300 leading-relaxed">{act.action}</p>
                   <div className="text-[10px] text-slate-400 pt-1 border-t border-slate-800">
-                    Beklenen Sonuç: <strong className="text-emerald-400">{act.expectedOutcome}</strong>
+                    {t('Beklenen Sonuç:')} <strong className="text-emerald-400">{act.expectedOutcome}</strong>
                   </div>
                 </div>
               ))}
@@ -620,9 +596,9 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-indigo-400" />
-              <h3 className="text-sm font-bold text-white">{report.monthLabel} İçerisinde Haftalık Hacim & Puan Trendi</h3>
+              <h3 className="text-sm font-bold text-white">{report.monthLabel} {t('İçerisinde Haftalık Hacim & Puan Trendi')}</h3>
             </div>
-            <span className="text-xs text-slate-400 font-mono">Dönemsel Hacim</span>
+            <span className="text-xs text-slate-400 font-mono">{t('Dönemsel Hacim')}</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -630,7 +606,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
               <div key={idx} className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 space-y-2">
                 <div className="text-xs font-semibold text-slate-400 truncate">{w.weekLabel}</div>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xl font-bold text-white">{w.count} <span className="text-xs text-slate-500 font-normal">yorum</span></span>
+                  <span className="text-xl font-bold text-white">{w.count} <span className="text-xs text-slate-500 font-normal">{t('yorum')}</span></span>
                   <span className="text-xs font-bold text-amber-400">{w.avgRating}★</span>
                 </div>
                 {/* Visual bar */}
@@ -641,7 +617,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
                   />
                 </div>
                 <div className="text-[10px] text-slate-400 flex items-center justify-between pt-1">
-                  <span>Kritik Hata:</span>
+                  <span>{t('Kritik Hata:')}</span>
                   <span className={w.criticalCount > 0 ? 'text-rose-400 font-bold' : 'text-slate-500'}>
                     {w.criticalCount}
                   </span>
@@ -658,7 +634,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
                 <AppStoreIcon className="w-4 h-4 text-slate-200" />
                 <div>
                   <div className="text-xs font-bold text-slate-200">App Store</div>
-                  <div className="text-[10px] text-slate-400">{kpis.platformBreakdown.ios.count} Yorum</div>
+                  <div className="text-[10px] text-slate-400">{t('{0} Yorum', kpis.platformBreakdown.ios.count)}</div>
                 </div>
               </div>
               <div className="text-sm font-bold text-amber-400">
@@ -671,7 +647,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
                 <GooglePlayIcon className="w-4 h-4 text-emerald-400" />
                 <div>
                   <div className="text-xs font-bold text-slate-200">Google Play</div>
-                  <div className="text-[10px] text-slate-400">{kpis.platformBreakdown.android.count} Yorum</div>
+                  <div className="text-[10px] text-slate-400">{t('{0} Yorum', kpis.platformBreakdown.android.count)}</div>
                 </div>
               </div>
               <div className="text-sm font-bold text-amber-400">
@@ -687,9 +663,9 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-teal-400" />
-              <h3 className="text-sm font-bold text-white">Baskın Kategoriler</h3>
+              <h3 className="text-sm font-bold text-white">{t('Baskın Kategoriler')}</h3>
             </div>
-            <span className="text-xs text-slate-400">Hacim Payı</span>
+            <span className="text-xs text-slate-400">{t('Hacim Payı')}</span>
           </div>
 
           <div className="space-y-2.5">
@@ -697,7 +673,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
               <div key={idx} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-slate-300">{categoryLabel(cat.category)}</span>
-                  <span className="text-slate-400 font-mono">%{cat.pct} ({cat.count})</span>
+                  <span className="text-slate-400 font-mono">{percent(cat.pct)} ({cat.count})</span>
                 </div>
                 <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
                   <div
@@ -713,13 +689,13 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           {kpis.versionHealth.length > 0 && (
             <div className="pt-3 border-t border-slate-800 space-y-2">
               <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Aktif Sürüm Karnesi
+                {t('Aktif Sürüm Karnesi')}
               </div>
               <div className="space-y-1.5">
                 {kpis.versionHealth.slice(0, 3).map((ver, idx) => (
                   <div key={idx} className="flex items-center justify-between text-xs p-2 rounded-lg bg-slate-950/60 border border-slate-800">
                     <span className="font-mono text-slate-300">{versionLabel(ver.version)}</span>
-                    <span className="text-slate-400 text-[11px]">{ver.count} yorum</span>
+                    <span className="text-slate-400 text-[11px]">{t('{0} yorum', ver.count)}</span>
                     <span className="font-bold text-amber-400">{ver.avgRating}★</span>
                   </div>
                 ))}
@@ -735,13 +711,13 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-400" />
-            <h3 className="text-base font-bold text-white">Ayın Temsili Kullanıcı Sesleri ({report.monthLabel})</h3>
+            <h3 className="text-base font-bold text-white">{t('Ayın Temsili Kullanıcı Sesleri (')}{report.monthLabel})</h3>
           </div>
           <Link
             href={`/projects/${projectId}/pm`}
             className="text-xs text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 print:hidden"
           >
-            <span>İçgörülerde incele</span>
+            <span>{t('İçgörülerde incele')}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -750,13 +726,13 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           {/* Sütun 1: En Çok Beğenilenler */}
           <div className="p-4 rounded-xl border border-emerald-500/20 bg-slate-900/60 space-y-3">
             <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5 uppercase tracking-wider">
-              <ThumbsUp className="w-3.5 h-3.5" /> Övgüler
+              <ThumbsUp className="w-3.5 h-3.5" /> {t('Övgüler')}
             </span>
             <div className="space-y-2.5">
               {highlightedReviews.positive.map(r => (
                 <div key={r.review_id} className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1.5">
                   <div className="flex items-center justify-between text-[10px] text-slate-500">
-                    <span>{r.user_name || 'Gizli'}</span>
+                    <span>{r.user_name || t('Gizli')}</span>
                     <span className="text-amber-400">{'★'.repeat(r.rating)}</span>
                   </div>
                   <p className="italic leading-relaxed">&ldquo;{r.original_text || r.summary}&rdquo;</p>
@@ -768,19 +744,19 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           {/* Sütun 2: Kritik Acı Noktaları */}
           <div className="p-4 rounded-xl border border-rose-500/20 bg-slate-900/60 space-y-3">
             <span className="text-xs font-bold text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">
-              <AlertTriangle className="w-3.5 h-3.5" /> Kritik şikayetler
+              <AlertTriangle className="w-3.5 h-3.5" /> {t('Kritik şikayetler')}
             </span>
             <div className="space-y-2.5">
               {highlightedReviews.critical.map(r => (
                 <div key={r.review_id} className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs text-slate-300 space-y-1.5">
                   <div className="flex items-center justify-between text-[10px] text-slate-500">
                     <span>{categoryLabel(r.primary_category)}</span>
-                    <span className="text-rose-400 font-bold">Aciliyet: {r.urgency_score}/5</span>
+                    <span className="text-rose-400 font-bold">{t('Aciliyet:')} {r.urgency_score}/5</span>
                   </div>
                   <p className="italic leading-relaxed">&ldquo;{r.original_text || r.summary}&rdquo;</p>
                   {r.pm_insight?.key_takeaway && (
                     <div className="text-[10px] text-amber-300/90 pt-1 border-t border-slate-800">
-                      Ürün notu: {r.pm_insight.key_takeaway}
+                      {t('Ürün notu:')} {r.pm_insight.key_takeaway}
                     </div>
                   )}
                 </div>
@@ -791,7 +767,7 @@ ${brief.strategicActionPlan.map(s => `${s.step}. [${s.priority} - ${TEAM_LABEL[s
           {/* Sütun 3: Yol Haritası Fırsatları */}
           <div className="p-4 rounded-xl border border-cyan-500/20 bg-slate-900/60 space-y-3">
             <span className="text-xs font-bold text-cyan-400 flex items-center gap-1.5 uppercase tracking-wider">
-              <Compass className="w-3.5 h-3.5" /> Özellik talepleri
+              <Compass className="w-3.5 h-3.5" /> {t('Özellik talepleri')}
             </span>
             <div className="space-y-2.5">
               {highlightedReviews.opportunities.map(r => (

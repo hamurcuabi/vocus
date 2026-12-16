@@ -1,5 +1,6 @@
 import { getGeminiKey } from './app-settings';
 import { GoogleGenAI } from '@google/genai';
+import { answerLanguage, t } from './i18n';
 
 /**
  * One way to call Gemini for every AI feature.
@@ -18,7 +19,7 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-flash-lite-latest'];
 const DEFAULT_TIMEOUT_MS = 60_000;
 
-export const NO_KEY_MESSAGE = 'AI anahtarı eklenmemiş. Sağ üstteki Genel ayarlar’dan Gemini anahtarınızı ekleyin.';
+export const noKeyMessage = () => t('AI anahtarı eklenmemiş. Sağ üstteki Genel ayarlar’dan Gemini anahtarınızı ekleyin.');
 const RETRY_DELAY_MS = 2_000;
 
 // Models the settings page used to default to; they no longer exist.
@@ -39,6 +40,8 @@ export interface GeminiRequest {
   contents: GenerateParams['contents'];
   config?: GenerateParams['config'];
   timeoutMs?: number;
+  /** The prompt itself decides the language of the answer, e.g. a reply to a review. */
+  ownLanguage?: boolean;
   /** Shown in server logs, e.g. "Monthly Reports". */
   label: string;
 }
@@ -48,13 +51,20 @@ export interface GeminiResult {
   model: string;
 }
 
+const withAnswerLanguage = (req: GeminiRequest) => {
+  const own = req.config?.systemInstruction;
+  const language = req.ownLanguage ? '' : answerLanguage();
+  if (!language) return own;
+  return typeof own === 'string' ? `${own}\n\n${language}` : language;
+};
+
 export function hasGeminiKey(projectKey?: string) {
   return !!(projectKey || getGeminiKey());
 }
 
 export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> {
   const keys = Array.from(new Set([req.apiKey, getGeminiKey()].filter(Boolean) as string[]));
-  if (keys.length === 0) throw new Error(NO_KEY_MESSAGE);
+  if (keys.length === 0) throw new Error(noKeyMessage());
 
   const preferred = req.model ? RETIRED_MODELS[req.model] || req.model : DEFAULT_GEMINI_MODEL;
   const models = Array.from(new Set([preferred, ...FALLBACK_MODELS]));
@@ -73,6 +83,7 @@ export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> 
           contents: req.contents,
           config: {
             ...req.config,
+            systemInstruction: withAnswerLanguage(req),
             abortSignal: AbortSignal.timeout(timeoutMs),
             // Structured extraction does not need thinking; it only adds latency on 2.5 models.
             ...(model.startsWith('gemini-2.5') && !req.config?.thinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
@@ -101,7 +112,7 @@ export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> 
       }
     }
   }
-  throw lastError instanceof Error ? lastError : new Error('Hiçbir Gemini modeli yanıt vermedi.');
+  throw lastError instanceof Error ? lastError : new Error(t('Hiçbir Gemini modeli yanıt vermedi.'));
 }
 
 /** Human-readable model name for "Model: …" captions. */

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { redactProject, keepMaskedSecrets } from '@/lib/secrets';
 import { getProjectById, updateProject } from '@/lib/storage';
+import { t } from '@/lib/i18n';
 
 // Which app this is never changes after it is added: its reviews and reports belong to it.
 const IDENTITY_FIELDS = ['id', 'name', 'description', 'icon', 'iosAppId', 'androidPackageName', 'createdAt'];
@@ -14,7 +15,7 @@ export async function GET(
   const { id } = await params;
   const project = getProjectById(id);
   if (!project) {
-    return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+    return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
   }
   return NextResponse.json({ project: redactProject(project) });
 }
@@ -28,7 +29,7 @@ export async function PUT(
     const body = await req.json();
 
     const current = getProjectById(id);
-    if (!current) return NextResponse.json({ error: 'Uygulama bulunamadı.' }, { status: 404 });
+    if (!current) return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
     const updates = { ...body };
     // The page sends only what it can edit; keep the rest, such as the time of the last fetch.
     if (updates.ingestion) updates.ingestion = { ...current.ingestion, ...updates.ingestion };

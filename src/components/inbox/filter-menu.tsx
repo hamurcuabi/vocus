@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 /** Click-outside / Escape aware popover anchored to its trigger. */
 export function Popover({
@@ -91,7 +92,7 @@ export function MultiSelectFilter<T extends string | number>({
   options,
   selected,
   onChange,
-  emptyText = 'Seçenek yok',
+  emptyText = t('Seçenek yok'),
 }: {
   label: string;
   options: FilterOption<T>[];
@@ -140,7 +141,7 @@ export function MultiSelectFilter<T extends string | number>({
                 onClick={() => onChange([])}
                 className="w-full px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-100 hover:bg-slate-800 text-left"
               >
-                Seçimi temizle
+                {t('Seçimi temizle')}
               </button>
             </div>
           )}

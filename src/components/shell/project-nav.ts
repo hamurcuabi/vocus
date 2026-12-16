@@ -8,6 +8,7 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 export interface ProjectNavItem {
   /** Path under /projects/[id]; '' is the project root. */
@@ -24,40 +25,40 @@ export interface ProjectNavItem {
 export const PROJECT_NAV: ProjectNavItem[] = [
   {
     segment: 'summary',
-    label: 'Genel Bakış',
-    description: 'Puan, hacim, kritik riskler ve dönem özeti',
+    get label() { return t('Genel Bakış'); },
+    get description() { return t('Puan, hacim, kritik riskler ve dönem özeti'); },
     icon: LayoutDashboard,
     alsoActiveOn: ['reports'],
   },
   {
     segment: '',
-    label: 'Yorumlar',
-    description: 'Yorumları incele, cevapla, işe dönüştür',
+    get label() { return t('Yorumlar'); },
+    get description() { return t('Yorumları incele, cevapla, işe dönüştür'); },
     icon: MessageSquareText,
   },
   {
     segment: 'pm',
-    label: 'İçgörüler',
-    description: 'Ürün talepleri ve kullanıcıyı kaybettiren sorunlar',
+    get label() { return t('İçgörüler'); },
+    get description() { return t('Ürün talepleri ve kullanıcıyı kaybettiren sorunlar'); },
     icon: Lightbulb,
   },
   {
     segment: 'dev',
-    label: 'Sürümler',
-    description: 'Sürüm bazlı puan, hata ve modül dağılımı',
+    get label() { return t('Sürümler'); },
+    get description() { return t('Sürüm bazlı puan, hata ve modül dağılımı'); },
     icon: GitBranch,
   },
   {
     segment: 'features',
-    label: 'Özellik Lab',
-    description: 'Benzer uygulamalardan özellik fikirleri çıkar',
+    get label() { return t('Özellik Lab'); },
+    get description() { return t('Benzer uygulamalardan özellik fikirleri çıkar'); },
     icon: FlaskConical,
     badge: 'Beta',
   },
   {
     segment: 'simulator',
-    label: 'Müşteri Lab',
-    description: 'Fikirleri sanal müşterilerle dene',
+    get label() { return t('Müşteri Lab'); },
+    get description() { return t('Fikirleri sanal müşterilerle dene'); },
     icon: Users,
     badge: 'Beta',
   },
@@ -65,8 +66,8 @@ export const PROJECT_NAV: ProjectNavItem[] = [
 
 export const PROJECT_SETTINGS_NAV: ProjectNavItem = {
   segment: 'settings',
-  label: 'Ayarlar',
-  description: 'Mağazalar, AI ve entegrasyonlar',
+  get label() { return t('Ayarlar'); },
+  get description() { return t('Mağazalar, AI ve entegrasyonlar'); },
   icon: Settings,
 };
 

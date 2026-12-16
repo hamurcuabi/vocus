@@ -24,6 +24,7 @@ import {
 import { formatDate, formatFeatureSet } from '@/lib/utils';
 import { ReplyAssistant } from './reply-assistant';
 import { PMDeepDiveModal } from '../pm-deep-dive-modal';
+import { t } from '@/lib/i18n';
 
 type Tab = 'reply' | 'product' | 'tech';
 
@@ -47,13 +48,13 @@ export function ReviewDetail({
   const analyzed = review.is_analyzed && review.analysis_status !== 'PENDING';
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: 'reply', label: 'Cevapla', icon: <MessageCircleReply className="w-4 h-4" /> },
-    { id: 'product', label: 'Ürün', icon: <Lightbulb className="w-4 h-4" /> },
-    { id: 'tech', label: 'Teknik', icon: <Wrench className="w-4 h-4" /> },
+    { id: 'reply', label: t('Cevapla'), icon: <MessageCircleReply className="w-4 h-4" /> },
+    { id: 'product', label: t('Ürün'), icon: <Lightbulb className="w-4 h-4" /> },
+    { id: 'tech', label: t('Teknik'), icon: <Wrench className="w-4 h-4" /> },
   ];
 
   return (
-    <article className="flex flex-col h-full" aria-label="Yorum detayı">
+    <article className="flex flex-col h-full" aria-label={t('Yorum detayı')}>
       {/* Header: who, where, when + workflow status */}
       <header className="px-5 py-4 border-b border-slate-800/80 space-y-3">
         {onBack && (
@@ -62,14 +63,14 @@ export function ReviewDetail({
             onClick={onBack}
             className="lg:hidden inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-100 -ml-1"
           >
-            <ArrowLeft className="w-4 h-4" /> Yorumlar
+            <ArrowLeft className="w-4 h-4" /> {t('Yorumlar')}
           </button>
         )}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm">
-              <span className="font-semibold text-slate-100 truncate">{review.user_name || 'Kullanıcı'}</span>
-              <span className="text-amber-400 text-xs" aria-label={`${review.rating} yıldız`}>
+              <span className="font-semibold text-slate-100 truncate">{review.user_name || t('Kullanıcı')}</span>
+              <span className="text-amber-400 text-xs" aria-label={t('{0} yıldız', review.rating)}>
                 {'★'.repeat(review.rating)}
                 <span className="text-slate-700">{'★'.repeat(Math.max(0, 5 - review.rating))}</span>
               </span>
@@ -86,14 +87,14 @@ export function ReviewDetail({
               {review.is_edited && (
                 <>
                   <span>·</span>
-                  <span className="text-amber-300">Kullanıcı yorumu güncelledi</span>
+                  <span className="text-amber-300">{t('Kullanıcı yorumu güncelledi')}</span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800 w-fit" role="radiogroup" aria-label="Durum">
+        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-900 border border-slate-800 w-fit" role="radiogroup" aria-label={t('Durum')}>
           {STATUS_ORDER.map((s) => (
             <button
               key={s}
@@ -131,7 +132,7 @@ export function ReviewDetail({
             <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
               <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
                 <span className="inline-flex items-center gap-1.5 text-cyan-300 font-medium">
-                  <MessageCircleReply className="w-3.5 h-3.5" /> Mağazadaki cevabınız
+                  <MessageCircleReply className="w-3.5 h-3.5" /> {t('Mağazadaki cevabınız')}
                 </span>
                 {review.reply_date && <span>{formatDate(review.reply_date)}</span>}
               </div>
@@ -147,7 +148,7 @@ export function ReviewDetail({
                   {categoryLabel(review.primary_category)}
                 </span>
                 <span className={`inline-flex items-center h-6 px-2 rounded-md text-xs border ${URGENCY_TONE[review.urgency_score] || ''}`}>
-                  Aciliyet: {urgencyLabel(review.urgency_score)}
+                  {t('Aciliyet:')} {urgencyLabel(review.urgency_score)}
                 </span>
               </div>
               {review.summary && (
@@ -159,7 +160,7 @@ export function ReviewDetail({
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-slate-800 p-3 text-sm text-slate-400 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-amber-400" /> AI analizi bekleniyor. Kategori, aciliyet ve öneriler birazdan burada.
+              <Loader2 className="w-4 h-4 animate-spin text-amber-400" /> {t('AI analizi bekleniyor. Kategori, aciliyet ve öneriler birazdan burada.')}
             </div>
           )}
         </section>
@@ -198,15 +199,15 @@ export function ReviewDetail({
               (analyzed ? (
                 <div className="space-y-4">
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-500 mb-1">Ne anlatıyor</h4>
-                    <p className="text-sm text-slate-200 leading-relaxed">{review.pm_insight?.key_takeaway}</p>
+                    <h4 className="text-xs font-semibold text-slate-500 mb-1">{t('Ne anlatıyor')}</h4>
+                    <p className="text-sm text-slate-200 leading-relaxed">{review.pm_insight?.key_takeaway || review.summary}</p>
                   </div>
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-500 mb-1">Ürün fırsatı</h4>
+                    <h4 className="text-xs font-semibold text-slate-500 mb-1">{t('Ürün fırsatı')}</h4>
                     {review.pm_insight?.feature_opportunity ? (
                       <p className="text-sm text-slate-200 leading-relaxed">{review.pm_insight.feature_opportunity}</p>
                     ) : (
-                      <p className="text-sm text-slate-500">Bu yorumda doğrudan bir ürün talebi yok.</p>
+                      <p className="text-sm text-slate-500">{t('Bu yorumda doğrudan bir ürün talebi yok.')}</p>
                     )}
                   </div>
                   <button
@@ -214,29 +215,37 @@ export function ReviewDetail({
                     onClick={() => setDeepDiveOpen(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25"
                   >
-                    <Sparkles className="w-4 h-4" /> Uzman görüşü al
+                    <Sparkles className="w-4 h-4" /> {t('Uzman görüşü al')}
                   </button>
                 </div>
               ) : (
-                <p className="text-sm text-slate-500">Analiz tamamlanınca ürün çıkarımı burada görünecek.</p>
+                <p className="text-sm text-slate-500">{t('Analiz tamamlanınca ürün çıkarımı burada görünecek.')}</p>
               ))}
 
             {tab === 'tech' &&
               (analyzed ? (
                 <div className="space-y-4">
                   <dl className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2.5 text-sm">
-                    <dt className="text-slate-500">Sorun tipi</dt>
+                    <dt className="text-slate-500">{t('Sorun tipi')}</dt>
                     <dd className="text-slate-200">{ISSUE_TYPE_LABEL[review.dev_insight.issue_type] || review.dev_insight.issue_type}</dd>
-                    <dt className="text-slate-500">Ürün alanı</dt>
+                    <dt className="text-slate-500">{t('Ürün alanı')}</dt>
                     <dd className="text-slate-200">{formatFeatureSet(review.dev_insight.suspected_component)}</dd>
-                    <dt className="text-slate-500">Nasıl tetiklenir</dt>
-                    <dd className="text-slate-300 leading-relaxed">{review.dev_insight.reproduction_hint}</dd>
-                    <dt className="text-slate-500">Öneri</dt>
-                    <dd className="text-slate-200 leading-relaxed">{review.dev_insight.recommended_action}</dd>
+                    {review.dev_insight.reproduction_hint && (
+                      <>
+                        <dt className="text-slate-500">{t('Nasıl tetiklenir')}</dt>
+                        <dd className="text-slate-300 leading-relaxed">{review.dev_insight.reproduction_hint}</dd>
+                      </>
+                    )}
+                    {review.dev_insight.recommended_action && (
+                      <>
+                        <dt className="text-slate-500">{t('Öneri')}</dt>
+                        <dd className="text-slate-200 leading-relaxed">{review.dev_insight.recommended_action}</dd>
+                      </>
+                    )}
                   </dl>
                 </div>
               ) : (
-                <p className="text-sm text-slate-500">Analiz tamamlanınca teknik değerlendirme burada görünecek.</p>
+                <p className="text-sm text-slate-500">{t('Analiz tamamlanınca teknik değerlendirme burada görünecek.')}</p>
               ))}
           </div>
         </section>
