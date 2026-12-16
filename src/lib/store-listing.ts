@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import gplay from 'google-play-scraper';
@@ -101,7 +102,7 @@ async function fetchListing(project: ProjectSettings, previous: StoreListing | n
     ios: ios === undefined ? (previous?.ios ?? null) : ios,
     android: android === undefined ? (previous?.android ?? null) : android,
   };
-  if (ios !== undefined || android !== undefined) fs.writeFileSync(listingPath(project.id), JSON.stringify(listing, null, 2), 'utf-8');
+  if (ios !== undefined || android !== undefined) writeJson(listingPath(project.id), listing);
   return listing;
 }
 

@@ -18,6 +18,10 @@ Next.js writes a self-contained server to `.next/standalone`. The pack script co
 
 `bin/vocus.mjs` finds a free port, starts the server in the same process and opens the browser. The package brings its own modules, so nothing else is installed.
 
+## One server per data folder
+
+The browser version and the desktop app use the same folder, and two servers writing the same files would lose changes. So the first VoCus that opens runs the server and notes its address in `server.json`. The next one finds it, checks that it answers at `/api/app/health`, and connects. If the first one is closed, an open desktop window starts the server itself and goes on. The code is in `bin/instance.cjs`.
+
 ## Desktop
 
 `desktop/main.cjs` starts the server as a child process and opens one window. It prefers the same port every time, because the theme is remembered by address.

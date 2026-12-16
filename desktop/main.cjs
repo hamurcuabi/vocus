@@ -4,6 +4,7 @@ const net = require('node:net');
 const path = require('node:path');
 
 const serverDir = app.isPackaged ? path.join(process.resourcesPath, 'server') : path.join(__dirname, '..', 'dist', 'server');
+const { claim, defaultDataDir, isAlive, waitUntilAlive } = require(path.join(serverDir, 'instance.cjs'));
 // The same address every time, so the browser side (theme, language) remembers its settings.
 const PREFERRED_PORT = 48210;
 
@@ -21,26 +22,44 @@ const listen = (port) =>
     });
   });
 
-async function startServer() {
+/** Connects to the VoCus that already runs on this data folder, or starts the server here. */
+async function connect() {
   const port = await listen(PREFERRED_PORT).catch(() => listen(0));
-  url = `http://127.0.0.1:${port}`;
-  server = utilityProcess.fork(path.join(serverDir, 'server.js'), [], {
-    cwd: serverDir,
-    env: { ...process.env, NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1', VOCUS_DATA_DIR: path.join(app.getPath('userData'), 'data') },
-  });
-  let exited = false;
-  server.once('exit', () => {
-    exited = true;
+  const claimed = await claim(defaultDataDir(), port);
+  if (claimed.running) {
+    url = claimed.running.url;
+    followOther(claimed.running);
+    return;
+  }
+
+  const child = utilityProcess.fork(path.join(serverDir, 'server.js'), [], { cwd: serverDir, env: { ...process.env, ...claimed.env } });
+  server = child;
+  app.once('quit', claimed.release);
+  child.once('exit', () => {
+    claimed.release();
     if (window && !quitting) {
       dialog.showErrorBox('VoCus', 'VoCus stopped unexpectedly. Please open it again.');
       app.quit();
     }
   });
-  for (let i = 0; i < 150 && !exited; i++) {
-    if (await fetch(url).then(() => true, () => false)) return;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error('The VoCus server did not start.');
+  if (!(await waitUntilAlive(claimed.lock))) throw new Error('The VoCus server did not start.');
+  url = claimed.lock.url;
+}
+
+/** When the other VoCus is closed, this one takes over and the window goes on. */
+function followOther(running) {
+  const timer = setInterval(async () => {
+    if (quitting || (await isAlive(running)) || (await isAlive(running))) return;
+    clearInterval(timer);
+    const place = window ? new URL(window.webContents.getURL()) : null;
+    try {
+      await connect();
+      if (window) window.loadURL(url + (place ? place.pathname + place.search : ''));
+    } catch (err) {
+      dialog.showErrorBox('VoCus', String(err?.message ?? err));
+      app.quit();
+    }
+  }, 2_000);
 }
 
 function openWindow() {
@@ -96,7 +115,7 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(async () => {
     try {
-      await startServer();
+      await connect();
       openWindow();
     } catch (err) {
       dialog.showErrorBox('VoCus', String(err?.message ?? err));

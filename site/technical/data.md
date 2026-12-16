@@ -3,6 +3,7 @@
 Everything is JSON in one folder. `src/lib/data-dir.ts` finds it: `VOCUS_DATA_DIR` if it is set, otherwise `data` in the working folder.
 
 ```text
+server.json                       address of the running server, removed when it ends
 app.json                          language, AI connection, password hash
 projects.json                     the apps and their settings
 projects/<app>_reviews.json       reviews with analysis and status
@@ -18,6 +19,7 @@ projects/<app>_store_listing.json store page, kept for a day
 
 ## Rules
 
+- **Write with `writeJson`.** It swaps the finished file in, so nothing ever reads half a file.
 - **A new kind of file** must be added to `PROJECT_FILES` in `src/lib/storage.ts`. Otherwise it stays behind when an app is removed.
 - **A broken `projects.json` or `app.json` is an error**, not an empty list. Treating it as empty would overwrite it on the next save.
 - **Secrets never reach the browser.** Responses go through `redactProject` in `src/lib/secrets.ts`, which masks keys and webhook addresses.

@@ -4,10 +4,10 @@
 
 | How you run VoCus | Folder |
 | --- | --- |
-| `npx vocus-app` | `.vocus` in your home directory |
-| Desktop app on Mac | `~/Library/Application Support/VoCus/data` |
-| Desktop app on Windows | `%APPDATA%\VoCus\data` |
+| `npx vocus-app` or the desktop app | `.vocus` in your home directory |
 | From the source code | `data` in the project |
+
+The browser and the desktop app share the same data. You can have both open: the second one connects to the first, so a change in one is in the other too.
 
 It is a folder of plain JSON files. Copy it to make a backup. Delete it to start over.
 

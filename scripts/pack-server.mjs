@@ -14,6 +14,7 @@ for (const name of ['.next', 'node_modules', 'package.json', 'server.js']) {
 // Native image code for this computer only; images are not resized, so nothing loads it.
 for (const name of ['sharp', '@img']) fs.rmSync(path.join(to, 'node_modules', name), { recursive: true, force: true });
 
+fs.copyFileSync('bin/instance.cjs', path.join(to, 'instance.cjs'));
 fs.cpSync('.next/static', path.join(to, '.next/static'), { recursive: true });
 if (fs.existsSync('public')) fs.cpSync('public', path.join(to, 'public'), { recursive: true });
 

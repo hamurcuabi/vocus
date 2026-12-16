@@ -1,5 +1,6 @@
 import { getAppContext } from './store-listing';
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { askAi, isAiReady } from './ai';
@@ -408,7 +409,7 @@ export function saveProjectMonthlyReport(projectId: string, report: MonthlyRepor
   const reports = readProjectMonthlyReports(projectId);
   reports[reportCacheKey(report.month, report.platform || 'ALL')] = report;
   const filePath = getProjectMonthlyReportsPath(projectId);
-  fs.writeFileSync(filePath, JSON.stringify(reports, null, 2), 'utf-8');
+  writeJson(filePath, reports);
 }
 
 // AI Monthly Executive Brief Generator

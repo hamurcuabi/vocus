@@ -1,5 +1,6 @@
 import { t } from './i18n';
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { AnalyzedReview } from './types';
@@ -698,7 +699,7 @@ export function readProjectPersonas(projectId: string): CustomerPersona[] {
 export function saveProjectPersonas(projectId: string, personas: CustomerPersona[]): void {
   ensureDirs();
   const filePath = getProjectPersonasPath(projectId);
-  fs.writeFileSync(filePath, JSON.stringify(personas, null, 2), 'utf-8');
+  writeJson(filePath, personas);
 }
 
 /**

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { hasPassword, isValidSession, SESSION_COOKIE } from '@/lib/app-settings';
 
-const OPEN_PATHS = ['/login', '/api/app/login'];
+const OPEN_PATHS = ['/login', '/api/app/login', '/api/app/health'];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

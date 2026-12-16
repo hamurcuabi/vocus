@@ -1,6 +1,7 @@
 import { Type, type Schema } from '@google/genai';
 import crypto from 'crypto';
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import gplay from 'google-play-scraper';
@@ -95,9 +96,7 @@ export function readCompetitors(projectId: string): CompetitorState {
 }
 
 function writeState(projectId: string, state: CompetitorState): void {
-  const tmp = `${statePath(projectId)}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf-8');
-  fs.renameSync(tmp, statePath(projectId));
+  writeJson(statePath(projectId), state);
 }
 
 const NOT_KNOWN = 'yok';

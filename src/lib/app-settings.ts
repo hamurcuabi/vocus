@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import { writeJson } from './write-json';
 import path from 'path';
 import type { AiSettings } from './ai-providers';
 import { DATA_DIR } from './data-dir';
@@ -35,11 +36,8 @@ export function getAppSettings(): AppSettings {
 }
 
 export function updateAppSettings(updates: Partial<AppSettings>) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
   const value = { ...getAppSettings(), ...updates };
-  const temp = `${FILE}.tmp`;
-  fs.writeFileSync(temp, JSON.stringify(value, null, 2), { encoding: 'utf-8', mode: 0o600 });
-  fs.renameSync(temp, FILE);
+  writeJson(FILE, value, 0o600);
   cache = null;
 }
 

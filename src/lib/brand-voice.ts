@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import { askAi, isAiReady } from './ai';
@@ -145,7 +146,7 @@ JSON olarak yanıt ver:
     ...countFacts(texts),
   };
   if (!voice.summary) throw new Error(t('Marka dili özeti boş geldi.'));
-  fs.writeFileSync(voicePath(projectId), JSON.stringify(voice, null, 2), 'utf-8');
+  writeJson(voicePath(projectId), voice);
   return voice;
 }
 

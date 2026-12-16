@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeJson } from './write-json';
 import path from 'path';
 import { DATA_DIR, PROJECTS_DIR } from './data-dir';
 import { ProjectSettings, AnalyzedReview } from './types';
@@ -20,7 +21,7 @@ export function getProjects(): ProjectSettings[] {
 
 export function saveProjects(projects: ProjectSettings[]): void {
   ensureDirs();
-  fs.writeFileSync(PROJECTS_FILE, JSON.stringify(projects, null, 2), 'utf-8');
+  writeJson(PROJECTS_FILE, projects);
 }
 
 export function getProjectById(id: string): ProjectSettings | undefined {
@@ -96,7 +97,7 @@ export function readProjectReviews(projectId: string): AnalyzedReview[] {
 export function saveProjectReviews(projectId: string, reviews: AnalyzedReview[]): void {
   ensureDirs();
   const projectFile = getProjectReviewsPath(projectId);
-  fs.writeFileSync(projectFile, JSON.stringify(reviews, null, 2), 'utf-8');
+  writeJson(projectFile, reviews);
 }
 
 /**
@@ -141,6 +142,6 @@ export function recordProjectFeedback(log: Omit<import('./types').ReviewFeedback
   if (logs.length > 200) logs.length = 200;
   
   const filePath = getProjectFeedbackPath(log.projectId);
-  fs.writeFileSync(filePath, JSON.stringify(logs, null, 2), 'utf-8');
+  writeJson(filePath, logs);
   return newLog;
 }

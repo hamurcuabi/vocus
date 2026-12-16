@@ -3,7 +3,7 @@
  * and Linux, so all of them keep the same features. Run `npm run build` first.
  */
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -38,6 +38,11 @@ try {
   assert.equal((await json('/api/projects/demo/personas')).personas.length, 15);
   assert.ok((await json('/api/projects/demo/monthly-reports?platform=auto')).report);
   assert.ok(fs.existsSync(path.join(data, 'projects', 'demo_reviews.json')), 'data is in the chosen folder');
+
+  // A second VoCus on the same data connects to this one instead of starting another server.
+  const second = await new Promise((resolve) => execFile(process.execPath, ['bin/vocus.mjs', '--no-open', '--data', data], { env }, (error, stdout) => resolve({ error, stdout })));
+  assert.equal(second.error, null);
+  assert.match(second.stdout, new RegExp(`already running at ${base}`));
 
   await json('/api/app/settings', 'PUT', { newPassword: 'smoke-test-password' });
   assert.equal((await fetch(`${base}/api/projects`)).status, 401, 'the password protects the data');

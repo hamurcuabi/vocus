@@ -4,7 +4,6 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import net from 'node:net';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -49,24 +48,29 @@ if (values.port) {
   while (!(await isFree(port))) port++;
 }
 
-const dataDir = path.resolve(values.data ?? path.join(os.homedir(), '.vocus'));
-const url = `http://localhost:${port}`;
-Object.assign(process.env, { NODE_ENV: 'production', PORT: String(port), HOSTNAME: '127.0.0.1', VOCUS_DATA_DIR: dataDir });
+const require = createRequire(import.meta.url);
+const { claim, defaultDataDir, waitUntilAlive } = require(path.join(path.dirname(server), 'instance.cjs'));
+const dataDir = path.resolve(values.data ?? defaultDataDir());
+const claimed = await claim(dataDir, port);
+const url = (claimed.running ?? claimed.lock).url.replace('127.0.0.1', 'localhost');
 
-// The server runs in this process, so closing the terminal or pressing Ctrl+C always ends it.
-const print = console.log;
-console.log = console.info = () => {}; // progress notes of the server; warnings and errors still show
-createRequire(import.meta.url)(server);
+if (claimed.running) {
+  console.log(`VoCus is already running at ${url}`);
+} else {
+  Object.assign(process.env, claimed.env);
+  process.on('exit', claimed.release);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit());
 
-const deadline = Date.now() + 30_000;
-while (!(await fetch(url).then(() => true, () => false))) {
-  if (Date.now() > deadline) {
+  // The server runs in this process, so closing the terminal or pressing Ctrl+C always ends it.
+  const print = console.log;
+  console.log = console.info = () => {}; // progress notes of the server; warnings and errors still show
+  require(server);
+  if (!(await waitUntilAlive(claimed.lock))) {
     console.error('VoCus did not start.');
     process.exit(1);
   }
-  await new Promise((resolve) => setTimeout(resolve, 200));
+  print(`VoCus is running at ${url}\nYour data is in ${dataDir}\nPress Ctrl+C to stop.`);
 }
-print(`VoCus is running at ${url}\nYour data is in ${dataDir}\nPress Ctrl+C to stop.`);
 
 if (values.open) {
   const [command, args] =

@@ -11,6 +11,7 @@ Answers are JSON. Most have `success`, and `error` with a readable message when 
 | `/api/app/settings` | `GET` `PUT` | Language, password, AI connection status |
 | `/api/app/ai` | `POST` | Check and connect an AI |
 | `/api/app/login` | `POST` `DELETE` | Sign in, sign out |
+| `/api/app/health` | `GET` | Says which server this is, needs no password |
 | `/api/app/demo` | `POST` | Add the demo app |
 | `/api/store-search` | `GET` | Find an app in the stores |
 | `/api/projects` | `GET` `POST` | List and add apps |

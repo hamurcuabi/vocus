@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeJson } from './write-json';
 import path from 'path';
 import { PROJECTS_DIR } from './data-dir';
 import type { DeepDive, DeepDives } from './pm-personas';
@@ -18,5 +19,5 @@ export function readDeepDives(projectId: string): DeepDives {
 export function saveDeepDive(projectId: string, reviewId: string, dive: DeepDive) {
   const all = readDeepDives(projectId);
   all[reviewId] = { ...all[reviewId], [dive.personaId]: dive };
-  fs.writeFileSync(filePath(projectId), JSON.stringify(all, null, 2), 'utf-8');
+  writeJson(filePath(projectId), all);
 }

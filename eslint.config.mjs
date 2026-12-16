@@ -26,7 +26,7 @@ const eslintConfig = defineConfig([
       "react-hooks/immutability": "warn",
     },
   },
-  { files: ["desktop/**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
+  { files: ["**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
 ]);
 
 export default eslintConfig;

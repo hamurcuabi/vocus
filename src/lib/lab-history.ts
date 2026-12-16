@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { writeJson } from './write-json';
 import { PROJECTS_DIR } from './data-dir';
 import path from 'path';
 import type { ChatTopic } from './chat-topic';
@@ -51,10 +52,7 @@ export function readLabHistory(projectId: string): LabHistory {
 
 function write(projectId: string, history: LabHistory): void {
   const file = historyPath(projectId);
-  if (!file) return;
-  const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(history, null, 2), 'utf-8');
-  fs.renameSync(tmp, file);
+  if (file) writeJson(file, history);
 }
 
 const newId = (prefix: string) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
