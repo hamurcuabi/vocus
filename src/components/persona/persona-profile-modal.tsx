@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { MessageSquare, Quote, X } from 'lucide-react';
 import type { CustomerPersona } from '@/lib/customer-personas';
-import { getPersonaProfile } from '@/lib/persona-profile';
+import { getLocalProfile } from '@/lib/persona-profile';
 import { PersonaFigure } from './persona-figure';
 import { t } from '@/lib/i18n';
 
@@ -59,10 +59,10 @@ export function PersonaProfileModal({
   }, [persona, onClose]);
 
   if (!persona) return null;
-  const p = getPersonaProfile(persona);
+  const p = getLocalProfile(persona);
   const facts = [
     [t('Yaş'), String(persona.age)],
-    [t('Cinsiyet'), p.gender],
+    [t('Cinsiyet'), p.gender && t(p.gender)],
     [t('Meslek'), persona.occupation],
     [t('Şehir'), p.city],
     [t('Eğitim'), p.education],

@@ -50,6 +50,6 @@ export function t(text: string, ...values: unknown[]): string {
 /** Added to AI prompts so the answer comes in the language of the interface. */
 export function answerLanguage(): string {
   return getLang() === 'en'
-    ? 'IMPORTANT: The instructions are in Turkish, but the reader does not know Turkish. Write every text you produce in natural English, even where the instructions ask for Turkish. Keep JSON keys, ids, the fixed options you choose from, and verbatim quotes from reviews or store pages exactly as they are.'
+    ? 'IMPORTANT: The instructions are in Turkish, but the reader does not know Turkish. Write every text you produce in natural English, including titles, summaries and lists, even where the instructions ask for Turkish. Keep JSON keys, ids, the fixed options you choose from, and verbatim quotes from reviews or store pages exactly as they are.'
     : '';
 }

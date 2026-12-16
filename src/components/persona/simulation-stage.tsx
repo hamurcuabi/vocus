@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CustomerPersona } from '@/lib/customer-personas';
-import { getPersonaProfile } from '@/lib/persona-profile';
+import { getLocalProfile } from '@/lib/persona-profile';
 import { PersonaFigure, type PersonaMood } from './persona-figure';
 import { t } from '@/lib/i18n';
 
@@ -10,7 +10,7 @@ const TURN_MS = 2800;
 
 /** What the persona is weighing up, taken from their own profile. Not a result. */
 function thoughtsOf(persona: CustomerPersona): { text: string; mood: PersonaMood }[] {
-  const p = getPersonaProfile(persona);
+  const p = getLocalProfile(persona);
   const s = persona.sensitivities;
   const list: { text: string; mood: PersonaMood }[] = [{ text: t('Bir okuyayım bakalım, bu benim için ne değiştiriyor?'), mood: 'thinking' }];
   if (s.feesAndPricing === 'HIGH') list.push({ text: t('Bunun bana bir maliyeti olacak mı?'), mood: 'thinking' });

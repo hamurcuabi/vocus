@@ -92,7 +92,7 @@ function StoreRow({
           {value && (
             <li>
               <button type="button" onClick={() => pick(null)} className="w-full p-2 rounded-lg text-left text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-800">
-                {label} {t('yorumlarını ekleme')}
+                {t('{0} yorumlarını ekleme', label)}
               </button>
             </li>
           )}

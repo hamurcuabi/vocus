@@ -283,7 +283,7 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
         </section>
       )}
       <p className="text-xs text-slate-500">
-        {formatDate(report.createdAt)} {t('tarihinde son 6 ayın en fazla 100’er yorumu ve mağaza sayfaları okunarak hazırlandı. Özellikleri AI çıkardı; her birinin altında dayandığı metin var.')}
+        {t('{0} tarihinde son 6 ayın en fazla 100’er yorumu ve mağaza sayfaları okunarak hazırlandı. Özellikleri AI çıkardı; her birinin altında dayandığı metin var.', formatDate(report.createdAt))}
       </p>
     </div>
   );

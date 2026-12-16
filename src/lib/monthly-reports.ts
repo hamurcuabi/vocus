@@ -478,7 +478,7 @@ Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
     {
       "title": "Talep Edilen Özellik Başlığı",
       "suggestedAction": "PM ekibi için önerilen eylem",
-      "userDemandLevel": "Yüksek / Orta / Artışta"
+      "userDemandLevel": "${t('Yüksek')} / ${t('Orta')} / ${t('Artışta')}"
     }
   ],
   "strategicActionPlan": [

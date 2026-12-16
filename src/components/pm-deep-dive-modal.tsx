@@ -246,7 +246,7 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                   className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 flex items-center gap-2 cursor-pointer transition-all shadow-sm"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>{currentPersona.name} {t('ile Derinleştir')}</span>
+                  <span>{t('{0} ile derinleştir', currentPersona.name)}</span>
                 </button>
               </div>
             )}

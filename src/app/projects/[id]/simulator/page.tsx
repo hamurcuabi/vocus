@@ -777,7 +777,7 @@ export default function CustomerSimulatorPage() {
                           className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-                          <span>{res.personaName} {t('ile konuş')}</span>
+                          <span>{t('{0} ile konuş', res.personaName)}</span>
                         </button>
                       </Card>
                     );

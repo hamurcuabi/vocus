@@ -2,7 +2,7 @@ import { getGeminiKey } from './app-settings';
 import { geminiGenerate } from './gemini';
 import { RawReview, AnalyzedReview, AIProvider } from './types';
 import { GENERAL_AREA, findReviewTopic, hasKeyword } from './review-topics';
-import { t } from './i18n';
+import { getLang, t } from './i18n';
 
 
 export interface AIInferenceConfig {
@@ -142,11 +142,11 @@ KESİN VE TAVİZSİZ ANALİZ KURALLARI:
    - Fırsat: Referral (Arkadaşını Davet Et), uygulama mağazası puanlama veya NPS yönlendirmesi.
 5. DEV INSIGHT:
    - issue_type: 'Crash' | 'Functional Bug' | 'Visual Bug' | 'Performance' | 'None'
-   - suspected_component: Yorumun ilgili olduğu ürün alanı; kullanıcının gözünden 2-4 kelimelik Türkçe bir isim (Örn: 'Giriş & Güvenlik', 'Ödemeler & Faturalar', 'Bildirim & Canlı Destek', 'Ana Ekran & Navigasyon'). Aynı konu için hep aynı ismi kullan.
+   - suspected_component: Yorumun ilgili olduğu ürün alanı; kullanıcının gözünden 2-4 kelimelik ${getLang() === 'en' ? 'İngilizce' : 'Türkçe'} bir isim (Örn: ${['Giriş & Güvenlik', 'Ödemeler & Faturalar', 'Bildirim & Canlı Destek', 'Ana Ekran & Navigasyon'].map((area) => `'${t(area)}'`).join(', ')}). Aynı konu için hep aynı ismi kullan.
    - reproduction_hint: Test adımı veya hatayı tetikleyen kullanıcı eylemi
    - recommended_action: Ekibin alabileceği somut aksiyon
    - Uygulamanın kaynak kodunu GÖRMÜYORSUN: dosya, sınıf, modül, klasör veya servis adı uydurma; yalnızca kullanıcının yaşadığı akış üzerinden konuş.
-6. DİL: secondary_tags dahil bütün metin alanlarını Türkçe yaz.
+6. DİL: secondary_tags dahil bütün metin alanlarını ${getLang() === 'en' ? 'İngilizce' : 'Türkçe'} yaz.
 7. SUMMARY:
    - Durumu profesyonelce özetleyen 1 cümle (Ham metin DEĞİL).
 

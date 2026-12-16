@@ -21,7 +21,7 @@ export function IdeaReport({ projectName, ideas, simulations }: { projectName: s
   return (
     <div className="hidden print:block text-slate-100">
       <header className="border-b-2 border-slate-700 pb-3">
-        <h1 className="text-2xl font-bold text-white">{projectName}{t(': özellik fikirleri')}</h1>
+        <h1 className="text-2xl font-bold text-white">{t('{0}: özellik fikirleri', projectName)}</h1>
         <p className="text-sm text-slate-400 mt-1">
           {t('{0} fikir · Kaynak:', ideas.length)} {apps.join(', ')} · {formatDate(new Date().toISOString())}
         </p>

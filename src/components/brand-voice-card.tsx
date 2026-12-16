@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Loader2, MessageCircle } from 'lucide-react';
 import type { VoiceStatus } from '@/lib/brand-voice';
 import { Card } from '@/components/ui/primitives';
-import { locale, t } from '@/lib/i18n';
+import { getLang, locale, t } from '@/lib/i18n';
 
 function Habits({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
@@ -42,7 +42,7 @@ export function BrandVoiceCard({ projectId }: { projectId: string }) {
   const voice = status?.voice;
   const facts: [string, string][] = voice
     ? ([
-        [t('Hitap'), [voice.greeting, voice.address !== 'karışık' && t('“{0}” dili', voice.address)].filter(Boolean).join(' · ')],
+        [t('Hitap'), [voice.greeting, voice.address !== 'karışık' && getLang() === 'tr' && t('“{0}” dili', voice.address)].filter(Boolean).join(' · ')],
         [t('Uzunluk'), t('Yaklaşık {0} karakter', voice.typicalLength)],
         [t('Emoji'), voice.emojis.length ? t('{0} · kullanım oranı %{1}', voice.emojis.join(' '), voice.emojiSharePct) : t('Kullanılmıyor')],
         [t('Destek adresi'), voice.supportEmails.join(', ')],

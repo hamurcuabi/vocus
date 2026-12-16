@@ -1,5 +1,5 @@
 import { getGeminiKey } from './app-settings';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type Content } from '@google/genai';
 import { answerLanguage, t } from './i18n';
 
 /**
@@ -51,12 +51,15 @@ export interface GeminiResult {
   model: string;
 }
 
-const withAnswerLanguage = (req: GeminiRequest) => {
-  const own = req.config?.systemInstruction;
+/** Puts the language rule after everything else; earlier in the prompt the Turkish examples outweigh it. */
+function withAnswerLanguage(req: GeminiRequest): GeminiRequest['contents'] {
   const language = req.ownLanguage ? '' : answerLanguage();
-  if (!language) return own;
-  return typeof own === 'string' ? `${own}\n\n${language}` : language;
-};
+  if (!language) return req.contents;
+  if (typeof req.contents === 'string') return `${req.contents}\n\n${language}`;
+  const turns = req.contents as Content[];
+  const last = turns[turns.length - 1];
+  return [...turns.slice(0, -1), { ...last, parts: [...(last.parts ?? []), { text: language }] }];
+}
 
 export function hasGeminiKey(projectKey?: string) {
   return !!(projectKey || getGeminiKey());
@@ -80,10 +83,9 @@ export async function geminiGenerate(req: GeminiRequest): Promise<GeminiResult> 
       try {
         const request = () => client.models.generateContent({
           model,
-          contents: req.contents,
+          contents: withAnswerLanguage(req),
           config: {
             ...req.config,
-            systemInstruction: withAnswerLanguage(req),
             abortSignal: AbortSignal.timeout(timeoutMs),
             // Structured extraction does not need thinking; it only adds latency on 2.5 models.
             ...(model.startsWith('gemini-2.5') && !req.config?.thinkingConfig ? { thinkingConfig: { thinkingBudget: 0 } } : {}),

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { CustomerPersona } from './customer-personas';
 
 /**
@@ -195,6 +196,14 @@ function hash(text: string): number {
   let h = 7;
   for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h;
+}
+
+/** The profile in the interface language. The gender stays a fixed value, because the figure depends on it. */
+export function getLocalProfile(persona: CustomerPersona): PersonaProfile {
+  const profile = getPersonaProfile(persona);
+  return Object.fromEntries(
+    Object.entries(profile).map(([key, value]) => [key, key === 'gender' ? value : Array.isArray(value) ? value.map((v) => t(v)) : typeof value === 'string' ? t(value) : value])
+  );
 }
 
 /** Known facts only: anything the persona does not define stays empty and is not shown. */

@@ -596,7 +596,7 @@ export default function MonthlyReportsPage() {
           <div className="flex items-center justify-between pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-indigo-400" />
-              <h3 className="text-sm font-bold text-white">{report.monthLabel} {t('İçerisinde Haftalık Hacim & Puan Trendi')}</h3>
+              <h3 className="text-sm font-bold text-white">{t('{0}: haftalık yorum sayısı ve puan', report.monthLabel)}</h3>
             </div>
             <span className="text-xs text-slate-400 font-mono">{t('Dönemsel Hacim')}</span>
           </div>
