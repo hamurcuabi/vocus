@@ -1044,7 +1044,6 @@ export const EN: Record<string, string> = {
   "Ana Ekran & Navigasyon": "Home & navigation",
   "Seçtiğiniz uygulamaların bilgileri alınamadı. Biraz sonra yeniden deneyin.": "Could not get information about the apps you chose. Try again shortly.",
   "Resmi mağaza API’si": "Official store API",
-  "Mağazalardan yorum alınamadı. Biraz sonra yeniden deneyin.": "No reviews arrived from the stores. Try again shortly.",
   "Yeni mağaza yorumu": "New store review",
   "Üniversite öğrencisi": "University student",
   "Oyuncu öğrenci": "Student gamer",
@@ -1437,5 +1436,6 @@ export const EN: Record<string, string> = {
   "İlk yorumlar geliyor": "The first reviews are on their way",
   "Arka planda çekiliyor. Beklerken diğer sayfalara geçebilirsiniz.": "They are fetched in the background. You can use the other pages meanwhile.",
   "Yorumlar inceleniyor…": "Analyzing reviews…",
-  "Yorumlar tamamlanamadı": "The reviews are not complete"
+  "Yorumlar tamamlanamadı": "The reviews are not complete",
+  "Mağazalara ulaşılamadı. Biraz sonra yeniden deneyin.": "The stores could not be reached. Try again shortly."
 };

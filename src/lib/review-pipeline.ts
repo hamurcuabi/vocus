@@ -8,8 +8,6 @@ import { t } from './i18n';
 
 /** Fetching and analyzing reviews, used by the buttons in the app and by the automatic fetch. */
 
-export class NoReviewsError extends Error {}
-
 /** Runs one job per app at a time, so two fetches cannot overwrite each other's reviews. */
 // On globalThis: the scheduler and the route handlers are separate bundles with their own modules.
 const holder = globalThis as typeof globalThis & { __vocusQueues?: Map<string, Promise<unknown>> };
@@ -41,7 +39,8 @@ async function fetchNow(id: string, options: FetchOptions) {
   const count = options.count || project.ingestion.defaultFetchCount || 50;
   const { endDate } = options;
   let { startDate } = options;
-  if (!startDate && project.ingestion.defaultDateRangeDays) {
+  // The first fetch takes whatever the stores have: a small app may have no review from the last weeks.
+  if (!startDate && project.ingestion.defaultDateRangeDays && readProjectReviews(id).length > 0) {
     startDate = new Date(Date.now() - project.ingestion.defaultDateRangeDays * 86_400_000).toISOString().split('T')[0];
   }
 
@@ -93,7 +92,6 @@ async function fetchNow(id: string, options: FetchOptions) {
     ingestionSourceUsed = t('Mağaza sayfası');
   }
 
-  if (raw.length === 0) throw new NoReviewsError(t('Mağazalardan yorum alınamadı. Biraz sonra yeniden deneyin.'));
   // The app may have been deleted while the stores were answering.
   if (!getProjectById(id)) throw new Error(t('Uygulama bulunamadı.'));
 

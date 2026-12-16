@@ -3,7 +3,7 @@
 ## No reviews arrive
 
 - **Check the country.** The App Store has separate reviews for each country. The country is chosen when you add the app; to change it, remove the app and add it again.
-- **Try a longer period.** In the app's settings, raise the number of days to look back.
+- **The app may have few reviews.** The first fetch takes everything the stores show. Later ones look back as many days as you chose in the app's settings.
 - **Wait a little.** The stores sometimes refuse requests that come too quickly.
 
 ## “The AI is very busy”

@@ -1,6 +1,6 @@
 import { after, NextResponse } from 'next/server';
 import { getBrandVoice } from '@/lib/brand-voice';
-import { fetchReviews, NoReviewsError } from '@/lib/review-pipeline';
+import { fetchReviews } from '@/lib/review-pipeline';
 import { getProjectById } from '@/lib/storage';
 import { t } from '@/lib/i18n';
 
@@ -34,6 +34,6 @@ export async function POST(
     });
   } catch (err) {
     console.error('[Store Fetch Error]:', err);
-    return NextResponse.json({ success: false, error: (err as Error).message }, { status: err instanceof NoReviewsError ? 400 : 500 });
+    return NextResponse.json({ success: false, error: (err as Error).message }, { status: 500 });
   }
 }
