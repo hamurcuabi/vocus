@@ -34,12 +34,14 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
 # everything VoCus stores: API keys, reviews, reports, ideas
 /data/
+
+# built server, npm package and desktop installers
+/dist/
+/desktop/node_modules/
+*.tgz

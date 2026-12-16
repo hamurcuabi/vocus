@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f1f33"/><stop offset="1" stop-color="#050b16"/></linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset=".6" stop-color="#06B6D4"/><stop offset="1" stop-color="#3B82F6"/></linearGradient>
+    <linearGradient id="bars" gradientUnits="userSpaceOnUse" x1="12" y1="6" x2="38" y2="34"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <g transform="translate(174 185) scale(13)">
+    <path d="M6 14C6 7.37258 11.3726 2 18 2H34C40.6274 2 46 7.37258 46 14V26C46 32.6274 40.6274 38 34 38H24L14 45V37.2435C9.28821 35.3995 6 31.0822 6 26V14Z" fill="url(#mark)" fill-opacity=".18" stroke="url(#mark)" stroke-width="2.5" stroke-linejoin="round"/>
+    <g fill="url(#bars)"><rect x="15" y="16" width="3" height="8" rx="1.5"/><rect x="21" y="11" width="3" height="18" rx="1.5"/><rect x="27" y="7" width="3" height="26" rx="1.5"/><rect x="33" y="14" width="3" height="12" rx="1.5"/></g>
+  </g>
+</svg>
