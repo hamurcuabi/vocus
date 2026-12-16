@@ -1,63 +1,74 @@
+<div align="center">
+
+<img src="src/app/icon.svg" width="112" alt="" />
+
 # VoCus
 
-VoCus collects your app's App Store and Google Play reviews, works out what users are asking for, and lets you try an idea on virtual customers before you build it.
+**Know what your users say. Test ideas before you build.**
 
-It runs on your own computer with your own Gemini key. The interface is in Turkish for now.
+VoCus collects your App Store and Google Play reviews, finds what users want,<br/>and lets you try an idea on virtual customers. Open source, on your own computer.
 
-![Virtual customers in Müşteri Lab](docs/karakterler.png)
+[![CI](https://github.com/OWNER/vocus/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/vocus/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-059669)](LICENSE)
+[![Contributions welcome](https://img.shields.io/badge/contributions-welcome-059669)](CONTRIBUTING.md)
 
-## What it does
+[Documentation](https://OWNER.github.io/vocus/) · [Download](https://github.com/OWNER/vocus/releases/latest) · [How it is built](https://OWNER.github.io/vocus/technical/architecture) · [Türkçe](README.tr.md)
 
-- **Yorumlar (Reviews):** every review in one list, with category, urgency, a short summary and a reply draft in your brand's voice.
-- **Genel Bakış (Overview):** a summary of the period, and a monthly report you can save as a PDF.
-- **İçgörüler and Sürümler (Insights and Releases):** recurring problems and requests, and how each version was received.
-- **Özellik Lab (Feature Lab):** compares your app with similar ones and lists features you could add.
-- **Müşteri Lab (Customer Lab):** describe an idea and 15 fictional customers react to it. You can then chat with each of them.
+</div>
 
-| Reviews | Overview |
+![Virtual customers reacting to an idea in Customer Lab](site/public/images/customer-lab.png)
+
+## Try it in a minute
+
+```bash
+npx vocus-app
+```
+
+Needs [Node.js](https://nodejs.org) 20.9 or newer. VoCus opens in your browser. Choose **Try it with a demo app first** to look around with made-up reviews. No account and no key are needed for that.
+
+Prefer an app? Download VoCus for **Mac, Windows or Linux** from the [latest release](https://github.com/OWNER/vocus/releases/latest). All versions have the same screens. They are not signed yet, so [your computer asks you to confirm](https://OWNER.github.io/vocus/guide/getting-started#as-a-desktop-app) the first time.
+
+## What you can do
+
+- **Read every review in one place.** Each one gets a category, an urgency and a short summary. New reviews arrive on their own.
+- **Answer in your own voice.** Drafts follow the style of your past replies. You paste them into the store.
+- **See the big picture.** An overview, a monthly report as a PDF, problems by topic, and how each release was received.
+- **Ask virtual customers.** In **Customer Lab**, 15 fictional characters react to your idea, and you can chat with each of them.
+- **Find ideas in similar apps.** **Feature Lab** lists features worth considering, each with the review or store page line it comes from.
+- **Get told about urgent reviews** in Slack, Discord or Microsoft Teams.
+
+| | |
 | --- | --- |
-| ![Reviews](docs/yorumlar.png) | ![Overview](docs/genel-bakis.png) |
+| ![Reviews](site/public/images/reviews.png) | ![Overview](site/public/images/overview.png) |
+| ![Insights](site/public/images/insights.png) | ![A character's profile](site/public/images/character.png) |
 
-Every character has a profile you can open:
+## Use the AI you want
 
-![Character profile](docs/profil.png)
-
-## Try it
-
-You need Node.js 20.9 or newer.
-
-```bash
-npm install
-npm run demo
-npm run dev
-```
-
-Open <http://localhost:3000>. `npm run demo` adds a made-up app with 20 made-up reviews, so you can look around without a key.
-
-## Turn on the AI features
-
-Reply drafts, Özellik Lab and Müşteri Lab need a [Gemini API key](https://aistudio.google.com/apikey).
-
-```bash
-cp .env.example .env.local
-```
-
-Put the key in `.env.local` and restart. Review text is sent to Google when these features run. Free keys have low limits, so a large import may need a few tries.
+Google Gemini, OpenAI, Anthropic Claude, a local model with Ollama, or any service that supports the OpenAI format. Connect one in **General settings**. See [what has been tested](https://OWNER.github.io/vocus/guide/connect-ai#what-has-been-tested).
 
 ## Good to know
 
-- **There is no login.** VoCus only listens on your own computer. Do not put it on a public server as it is.
-- **Your data stays in `data/`** as plain files, and git ignores that folder. Reviews contain user names, so treat it as personal data.
-- **Store reviews are read from public store pages** through unofficial libraries. This may be against the stores' terms, and it can stop working at any time. Checking that your use is allowed is up to you.
-- **Replies are not sent to the stores.** VoCus writes the draft and you paste it.
-- **Virtual customers are fictional.** Their answers are AI guesses, not research with real users.
-- The built-in characters and topics lean towards finance apps. You can add your own characters.
+- **Your data stays with you.** Reviews, keys and reports are files on your computer. Review texts go to the AI you connect, and nowhere else unless you set up notifications.
+- **It is for one person on one computer.** There are no user accounts. Do not put it on a public server.
+- **Reviews are read from public store pages** through unofficial libraries. This may be against the stores' terms. Checking that your use is allowed is up to you.
+- **Virtual customers are AI guesses**, not research with real users.
 
 VoCus is not affiliated with Apple or Google.
 
-## Built with
+## Development
 
-Next.js, React, TypeScript, Tailwind CSS and Gemini.
+```bash
+git clone https://github.com/OWNER/vocus.git
+cd vocus
+npm install
+npm run dev
+```
+
+Built with Next.js, React, TypeScript, Tailwind CSS and Electron. [Architecture](https://OWNER.github.io/vocus/technical/architecture) is the best place to start.
+
+## Contributing
+
+Bug reports, ideas and code are welcome, and so are better topic lists and characters for apps outside finance. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 ## License
 

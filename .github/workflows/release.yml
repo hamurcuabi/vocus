@@ -1,0 +1,52 @@
+# Push a tag such as v0.2.0. This prepares a draft release; nothing is public until you publish it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: The tag and both versions must match
+        run: |
+          for file in package.json desktop/package.json; do
+            test "v$(node -p "require('./$file').version")" = "$GITHUB_REF_NAME"
+          done
+      - run: npm ci
+      - run: npm pack
+      - run: gh release create "$GITHUB_REF_NAME" --draft --generate-notes vocus-app-*.tgz
+        env: { GH_TOKEN: "${{ github.token }}" }
+
+  desktop:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: mac }
+          - { os: windows-latest, target: win }
+          - { os: ubuntu-latest, target: linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:smoke
+      - run: npm --prefix desktop ci
+      - run: npm --prefix desktop run build:${{ matrix.target }}
+      - name: Add the installers to the draft
+        shell: bash
+        run: |
+          shopt -s nullglob
+          gh release upload "$GITHUB_REF_NAME" dist/desktop/*.dmg dist/desktop/*.exe dist/desktop/*.zip dist/desktop/*.AppImage
+        env: { GH_TOKEN: "${{ github.token }}" }

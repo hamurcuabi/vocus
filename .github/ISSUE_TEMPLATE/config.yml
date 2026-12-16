@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/OWNER/vocus/security/advisories/new
+    about: Please report it privately.
+  - name: Documentation
+    url: https://OWNER.github.io/vocus/
+    about: Guides, common problems and how VoCus is built.
