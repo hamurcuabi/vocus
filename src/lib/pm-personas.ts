@@ -21,6 +21,14 @@ export interface DeepDiveResponse {
   priorityRating: 'CRITICAL_P0' | 'HIGH_P1' | 'MEDIUM_P2' | 'LOW_P3';
 }
 
+/** A saved answer. */
+export interface DeepDive extends DeepDiveResponse {
+  createdAt: string;
+}
+
+/** By review id, then by expert. */
+export type DeepDives = Record<string, Partial<Record<PMPersonaId, DeepDive>>>;
+
 export const PM_PERSONAS: Record<PMPersonaId, PMPersonaDef> = {
   lead_pm: {
     id: 'lead_pm',

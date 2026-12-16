@@ -66,6 +66,7 @@ const PROJECT_FILES = [
   'store_listing',
   'brand_voice',
   'competitors',
+  'deep_dives',
 ];
 
 export function deleteProject(id: string): void {

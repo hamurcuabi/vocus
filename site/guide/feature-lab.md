@@ -17,3 +17,5 @@ Compares your app with similar ones and lists features worth considering.
 Every feature comes with the review or the store page line it is based on. VoCus checks that each quote really appears in the source.
 
 Save a feature as an idea, mark it **We have it**, or send it straight to [Customer Lab](./customer-lab). Saved ideas take notes and can be printed as a report.
+
+**Discover again** reads the latest reviews of the same apps and adds what is new. Earlier suggestions, saved ideas and the features you marked **We have it** stay.

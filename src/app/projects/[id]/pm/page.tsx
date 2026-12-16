@@ -8,6 +8,7 @@ import { useOnReviewsChanged } from '@/components/shell/refresh-status';
 import type { AnalyzedReview } from '@/lib/types';
 import { clusterReviews, neutralTopicName } from '@/lib/clustering';
 import { PageHeader } from '@/components/shell/page-header';
+import { SavedOpinions, useDeepDives } from '@/components/expert-opinions';
 import { PMDeepDiveModal } from '@/components/pm-deep-dive-modal';
 import { percent, t } from '@/lib/i18n';
 
@@ -152,6 +153,7 @@ export default function InsightsPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('problems');
   const [deepDive, setDeepDive] = useState<AnalyzedReview | null>(null);
+  const { dives, add: addDive } = useDeepDives(projectId);
 
   const [version, setVersion] = useState(0);
   useOnReviewsChanged(() => setVersion((v) => v + 1));
@@ -295,12 +297,13 @@ export default function InsightsPage() {
                     <Quote key={r.review_id} review={r} projectId={projectId} />
                   ))}
                 </div>
+                <SavedOpinions list={g.reviews.flatMap((r) => Object.values(dives[r.review_id] ?? {}))} />
                 <button
                   type="button"
-                  onClick={() => setDeepDive(g.reviews[0])}
+                  onClick={() => setDeepDive(g.reviews.find((r) => dives[r.review_id]) ?? g.reviews[0])}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25"
                 >
-                  <Sparkles className="w-4 h-4" /> {t('Fikri derinleştir')}
+                  <Sparkles className="w-4 h-4" /> {g.reviews.some((r) => dives[r.review_id]) ? t('Başka uzmana sor') : t('Fikri derinleştir')}
                 </button>
               </div>
             ))
@@ -321,7 +324,7 @@ export default function InsightsPage() {
         </div>
       )}
 
-      <PMDeepDiveModal isOpen={!!deepDive} onClose={() => setDeepDive(null)} review={deepDive} projectId={projectId} />
+      <PMDeepDiveModal isOpen={!!deepDive} onClose={() => setDeepDive(null)} review={deepDive} projectId={projectId} dives={dives} onSaved={addDive} />
     </div>
   );
 }

@@ -1,60 +1,36 @@
 import { NextResponse } from 'next/server';
-import { getAppContext } from '@/lib/store-listing';
-import { getProjectById, readProjectReviews } from '@/lib/storage';
-import { executePMDeepDive, PM_PERSONAS, PMPersonaId } from '@/lib/pm-skills';
+import { readDeepDives, saveDeepDive } from '@/lib/deep-dives';
 import { t } from '@/lib/i18n';
+import { executePMDeepDive, PM_PERSONAS, type PMPersonaId } from '@/lib/pm-skills';
+import { getProjectById, readProjectReviews } from '@/lib/storage';
+import { getAppContext } from '@/lib/store-listing';
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  // Return list of available personas
-  return NextResponse.json({
-    personas: Object.values(PM_PERSONAS).map(p => ({
-      id: p.id,
-      name: p.name,
-      title: p.title,
-      avatar: p.avatar,
-      badgeColor: p.badgeColor,
-      focus: p.focus
-    }))
-  });
+type Context = { params: Promise<{ id: string }> };
+
+/** Every saved expert opinion of the app. */
+export async function GET(_req: Request, { params }: Context) {
+  const { id } = await params;
+  if (!getProjectById(id)) return NextResponse.json({ success: false, error: t('Uygulama bulunamadı.') }, { status: 404 });
+  return NextResponse.json({ success: true, dives: readDeepDives(id) });
 }
 
-export async function POST(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+/** Asks one expert about one review and saves the answer. */
+export async function POST(req: Request, { params }: Context) {
   try {
     const { id } = await params;
-    const project = getProjectById(id);
-    if (!project) {
-      return NextResponse.json({ error: t('Uygulama bulunamadı.') }, { status: 404 });
-    }
+    if (!getProjectById(id)) return NextResponse.json({ success: false, error: t('Uygulama bulunamadı.') }, { status: 404 });
 
-    const body = await req.json().catch(() => ({}));
-    const { review_id, review: directReview, persona_id = 'lead_pm' } = body;
+    const { review_id, persona_id } = await req.json().catch(() => ({}));
+    const review = readProjectReviews(id).find((r) => r.review_id === review_id);
+    if (!review) return NextResponse.json({ success: false, error: t('Yorum bulunamadı.') }, { status: 404 });
 
-    let targetReview = directReview;
-    if (!targetReview && review_id) {
-      const allReviews = readProjectReviews(id);
-      targetReview = allReviews.find(r => r.review_id === review_id);
-    }
-
-    if (!targetReview) {
-      return NextResponse.json({ error: t('Yorum bulunamadı.') }, { status: 404 });
-    }
-
-    const result = await executePMDeepDive(targetReview, persona_id as PMPersonaId, {
-      businessContext: await getAppContext(id)
-    });
-
-    return NextResponse.json({
-      success: true,
-      result
-    });
-  } catch (err: any) {
-    console.error('[API PM Deep Dive Error]:', err);
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    const expert: PMPersonaId = Object.hasOwn(PM_PERSONAS, persona_id) ? persona_id : 'lead_pm';
+    const result = { ...(await executePMDeepDive(review, expert, { businessContext: await getAppContext(id) })), createdAt: new Date().toISOString() };
+    saveDeepDive(id, review.review_id, result);
+    return NextResponse.json({ success: true, result });
+  } catch (err) {
+    console.error('[Expert opinion]', err);
+    const message = err instanceof SyntaxError ? t('AI şu an yoğun, değerlendirme hazırlanamadı. Biraz sonra yeniden deneyin.') : (err as Error).message;
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

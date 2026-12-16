@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { Bookmark, Check, ChevronDown, Loader2, Plus, Printer, Search, Trash2, Users, X } from 'lucide-react';
+import { Bookmark, Check, ChevronDown, Loader2, Plus, Printer, RefreshCw, Search, Trash2, Users, X } from 'lucide-react';
 import { IdeaReport, labResultFor } from '@/components/features/idea-report';
 import { ShufflingApps } from '@/components/features/shuffling-apps';
 import { useToast } from '@/components/toast-provider';
@@ -219,12 +219,12 @@ function Results({ report, projectId, icons, onDecide }: { report: CompetitorRep
             <div className="min-w-0">
               <div className="text-sm font-semibold text-slate-100 truncate">{a.name}</div>
               <div className="flex flex-wrap items-center gap-x-3 text-sm text-slate-300 tabular-nums">
-                {a.storeRating.ios !== undefined && (
+                {!!a.storeRating.ios && (
                   <span className="inline-flex items-center gap-1">
                     <AppStoreIcon className="w-3.5 h-3.5" aria-label="App Store" /> {formatRating(a.storeRating.ios)}
                   </span>
                 )}
-                {a.storeRating.android !== undefined && (
+                {!!a.storeRating.android && (
                   <span className="inline-flex items-center gap-1">
                     <GooglePlayIcon className="w-3.5 h-3.5" aria-label="Google Play" /> {formatRating(a.storeRating.android)}
                   </span>
@@ -436,6 +436,8 @@ export default function FeatureLabPage() {
       setState(data);
       setSelected(data.selected);
       setPicking(false);
+      const added = data.report?.added;
+      if (added !== undefined) showSuccess(added > 0 ? t('{0} yeni öneri eklendi', added) : t('Yeni bir öneri çıkmadı'), t('Önceki öneriler duruyor.'));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -478,9 +480,14 @@ export default function FeatureLabPage() {
               <Printer className="w-4 h-4" /> {t('Rapor (PDF)')}
             </button>
           ) : tab === 'discover' && state?.report && !showPicker && !running ? (
-            <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
-              <Plus className="w-4 h-4" /> {t('Uygulamaları değiştir')}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => setPicking(true)} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">
+                <Plus className="w-4 h-4" /> {t('Uygulamaları değiştir')}
+              </button>
+              <button type="button" onClick={compare} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
+                <RefreshCw className="w-4 h-4" /> {t('Yeniden keşfet')}
+              </button>
+            </div>
           ) : undefined
         }
       />

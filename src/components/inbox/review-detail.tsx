@@ -23,6 +23,7 @@ import {
 } from '@/lib/review-labels';
 import { formatDate, formatFeatureSet } from '@/lib/utils';
 import { ReplyAssistant } from './reply-assistant';
+import { SavedOpinions, useDeepDives } from '../expert-opinions';
 import { PMDeepDiveModal } from '../pm-deep-dive-modal';
 import { t } from '@/lib/i18n';
 
@@ -44,6 +45,8 @@ export function ReviewDetail({
 }) {
   const [tab, setTab] = useState<Tab>('reply');
   const [deepDiveOpen, setDeepDiveOpen] = useState(false);
+  const { dives, add: addDive } = useDeepDives(projectId);
+  const opinions = Object.values(dives[review.review_id] ?? {});
   const status = review.status || 'OPEN';
   const analyzed = review.is_analyzed && review.analysis_status !== 'PENDING';
 
@@ -210,12 +213,13 @@ export function ReviewDetail({
                       <p className="text-sm text-slate-500">{t('Bu yorumda doğrudan bir ürün talebi yok.')}</p>
                     )}
                   </div>
+                  <SavedOpinions list={opinions} />
                   <button
                     type="button"
                     onClick={() => setDeepDiveOpen(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25"
                   >
-                    <Sparkles className="w-4 h-4" /> {t('Uzman görüşü al')}
+                    <Sparkles className="w-4 h-4" /> {opinions.length > 0 ? t('Başka uzmana sor') : t('Uzman görüşü al')}
                   </button>
                 </div>
               ) : (
@@ -251,7 +255,7 @@ export function ReviewDetail({
         </section>
       </div>
 
-      <PMDeepDiveModal isOpen={deepDiveOpen} onClose={() => setDeepDiveOpen(false)} review={review} projectId={projectId} />
+      <PMDeepDiveModal isOpen={deepDiveOpen} onClose={() => setDeepDiveOpen(false)} review={review} projectId={projectId} dives={dives} onSaved={addDive} />
     </article>
   );
 }

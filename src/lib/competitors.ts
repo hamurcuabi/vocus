@@ -71,6 +71,8 @@ export interface CompetitorReport {
   features: CompetitorFeature[];
   /** Some of the AI calls failed, so a section may be missing. */
   incomplete: boolean;
+  /** Suggestions that were not there before; only set when the same apps were compared again. */
+  added?: number;
 }
 
 export interface CompetitorState {
@@ -422,6 +424,36 @@ ${own.map((r, i) => `${i} | ${r.rating} | ${clip(oneLine(r.original_text!), 320)
   return features.map((f) => ({ ...f, ownDemand: demand.get(f.name)?.length ? demand.get(f.name) : undefined }));
 }
 
+/**
+ * The AI does not list exactly the same features every time. When the same apps are compared again,
+ * earlier suggestions stay unless the new list has the same one, perhaps under another name.
+ */
+async function keepEarlier(projectId: string, features: CompetitorFeature[], earlier: CompetitorFeature[]) {
+  const sameName = (a: string, b: string) => a.toLocaleLowerCase('tr') === b.toLocaleLowerCase('tr');
+  const open = earlier.filter((e) => !features.some((f) => sameName(f.name, e.name)));
+  const matches = new Map<string, string>(); // earlier name → new name
+  if (open.length > 0 && features.length > 0) {
+    const results = await askList<{ earlier?: string; same?: string }>(
+      projectId,
+      'Earlier suggestions',
+      object({ earlier: oneOf(open.map((e) => e.name)), same: oneOf([NOT_KNOWN, ...features.map((f) => f.name)]) }),
+      `Her eski öneri için: YENİ listede AYNI özellik başka bir adla da olsa varsa "same" alanına onun adını, yoksa "${NOT_KNOWN}" yaz. Benzer ama farklı özellikler aynı sayılmaz (kız çocukları ve erkek çocukları için stiller gibi).
+
+ESKİ:
+${open.map((f) => `- ${f.name}: ${f.summary}`).join('\n')}
+
+YENİ:
+${features.map((f) => `- ${f.name}: ${f.summary}`).join('\n')}`,
+    );
+    for (const { earlier: old, same } of results) if (old && same && same !== NOT_KNOWN) matches.set(old, same);
+  }
+  const known = new Set([...matches.values(), ...earlier.map((e) => e.name)].map((name) => name.toLocaleLowerCase('tr')));
+  return {
+    features: [...features, ...open.filter((e) => !matches.has(e.name))],
+    added: features.filter((f) => !known.has(f.name.toLocaleLowerCase('tr'))).length,
+  };
+}
+
 export async function analyzeCompetitors(projectId: string, chosen: AppCandidate[]): Promise<CompetitorState> {
   const project = getProjectById(projectId);
   if (!project) throw new Error(t('Uygulama bulunamadı.'));
@@ -459,11 +491,22 @@ export async function analyzeCompetitors(projectId: string, chosen: AppCandidate
     incomplete = true;
     return found;
   });
-  const features = await findOwnDemand(projectId, linked).catch((err) => {
+  const fresh = await findOwnDemand(projectId, linked).catch((err) => {
     console.warn('[Competitors] Could not look for the same demand in our reviews:', err);
     incomplete = true;
     return linked;
   });
+
+  let features = fresh;
+  let added: number | undefined;
+  if (sameApps && before.report) {
+    // Not `before`: the user may have decided on some of them while this was running.
+    const earlier = readCompetitors(projectId).report?.features ?? before.report.features;
+    ({ features, added } = await keepEarlier(projectId, fresh, earlier).catch((err) => {
+      console.warn('[Competitors] Could not match the earlier suggestions:', err);
+      return { features: [...fresh, ...earlier.filter((e) => !fresh.some((f) => f.name === e.name))], added: undefined };
+    }));
+  }
 
   const state: CompetitorState = {
     selected,
@@ -481,6 +524,7 @@ export async function analyzeCompetitors(projectId: string, chosen: AppCandidate
       })),
       features,
       incomplete,
+      added,
     },
   };
   writeState(projectId, state);

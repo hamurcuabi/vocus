@@ -31,7 +31,7 @@ All of these start with `/api/projects/<id>`.
 | `/brand-voice` | `GET` | What was learned from your replies |
 | `/feedback` | `GET` `POST` | Corrections the AI learns from |
 | `/monthly-reports` | `GET` `POST` | Read a report, or write it again with AI |
-| `/pm-deep-dive` | `GET` `POST` | Expert opinion on a review |
+| `/pm-deep-dive` | `GET` `POST` | Saved expert opinions, ask for a new one |
 | `/personas` | `GET` `POST` | Characters |
 | `/personas/<id>/chat` | `POST` | Talk to a character |
 | `/simulator/interpret` | `POST` | Turn a rough idea into a proposal |

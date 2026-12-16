@@ -50,7 +50,7 @@ const toPage = (a: any, category?: string, notes?: string, ratingCount?: number)
   description: plainText(a.description),
   releaseNotes: plainText(notes) || undefined,
   version: a.version,
-  rating: typeof a.score === 'number' ? a.score : undefined,
+  rating: a.score || undefined, // 0 means nobody has rated it yet
   screenshots: (a.screenshots ?? []).filter((s: unknown) => typeof s === 'string' && s.startsWith('https://')).slice(0, MAX_SCREENSHOTS),
 });
 /* eslint-enable @typescript-eslint/no-explicit-any */

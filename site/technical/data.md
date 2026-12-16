@@ -11,6 +11,7 @@ projects/<app>_monthly_reports.json
 projects/<app>_customer_personas.json
 projects/<app>_lab_history.json   simulations and chats
 projects/<app>_competitors.json   Feature Lab results, ideas and notes
+projects/<app>_deep_dives.json    expert opinions
 projects/<app>_brand_voice.json
 projects/<app>_store_listing.json store page, kept for a day
 ```

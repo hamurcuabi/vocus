@@ -26,7 +26,7 @@ The overview summarizes a period. The monthly report compares a month with the o
 
 ## Insights and releases
 
-Insights groups reviews by topic: problems, requests and praise. Releases shows how each version was received.
+Insights groups reviews by topic: problems, requests and praise. You can ask one of five AI experts about a request, such as a product manager or a designer. Their opinions are saved under the request. Releases shows how each version was received.
 
 ## Notifications
 

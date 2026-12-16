@@ -3,65 +3,64 @@
 import { useState } from 'react';
 import { ModalLayer } from '@/components/ui/modal-layer';
 import { AnalyzedReview } from '@/lib/types';
-import { PM_PERSONAS, PMPersonaId, DeepDiveResponse } from '@/lib/pm-personas';
-import {
-  Sparkles,
-  X,
-  Copy,
-  Check,
-  Loader2, Target, CheckCircle2
-} from 'lucide-react';
+import { PM_PERSONAS, type DeepDive, type DeepDives, type PMPersonaId } from '@/lib/pm-personas';
+import { formatDate } from '@/lib/utils';
+import { OpinionBody, PRIORITY_LABEL } from '@/components/expert-opinions';
+import { Check, Copy, Loader2, RefreshCw, Sparkles, X } from 'lucide-react';
 import { useToast } from './toast-provider';
 import { t } from '@/lib/i18n';
-
-const PRIORITY_LABEL: Record<string, string> = { get CRITICAL_P0() { return t('Kritik'); }, get HIGH_P1() { return t('Yüksek'); }, get MEDIUM_P2() { return t('Orta'); }, get LOW_P3() { return t('Düşük'); } };
 
 interface PMDeepDiveModalProps {
   isOpen: boolean;
   onClose: () => void;
   review: AnalyzedReview | null;
   projectId: string;
+  dives: DeepDives;
+  onSaved: (reviewId: string, dive: DeepDive) => void;
 }
 
-export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDiveModalProps) {
-  const { showSuccess, showError, showInfo } = useToast();
-  const [selectedPersonaId, setSelectedPersonaId] = useState<PMPersonaId>('lead_pm');
-  const [loading, setLoading] = useState(false);
-  const [analysisResult, setAnalysisResult] = useState<DeepDiveResponse | null>(null);
+export function PMDeepDiveModal(props: PMDeepDiveModalProps) {
+  // A new review starts with a fresh window, on an opinion that is already there if it has one.
+  return props.isOpen && props.review ? <DeepDiveWindow key={props.review.review_id} {...props} review={props.review} /> : null;
+}
+
+function DeepDiveWindow({ onClose, review, projectId, dives, onSaved }: PMDeepDiveModalProps & { review: AnalyzedReview }) {
+  const { showError, showInfo } = useToast();
+  const saved = dives[review.review_id] ?? {};
+  const [selectedPersonaId, setSelectedPersonaId] = useState<PMPersonaId>(() => (Object.keys(saved)[0] as PMPersonaId) ?? 'lead_pm');
+  const [loadingId, setLoadingId] = useState<PMPersonaId | null>(null);
   const [hasCopied, setHasCopied] = useState(false);
-
-  if (!isOpen || !review) return null;
-
+  const loading = loadingId === selectedPersonaId;
+  const analysisResult = saved[selectedPersonaId] ?? null;
   const currentPersona = PM_PERSONAS[selectedPersonaId];
 
   const handleRunDeepDive = async (personaIdToUse: PMPersonaId = selectedPersonaId) => {
-    setLoading(true);
+    setLoadingId(personaIdToUse);
     try {
       const res = await fetch(`/api/projects/${projectId}/pm-deep-dive`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          review,
+          review_id: review.review_id,
           persona_id: personaIdToUse
         })
       });
       const data = await res.json();
       if (res.ok && data.success && data.result) {
-        setAnalysisResult(data.result);
-        showSuccess(t('Analiz Tamamlandı'), t('{0} analizi başarıyla hazırladı.', PM_PERSONAS[personaIdToUse].name));
+        onSaved(review.review_id, data.result);
       } else {
         showError(t('Analiz Başarısız'), data.error || t('Analiz hazırlanamadı. Yeniden deneyin.'));
       }
     } catch (err: any) {
       showError(t('Bağlantı Hatası'), err.message);
     } finally {
-      setLoading(false);
+      setLoadingId(null);
     }
   };
 
   const handleCopyMarkdown = () => {
     if (!analysisResult) return;
-    const text = t('# {0}\n**Uzman:** {1} ({2})\n**Öncelik:** {3}\n\n{4}\n\n### Temel Aksiyonlar:\n{5}', analysisResult.featureTitle, analysisResult.personaName, analysisResult.personaTitle, PRIORITY_LABEL[analysisResult.priorityRating] ?? analysisResult.priorityRating, analysisResult.analysisMarkdown, analysisResult.keyActionItems.map(a => `- ${a}`).join('\n'));
+    const text = t('# {0}\n**Uzman:** {1} ({2})\n**Öncelik:** {3}\n\n{4}\n\n### Temel Aksiyonlar:\n{5}', analysisResult.featureTitle, analysisResult.personaName, t(analysisResult.personaTitle), PRIORITY_LABEL[analysisResult.priorityRating] ?? analysisResult.priorityRating, analysisResult.analysisMarkdown, analysisResult.keyActionItems.map(a => `- ${a}`).join('\n'));
     navigator.clipboard.writeText(text);
     setHasCopied(true);
     showInfo(t('Kopyalandı'), t('Analiz panoya kopyalandı.'));
@@ -82,7 +81,7 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
-                  {t('AI Product Advisory Council')}
+                  {t('Uzman görüşü')}
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
                   {review.platform} • v{review.app_version}
@@ -136,7 +135,7 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                       type="button"
                       onClick={() => {
                         setSelectedPersonaId(p.id);
-                        handleRunDeepDive(p.id);
+                        if (!saved[p.id] && !loadingId) handleRunDeepDive(p.id);
                       }}
                       className={`w-full p-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isSelected
@@ -151,6 +150,7 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                         </div>
                         <span className="text-[10px] text-slate-400 block truncate">{t(p.title)}</span>
                       </div>
+                      {saved[p.id] && <Check className="w-4 h-4 ml-auto shrink-0 text-emerald-400" aria-label={t('Kayıtlı')} />}
                     </button>
                   );
                 })}
@@ -180,10 +180,10 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-white">{analysisResult.personaName}</span>
                         <span className="text-[10px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">
-                          {analysisResult.personaTitle}
+                          {t(analysisResult.personaTitle)}
                         </span>
                       </div>
-                      <span className="text-[11px] font-medium text-amber-300 truncate block mt-0.5">
+                      <span className="text-sm font-medium text-amber-300 block mt-0.5">
                         {analysisResult.featureTitle}
                       </span>
                     </div>
@@ -200,29 +200,9 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                   </span>
                 </div>
 
-                {/* Markdown Analysis Container */}
-                <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-800 text-xs text-slate-200 leading-relaxed font-sans max-h-[360px] overflow-y-auto space-y-3">
-                  <div className="prose prose-invert prose-xs max-w-none whitespace-pre-line">
-                    {analysisResult.analysisMarkdown}
-                  </div>
+                <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-800">
+                  <OpinionBody dive={analysisResult} />
                 </div>
-
-                {/* Key Action Items Checklist */}
-                {analysisResult.keyActionItems.length > 0 && (
-                  <div className="p-3 rounded-xl bg-indigo-950/20 border border-indigo-500/30 space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5" /> {t('Sonraki adımlar')}
-                    </span>
-                    <ul className="space-y-1 text-xs text-slate-300">
-                      {analysisResult.keyActionItems.map((act, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
-                          <span>{act}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
             ) : (
               <div className="flex-1 min-h-[300px] flex flex-col items-center justify-center p-6 text-center bg-slate-950/40 rounded-xl border border-dashed border-slate-800 space-y-3">
@@ -245,12 +225,20 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
             )}
 
             {/* Bottom Actions Bar */}
-            {analysisResult && (
+            {analysisResult && !loading && (
               <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
                 <span className="text-[11px] text-slate-400">
-                  {t('Kopyalayıp iş takip aracınıza yapıştırabilirsiniz.')}
+                  {t('{0} tarihinde kaydedildi.', formatDate(analysisResult.createdAt))}
                 </span>
                 <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleRunDeepDive()}
+                    disabled={!!loadingId}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> {t('Yeniden sor')}
+                  </button>
                   <button
                     onClick={handleCopyMarkdown}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -260,7 +248,7 @@ export function PMDeepDiveModal({ isOpen, onClose, review, projectId }: PMDeepDi
                     }`}
                   >
                     {hasCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-                    <span>{hasCopied ? t('Kopyalandı!') : t('1-Pager PRD Kopyala')}</span>
+                    <span>{hasCopied ? t('Kopyalandı!') : t('Kopyala')}</span>
                   </button>
                 </div>
               </div>

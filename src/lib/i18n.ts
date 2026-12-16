@@ -29,7 +29,7 @@ export const locale = () => (getLang() === 'en' ? 'en-GB' : 'tr-TR');
 /** "1 reviews ask" → "1 review asks". Turkish has no plural after a number, so the texts do not carry one. */
 const singular = (text: string) =>
   text.replace(
-    /(?<![\d.,])1 ((?:[a-z]+ ){0,3}?)(reviews|topics|requests|people|ideas|apps|characters|customers|complaints|ratings|times)\b(?: (ask|mention|report|were)\b)?/g,
+    /(?<![\d.,])1 ((?:[a-z]+ ){0,3}?)(reviews|topics|requests|people|ideas|apps|characters|customers|complaints|ratings|suggestions|times)\b(?: (ask|mention|report|were)\b)?/g,
     (_, between, noun, verb) =>
       `1 ${between}${noun === 'people' ? 'person' : noun.slice(0, -1)}${verb ? ` ${verb === 'were' ? 'was' : `${verb}s`}` : ''}`
   );
