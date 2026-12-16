@@ -58,3 +58,7 @@ VoCus is not affiliated with Apple or Google.
 ## Built with
 
 Next.js, React, TypeScript, Tailwind CSS and Gemini.
+
+## License
+
+[AGPL-3.0](LICENSE). You can use, change and share VoCus. If you offer a changed version to others, including as an online service, you must share its source code under the same license.
