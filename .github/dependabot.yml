@@ -5,6 +5,10 @@ updates:
     schedule: { interval: monthly }
     groups:
       minor: { update-types: [minor, patch] }
+    ignore:
+      # The types follow the oldest Node.js VoCus supports (engines in package.json), not the newest.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
