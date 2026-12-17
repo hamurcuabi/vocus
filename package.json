@@ -42,7 +42,7 @@
     "site": "npm --prefix site run dev"
   },
   "devDependencies": {
-    "@google/genai": "^2.28.0",
+    "@google/genai": "^3.9.0",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
