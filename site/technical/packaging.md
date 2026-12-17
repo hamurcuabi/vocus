@@ -35,7 +35,7 @@ The files appear in `dist/desktop`. Each system builds its own best; on Apple si
 
 ## The same on every system
 
-`npm run test:smoke` starts the packed server and opens every screen. GitHub runs it on Windows, macOS and Linux for every change.
+`npm run test:smoke` starts the packed server and opens every screen. GitHub runs it on Linux and Windows for every change. macOS runners are often queued for long, so macOS runs before each release, or when you start the CI workflow by hand with "Also on macOS" ticked.
 
 ## Releasing
 

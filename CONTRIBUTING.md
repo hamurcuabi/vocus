@@ -35,7 +35,7 @@ npm run check:i18n
 npm run build && npm run test:smoke
 ```
 
-GitHub runs the same checks, and opens every screen on Windows, macOS and Linux.
+GitHub runs the same checks, and opens every screen on Linux and Windows. macOS is tested before each release.
 
 - **One subject per pull request.** Say what changes for the user, and add a picture if a screen changes.
 - **Add a test** when you fix a bug in `src/lib`.
