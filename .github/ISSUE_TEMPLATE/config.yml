@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: A question
+    url: https://github.com/hamurcuabi/vocus/discussions
+    about: How to do something, or whether VoCus fits your case. Ask here.
   - name: A security problem
     url: https://github.com/hamurcuabi/vocus/security/advisories/new
     about: Please report it privately.

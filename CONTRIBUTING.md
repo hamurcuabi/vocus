@@ -2,6 +2,10 @@
 
 Thank you for helping. You do not need to be a developer: a clear bug report or a better sentence is a real contribution.
 
+## Ask a question
+
+Not sure how something works, or whether VoCus fits your case? Ask in [Discussions](https://github.com/hamurcuabi/vocus/discussions). Questions are welcome in English or Turkish.
+
 ## Report a bug or suggest an idea
 
 [Open an issue](https://github.com/hamurcuabi/vocus/issues/new/choose) and follow the form. Please do not paste real user names, keys or private company data. For security problems, follow [SECURITY.md](SECURITY.md) instead.
@@ -38,6 +42,15 @@ GitHub runs the same checks, and opens every screen on Windows, macOS and Linux.
 - **Texts:** put them through `t()` and add the English version. You do not need to know Turkish. See [Languages](https://hamurcuabi.github.io/vocus/technical/languages).
 - **Same on every system:** the browser, Mac, Windows and Linux versions share every screen and feature. Please keep it that way.
 - **Never commit** the `data` folder, keys or real reviews.
+
+## After you open a pull request
+
+- GitHub runs the checks above. A pull request can only be merged when all of them pass, so look at the result first and fix what fails.
+- A maintainer reads every pull request and answers. Small fixes are often merged as they are; for larger changes there may be questions.
+- Pull requests are squashed into one commit, so you do not need to tidy your history.
+- If you are not sure about something, open the pull request anyway and say so. A draft pull request is fine.
+
+Looking for something to start with? See the issues labelled [good first issue](https://github.com/hamurcuabi/vocus/labels/good%20first%20issue) and [help wanted](https://github.com/hamurcuabi/vocus/labels/help%20wanted), or the list below.
 
 ## Principles
 
