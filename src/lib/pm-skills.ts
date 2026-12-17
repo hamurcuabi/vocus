@@ -2,6 +2,7 @@ import { askAi } from './ai';
 import { AnalyzedReview } from './types';
 import { PM_PERSONAS, PMPersonaId, PMPersonaDef, DeepDiveResponse } from './pm-personas';
 import { t } from './i18n';
+import { expertReviewPrompt } from '../prompts/expert-review';
 
 export { PM_PERSONAS };
 export type { PMPersonaId, PMPersonaDef, DeepDiveResponse };
@@ -15,27 +16,7 @@ export async function executePMDeepDive(
   const originalText = review.original_text || review.summary;
   const opp = review.pm_insight?.feature_opportunity || review.summary || t('Özellik iyileştirmesi');
 
-  const prompt = `${persona.systemPrompt}
-
-İNCELENECEK ÜRÜN GERİ BİLDİRİMİ VE KULLANICI SESİ:
-- Uygulama / Platform: ${review.platform} (v${review.app_version || 'N/A'}, Puan: ${review.rating}/5★)
-- Kullanıcı Yorumu: "${originalText}"
-- Birincil Kategori: ${review.primary_category}
-- Mevcut PM Çıkarımı: "${review.pm_insight?.key_takeaway || 'N/A'}"
-- Önerilen Fırsat: "${opp}"
-${config?.businessContext ? `\nŞİRKET / PROJE BAĞLAMI:\n${config.businessContext}\n` : ''}
-
-GÖREV:
-Yukarıdaki uzmanlık rolünü (persona) birebir üstlenerek bu fikri derinleştir.
-Analizini hem üst yönetimin hem de yazılım/tasarım ekiplerinin hemen anlayabileceği, uygulanabilir ve son derece profesyonel bir üslupla hazırla.
-
-Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
-{
-  "featureTitle": "Kısa, çarpıcı özellik/çözüm başlığı (örn: Akıllı Biyometrik Onboarding & Safe-Mode Giriş)",
-  "analysisMarkdown": "Markdown formatında detaylı, başlıkları ve maddeleri olan persona analizi (RICE puanlaması, akışlar, hipotezler vb.)",
-  "keyActionItems": ["1. Aksiyon adımı", "2. Aksiyon adımı", "3. Aksiyon adımı"],
-  "priorityRating": "CRITICAL_P0" | "HIGH_P1" | "MEDIUM_P2" | "LOW_P3"
-}`;
+  const prompt = expertReviewPrompt({ persona, review, originalText, opp, businessContext: config?.businessContext });
 
   const response = await askAi({
     label: 'PM Skills',

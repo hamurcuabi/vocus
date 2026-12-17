@@ -1,7 +1,7 @@
 import { askAi, isAiReady, noAiMessage } from './ai';
 import { CustomerPersona, localizePersona, readProjectPersonas } from './customer-personas';
-import { topicBrief, type ChatTopic } from './chat-topic';
-import { profileBrief } from './persona-profile';
+import { type ChatTopic } from './chat-topic';
+import { focusGroupPrompt, personaChatInstruction } from '../prompts/customer-lab';
 import { getProjectById } from './storage';
 import { getAppContext } from './store-listing';
 import { t } from './i18n';
@@ -68,61 +68,7 @@ export async function runFocusGroupSimulation(
   try {
 
     const appContext = await getAppContext(projectId);
-    const prompt = `Sen Mobil Ürün Yönetimi ve Sentetik Kullanıcı Araştırmaları (Synthetic Focus Group) Direktörüsün.
-Aşağıda yer alan ${project.name} mobil uygulamasına eklenecek yeni ürün özelliği / politika değişikliğini ${personas.length} farklı müşteri personasına sunarak bir SANAL ODAK GRUP SİMÜLASYONU (Customer Digital Twins Simulation) gerçekleştireceksin.
-
-ŞİRKET / PROJE:
-${project.name} (${project.description || 'mobil uygulama'})
-${appContext}
-
-ÖNERİLEN YENİ ÖZELLİK / DEĞİŞİKLİK:
-Başlık: "${proposalTitle}"
-Detaylar: "${proposalDetails}"
-
-TEST EDİLECEK ${personas.length} MÜŞTERİ PERSONASI:
-${personas.map(p => `
-- ID: ${p.id}
-İsim: ${p.name} (${p.age} yaş, ${p.occupation}, ${p.segmentTitle})
-Kişisel profil: ${profileBrief(p)}
-Karakter & Alışkanlıklar: ${p.description}
-Hassasiyetler: Ücretler=${p.sensitivities.feesAndPricing}, Arayüz Sürtünmesi=${p.sensitivities.uiFriction}, Destek=${p.sensitivities.supportAccessibility}
-Sistem Rolü: ${p.systemPrompt}
-`).join('\n')}
-
-GÖREV:
-1. Her personanın karakterine, yaşantısına ve hassasiyetlerine harfiyen bürünerek bu özelliğe vereceği anlık, filtreli olmayan gerçek tüketici tepkisini simüle et.
-2. Ortak panel metriklerini (Kabul oranı, Churn riski, Beklenmeyen yan etkiler / Blind spots, PM için 3 kritik tavsiye) hesapla.
-
-Aşağıdaki JSON şemasına harfiyen uyarak yanıt ver:
-{
-  "executiveSummary": "2-3 cümlelik üst düzey simülasyon sonucu ve genel kullanıcı hissiyatı",
-  "overallScore": 3.2,
-  "projectedRatingDelta": -0.3,
-  "acceptanceRatePct": 65,
-  "churnRiskLevel": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
-  "highestRiskSegment": "En çok tepki gösteren ve terk etme riski olan personanın adı ve segmenti",
-  "unintendedConsequences": [
-    "Tasarımcıların veya PM'in düşünmediği 1. kör nokta / yan etki",
-    "2. olası risk veya suistimal senaryosu"
-  ],
-  "pmActionableAdvice": [
-    "Özelliği iptal etmeden kullanıcı tepkisini %50 düşürecek 1. taktiksel düzeltme",
-    "2. iletişim veya kademeli açılış (rollout) önerisi",
-    "3. alternatif çözüm önerisi"
-  ],
-  "personaResults": [
-    {
-      "personaId": "persona_id",
-      "sentimentScore": 1 to 5 (sayı),
-      "verdict": "VERY_POSITIVE" | "POSITIVE" | "NEUTRAL" | "NEGATIVE" | "HIGH_CHURN_RISK",
-      "reactionQuote": "Personanın ağzından doğrudan Türkçe, canlı, samimi ve otantik alıntı",
-      "pros": ["Beğendiği 1-2 nokta"],
-      "cons": ["Kızdığı veya endişelendiği 1-2 nokta"],
-      "churnProbabilityPct": 10 to 90 (sayı),
-      "conditionalDemand": "Neyi düzeltirseniz veya ne eklerseniz bu özelliği kabullenirim?"
-    }
-  ]
-}`;
+    const prompt = focusGroupPrompt({ project, appContext, proposalTitle, proposalDetails, personas });
 
     const ask = () => askAi({
       label: 'Simulation',
@@ -198,14 +144,7 @@ export async function chatWithCustomerPersona(
 
   // No canned answer on failure: it would be saved and read as something the persona said.
 
-  const systemInstruction = `${persona.systemPrompt}
-Kişisel profilin: ${profileBrief(persona)}
-Sen şu an bir Ürün Yöneticisi (PM) ile birebir kullanıcı mülakatındasın.
-Görevin:
-- Kesinlikle bir AI veya yapay zeka olduğunu belli etme!
-- Kendini ${persona.name} (${persona.age} yaşında, ${persona.occupation}) olarak bil.
-- Gerçek bir ${project?.name || 'mobil uygulama'} kullanıcısı gibi samimi, duygularını saklamayan, gerekirse eleştiren, gerekirse öven canlı bir dille konuş.
-- Cevapların gerçekçi olsun; yapay zeka gibi uzun ve liste halinde değil, konuşma dilinde doğal 2-4 cümleyle yanıt ver.${topic ? `\n\n${topicBrief(topic)}` : ''}`;
+  const systemInstruction = personaChatInstruction({ persona, appName: project?.name, topic });
 
   const contents = [
     ...chatHistory.map(m => ({

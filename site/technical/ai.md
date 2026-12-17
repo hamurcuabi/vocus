@@ -13,6 +13,10 @@ flowchart LR
   o --> cu[Other services]
 ```
 
+## Prompts
+
+Every prompt is in `src/prompts`, one file per feature: a function that gets the data and returns the text. The feature in `src/lib` collects the data, calls `askAi` and checks the answer. To see or change what the model is asked, open the file for that feature; `src/prompts/README.md` lists them.
+
 ## Requests
 
 Requests are written in Gemini's format, because VoCus started with it. `ai-openai.ts` turns them into chat messages. JSON modes differ between services, so it asks for JSON in the prompt and cuts the JSON out of the answer.
