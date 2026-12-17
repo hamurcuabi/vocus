@@ -22,7 +22,7 @@ jobs:
           done
       - run: npm ci
       - run: npm pack
-      - run: gh release create "$GITHUB_REF_NAME" --draft --generate-notes vocus-app-*.tgz
+      - run: gh release create "$GITHUB_REF_NAME" --draft --notes-file .github/release-notes.md --generate-notes vocus-app-*.tgz
         env: { GH_TOKEN: "${{ github.token }}" }
 
   desktop:

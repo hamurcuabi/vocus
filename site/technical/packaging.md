@@ -41,5 +41,5 @@ The files appear in `dist/desktop`. Each system builds its own best; on Apple si
 
 1. Change the version in `package.json` and `desktop/package.json`, and describe it in `CHANGELOG.md`.
 2. Push a tag such as `v0.2.0`.
-3. GitHub builds all installers and prepares a **draft** release. Check it, then publish it.
-4. Run `npm publish` to update the `npx` command.
+3. GitHub builds all installers and prepares a **draft** release. Its notes start with `.github/release-notes.md`, which tells people which file to download. Check it, then publish it.
+4. Run `npm publish` from the same commit to update the `npx` command. npm only accepts it from an account with two-factor authentication on.
