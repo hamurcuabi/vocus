@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { AiConnection, type ConnectedAi } from '@/components/ai-connection';
 import { changeLanguage } from '@/components/shell/app-gate';
 import { useToast } from '@/components/toast-provider';
@@ -9,13 +10,8 @@ import { getLang, t } from '@/lib/i18n';
 import { getThemeChoice, setThemeChoice, type ThemeChoice } from '@/lib/theme';
 
 interface Settings {
-  hasPassword: boolean;
   ai: ConnectedAi | null;
 }
-
-const INPUT = 'w-full h-11 px-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
-const PRIMARY = 'h-11 px-5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50 inline-flex items-center justify-center gap-2 shrink-0';
-const SECONDARY = 'h-11 px-5 rounded-xl text-sm font-medium border border-slate-700 text-slate-200 hover:bg-slate-800 disabled:opacity-50 shrink-0';
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
@@ -51,11 +47,11 @@ function Choices<T extends string>({ label, value, options, onChange }: { label:
 export default function AppSettingsPage() {
   const { showError, showSuccess } = useToast();
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
   const [theme, setTheme] = useState<ThemeChoice>(getThemeChoice);
   const lang = getLang();
+  const router = useRouter();
+  // Back to where the settings were opened from; opened directly, to the app list.
+  const goBack = () => (window.history.length > 1 ? router.back() : router.push('/'));
 
   const load = useCallback(() => {
     fetch('/api/app/settings').then((r) => r.json()).then(setSettings).catch(() => {});
@@ -63,7 +59,6 @@ export default function AppSettingsPage() {
   useEffect(load, [load]);
 
   const save = async (body: object, done: string) => {
-    setBusy(true);
     try {
       const res = await fetch('/api/app/settings', {
         method: 'PUT',
@@ -75,27 +70,29 @@ export default function AppSettingsPage() {
         showError(t('Kaydedilemedi'), data.error);
         return;
       }
-      setCurrentPassword('');
-      setNewPassword('');
       showSuccess(done);
       load();
     } catch {
       showError(t('Kaydedilemedi'), t('VoCus’a ulaşılamadı. Yeniden deneyin.'));
-    } finally {
-      setBusy(false);
     }
-  };
-
-  const signOut = async () => {
-    await fetch('/api/app/login', { method: 'DELETE' });
-    window.location.assign('/login');
   };
 
   if (!settings) return <Loader2 className="w-6 h-6 mx-auto mt-20 animate-spin text-slate-400" />;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-white">{t('Genel ayarlar')}</h1>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label={t('Geri')}
+          title={t('Geri')}
+          className="w-9 h-9 -ml-1 rounded-xl inline-flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+        <h1 className="text-2xl font-bold tracking-tight text-white">{t('Genel ayarlar')}</h1>
+      </div>
 
       <Section title={t('Dil')} description={t('Arayüz ve bundan sonraki AI metinleri bu dilde olur. Daha önce yazılmış analizler değişmez.')}>
         <Choices
@@ -125,34 +122,6 @@ export default function AppSettingsPage() {
         <AiConnection connected={settings.ai} onChange={load} onDisconnect={() => save({ disconnectAi: true }, t('AI bağlantısı kaldırıldı'))} />
       </Section>
 
-      <Section
-        title={t('Şifre')}
-        description={settings.hasPassword ? t('VoCus açılırken şifre soruluyor.') : t('Şifre koyarsanız VoCus açılırken sorulur. Unutursanız geri almanın yolu yoktur, bir yere not edin.')}
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            save({ currentPassword, newPassword }, t('Şifre kaydedildi'));
-          }}
-          className="space-y-3"
-        >
-          {settings.hasPassword && (
-            <input type="password" autoComplete="current-password" aria-label={t('Şu anki şifre')} placeholder={t('Şu anki şifre')} value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className={INPUT} />
-          )}
-          <input type="password" autoComplete="new-password" aria-label={t('Yeni şifre (en az 8 karakter)')} placeholder={t('Yeni şifre (en az 8 karakter)')} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={INPUT} />
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" disabled={busy || !newPassword || (settings.hasPassword && !currentPassword)} className={PRIMARY}>
-              {settings.hasPassword ? t('Şifreyi değiştir') : t('Şifre koy')}
-            </button>
-            {settings.hasPassword && (
-              <>
-                <button type="button" disabled={busy || !currentPassword} onClick={() => save({ currentPassword, newPassword: null }, t('Şifre kaldırıldı'))} className={SECONDARY}>{t('Şifreyi kaldır')}</button>
-                <button type="button" onClick={signOut} className={SECONDARY}>{t('Çıkış yap')}</button>
-              </>
-            )}
-          </div>
-        </form>
-      </Section>
     </div>
   );
 }

@@ -31,20 +31,6 @@ test('texts follow the chosen language', async () => {
   assert.equal(i18n.t('çevirisi olmayan metin'), 'çevirisi olmayan metin');
 });
 
-test('a password change signs everyone out', async () => {
-  const { settings } = await load();
-  settings.setPassword('correct horse');
-  assert.equal(settings.checkPassword('correct horse'), true);
-  assert.equal(settings.checkPassword('wrong horse'), false);
-  const { value } = settings.createSession();
-  assert.equal(settings.isValidSession(value), true);
-  assert.equal(settings.isValidSession(`9${value}`), false);
-  settings.setPassword('another one');
-  assert.equal(settings.isValidSession(value), false);
-  settings.setPassword(null);
-  assert.equal(settings.hasPassword(), false);
-});
-
 test('removing an app deletes its files and nobody else’s', async () => {
   const { storage, demo } = await load();
   assert.equal(demo.addDemoApp(), true);

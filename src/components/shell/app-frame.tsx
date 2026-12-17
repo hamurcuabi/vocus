@@ -19,8 +19,6 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
   const project = parseProjectPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  if (pathname === '/login') return <main className="flex-1 px-4">{children}</main>;
-
   if (!project) {
     return (
       <>

@@ -14,10 +14,6 @@ Your provider refused the request, usually because a free key reached its limit.
 
 They were fetched before an AI was connected, so they only have keyword labels. When you connect one, they are analyzed again right away.
 
-## I forgot the password
-
-There is no recovery. Close VoCus, open `app.json` in [your data folder](./privacy#where-it-is) and delete the `password` entry.
-
 ## New reviews are not fetched on their own
 
 VoCus only does this while it is running.

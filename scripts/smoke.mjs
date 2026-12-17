@@ -31,7 +31,7 @@ try {
   await json('/api/app/demo', 'POST');
 
   const screens = ['', '/summary', '/reports', '/pm', '/dev', '/features', '/simulator', '/settings'].map((s) => `/projects/demo${s}`);
-  for (const page of ['/', '/app-settings', '/login', '/how-it-works', ...screens]) {
+  for (const page of ['/', '/app-settings', '/how-it-works', ...screens]) {
     assert.equal((await fetch(base + page)).status, 200, page);
   }
   assert.equal((await json('/api/projects/demo/reviews')).reviews.length, 20);
@@ -44,8 +44,6 @@ try {
   assert.equal(second.error, null);
   assert.match(second.stdout, new RegExp(`already running at ${base}`));
 
-  await json('/api/app/settings', 'PUT', { newPassword: 'smoke-test-password' });
-  assert.equal((await fetch(`${base}/api/projects`)).status, 401, 'the password protects the data');
   console.log(`All screens work on ${process.platform}.`);
 } finally {
   child.removeAllListeners('exit');

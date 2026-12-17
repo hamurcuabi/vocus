@@ -3,6 +3,9 @@ import { askGemini } from './ai-gemini';
 import { askOpenAiCompatible } from './ai-openai';
 import { getAiSettings } from './app-settings';
 import { answerLanguage, t } from './i18n';
+import { noAiMessage } from './no-ai';
+
+export { noAiMessage };
 
 /**
  * One way to call the AI for every feature, whichever provider is chosen in General settings.
@@ -26,8 +29,6 @@ export interface AiResult {
 const BUSY = new Set([429, 503, 529]);
 
 export const isAiReady = () => !!getAiSettings();
-
-export const noAiMessage = () => t('AI henüz bağlanmadı. Sağ üstteki Genel ayarlar’dan bir AI sağlayıcısı bağlayın.');
 
 /** Puts the language rule after everything else; earlier in the prompt the Turkish examples outweigh it. */
 function withAnswerLanguage({ contents, ownLanguage }: AiRequest): AiRequest['contents'] {

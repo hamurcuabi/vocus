@@ -1,8 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import Link from 'next/link';
 import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 import { t } from '@/lib/i18n';
+import { noAiMessage } from '@/lib/no-ai';
 
 export type ToastType = 'error' | 'success' | 'warning' | 'info';
 
@@ -12,6 +14,8 @@ export interface ToastItem {
   title: string;
   message?: string;
   duration?: number;
+  /** A button in the toast that opens a page, e.g. the settings where the problem is fixed. */
+  action?: { label: string; href: string };
 }
 
 interface ToastContextType {
@@ -34,9 +38,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addToast = useCallback(
-    ({ type, title, message, duration = 4500 }: Omit<ToastItem, 'id'>) => {
+    ({ type, title, message, duration, action }: Omit<ToastItem, 'id'>) => {
       const id = Math.random().toString(36).substring(2, 9);
-      const newToast: ToastItem = { id, type, title, message, duration };
+      // Every screen that needs the AI shows the same error when none is connected: offer the way to fix it.
+      if (!action && [title, message].some((text) => text?.includes(noAiMessage()))) {
+        action = { label: t('Genel ayarlara git'), href: '/app-settings' };
+      }
+      // A toast with a button stays longer, so there is time to press it.
+      duration ??= action ? 10_000 : 4500;
+      const newToast: ToastItem = { id, type, title, message, duration, action };
 
       setToasts((prev) => [...prev, newToast]);
 
@@ -181,6 +191,15 @@ function ToastCard({
           <p className="mt-1 text-[11px] text-slate-300 leading-relaxed break-words font-medium">
             {toast.message}
           </p>
+        )}
+        {toast.action && (
+          <Link
+            href={toast.action.href}
+            onClick={onRemove}
+            className="mt-2.5 inline-flex items-center h-8 px-3 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-colors"
+          >
+            {toast.action.label}
+          </Link>
         )}
       </div>
       <button

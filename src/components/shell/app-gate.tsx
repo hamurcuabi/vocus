@@ -29,7 +29,7 @@ export function AppGate({ children }: { children: React.ReactNode }) {
     const current = document.documentElement.lang as Lang;
     fetch('/api/app/settings')
       .then(async (res) => {
-        if (!res.ok) return; // login screen: the stored or browser language is all we have
+        if (!res.ok) return;
         const { lang } = await res.json();
         if (!lang) {
           await fetch('/api/app/settings', {
