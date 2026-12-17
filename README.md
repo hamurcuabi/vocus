@@ -68,7 +68,7 @@ Built with Next.js, React, TypeScript, Tailwind CSS and Electron. [Architecture]
 
 ## Contributing
 
-Bug reports, ideas and code are welcome, and so are better topic lists and characters for apps outside finance. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+Bug reports, ideas and code are welcome, and so are better topic lists and characters for apps outside finance. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and ask questions in [Discussions](https://github.com/hamurcuabi/vocus/discussions).
 
 ## License
 

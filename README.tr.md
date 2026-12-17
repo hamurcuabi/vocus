@@ -41,4 +41,8 @@ Google Gemini, OpenAI, Anthropic Claude, bilgisayarınızda çalışan Ollama ya
 - Yorumlar, herkese açık mağaza sayfalarından resmi olmayan kütüphanelerle okunur. Bu, mağaza şartlarına aykırı olabilir; uygunluğunu kontrol etmek size aittir.
 - Sanal müşterilerin cevapları AI tahminidir, gerçek kullanıcı araştırmasının yerini tutmaz.
 
+## Katkı
+
+Hata bildirimi, fikir ve kod katkısı memnuniyetle karşılanır. Başlamak için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın (İngilizce). Sorularınızı Türkçe ya da İngilizce olarak [Discussions](https://github.com/hamurcuabi/vocus/discussions) bölümünde sorabilirsiniz.
+
 VoCus’un Apple veya Google ile bağlantısı yoktur. Lisans: [AGPL-3.0](LICENSE).
