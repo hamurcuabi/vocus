@@ -43,6 +43,7 @@ Run the checks before you call something finished. Lint has warnings about `any`
 - **Never commit `data/`, keys or real reviews.** Test with a scratch folder: `VOCUS_DATA_DIR=/some/empty/folder`.
 - **Texts are Turkish in the code**, through `t('…')`, with English in `src/lib/i18n-en.ts`. Add both. Never call `t` at the top level of a module: the language is not known yet.
 - **All AI calls go through `askAi`** in `src/lib/ai.ts`.
+- **Prompts live in `src/prompts`**, one file per feature, as functions that only build text. Keep reading data, calling the AI and checking answers in `src/lib`. See `src/prompts/README.md`.
 - **Write files with `writeJson`**, and add a new kind of file to `PROJECT_FILES` in `src/lib/storage.ts`.
 - **Shared state goes on `globalThis`.** The scheduler and the route handlers are separate bundles, so a module variable exists twice.
 - **One server per data folder.** `bin/instance.cjs` takes care of it. Do not start a second server on a folder in use.

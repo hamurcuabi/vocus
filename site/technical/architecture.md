@@ -22,6 +22,7 @@ flowchart TB
 | `src/app` | Pages, and route handlers under `api` |
 | `src/components` | React components: `shell` (frame and navigation), `inbox`, `persona`, `features`, `ui` |
 | `src/lib` | Everything that is not a screen. Start here to understand a feature. |
+| `src/prompts` | Every text sent to an AI, one file per feature |
 | `bin` | The `npx` command |
 | `desktop` | The Electron app |
 | `site` | This website |
@@ -43,6 +44,7 @@ flowchart TB
 | --- | --- |
 | `src/lib/review-pipeline.ts` | Fetching and analyzing, the heart of the app |
 | `src/lib/ai.ts` | The one function every AI feature calls |
+| `src/prompts` | What the AI is asked, feature by feature |
 | `src/lib/competitors.ts` | Feature Lab, including how quotes are checked |
 | `src/lib/simulation-engine.ts` | Customer Lab |
 | `src/lib/storage.ts` | Reading and writing files |
