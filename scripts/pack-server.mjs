@@ -24,7 +24,6 @@ function replaceLinks(dir) {
       const target = fs.realpathSync(file);
       fs.rmSync(file);
       fs.cpSync(target, file, { recursive: true, dereference: true });
-      replaceLinks(fs.statSync(file).isDirectory() ? file : dir);
     } else if (entry.isDirectory()) {
       replaceLinks(file);
     }
