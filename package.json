@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "description": "App Store and Google Play reviews, turned into product decisions. Runs on your own computer.",
   "license": "AGPL-3.0-only",
-  "homepage": "https://OWNER.github.io/vocus/",
+  "homepage": "https://hamurcuabi.github.io/vocus/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/vocus.git"
+    "url": "git+https://github.com/hamurcuabi/vocus.git"
   },
   "keywords": [
     "app-store",

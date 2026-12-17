@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
 // On GitHub Pages the workflow passes both, so a fork's site links to the fork.
-const repo = process.env.SITE_REPOSITORY ?? 'OWNER/vocus';
+const repo = process.env.SITE_REPOSITORY ?? 'hamurcuabi/vocus';
 const base = process.env.SITE_BASE ?? '/';
 const github = `https://github.com/${repo}`;
 

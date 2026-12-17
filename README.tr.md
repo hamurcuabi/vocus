@@ -6,7 +6,7 @@
 
 **Kullanıcılarınızın ne dediğini bilin. Fikrinizi geliştirmeden önce deneyin.**
 
-[English](README.md) · [Dokümanlar (İngilizce)](https://OWNER.github.io/vocus/) · [İndir](https://github.com/OWNER/vocus/releases/latest)
+[English](README.md) · [Dokümanlar (İngilizce)](https://hamurcuabi.github.io/vocus/) · [İndir](https://github.com/hamurcuabi/vocus/releases/latest)
 
 </div>
 
@@ -20,7 +20,7 @@ npx vocus-app
 
 [Node.js](https://nodejs.org) 20.9 veya üstü gerekir. VoCus tarayıcınızda açılır. **Önce örnek bir uygulamayla dene** derseniz uydurma yorumlarla, anahtar girmeden gezebilirsiniz.
 
-Uygulama olarak kurmak isterseniz Mac, Windows ve Linux sürümlerini [son sürüm sayfasından](https://github.com/OWNER/vocus/releases/latest) indirin. Hepsinde aynı ekranlar vardır.
+Uygulama olarak kurmak isterseniz Mac, Windows ve Linux sürümlerini [son sürüm sayfasından](https://github.com/hamurcuabi/vocus/releases/latest) indirin. Hepsinde aynı ekranlar vardır.
 
 ## Neler yapabilirsiniz
 

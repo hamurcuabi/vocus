@@ -8,11 +8,11 @@
 
 VoCus collects your App Store and Google Play reviews, finds what users want,<br/>and lets you try an idea on virtual customers. Open source, on your own computer.
 
-[![CI](https://github.com/OWNER/vocus/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/vocus/actions/workflows/ci.yml)
+[![CI](https://github.com/hamurcuabi/vocus/actions/workflows/ci.yml/badge.svg)](https://github.com/hamurcuabi/vocus/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-059669)](LICENSE)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-059669)](CONTRIBUTING.md)
 
-[Documentation](https://OWNER.github.io/vocus/) · [Download](https://github.com/OWNER/vocus/releases/latest) · [How it is built](https://OWNER.github.io/vocus/technical/architecture) · [Türkçe](README.tr.md)
+[Documentation](https://hamurcuabi.github.io/vocus/) · [Download](https://github.com/hamurcuabi/vocus/releases/latest) · [How it is built](https://hamurcuabi.github.io/vocus/technical/architecture) · [Türkçe](README.tr.md)
 
 </div>
 
@@ -26,7 +26,7 @@ npx vocus-app
 
 Needs [Node.js](https://nodejs.org) 20.9 or newer. VoCus opens in your browser. Choose **Try it with a demo app first** to look around with made-up reviews. No account and no key are needed for that.
 
-Prefer an app? Download VoCus for **Mac, Windows or Linux** from the [latest release](https://github.com/OWNER/vocus/releases/latest). All versions have the same screens. They are not signed yet, so [your computer asks you to confirm](https://OWNER.github.io/vocus/guide/getting-started#as-a-desktop-app) the first time.
+Prefer an app? Download VoCus for **Mac, Windows or Linux** from the [latest release](https://github.com/hamurcuabi/vocus/releases/latest). All versions have the same screens. They are not signed yet, so [your computer asks you to confirm](https://hamurcuabi.github.io/vocus/guide/getting-started#as-a-desktop-app) the first time.
 
 ## What you can do
 
@@ -44,7 +44,7 @@ Prefer an app? Download VoCus for **Mac, Windows or Linux** from the [latest rel
 
 ## Use the AI you want
 
-Google Gemini, OpenAI, Anthropic Claude, a local model with Ollama, or any service that supports the OpenAI format. Connect one in **General settings**. See [what has been tested](https://OWNER.github.io/vocus/guide/connect-ai#what-has-been-tested).
+Google Gemini, OpenAI, Anthropic Claude, a local model with Ollama, or any service that supports the OpenAI format. Connect one in **General settings**. See [what has been tested](https://hamurcuabi.github.io/vocus/guide/connect-ai#what-has-been-tested).
 
 ## Good to know
 
@@ -58,13 +58,13 @@ VoCus is not affiliated with Apple or Google.
 ## Development
 
 ```bash
-git clone https://github.com/OWNER/vocus.git
+git clone https://github.com/hamurcuabi/vocus.git
 cd vocus
 npm install
 npm run dev
 ```
 
-Built with Next.js, React, TypeScript, Tailwind CSS and Electron. [Architecture](https://OWNER.github.io/vocus/technical/architecture) is the best place to start.
+Built with Next.js, React, TypeScript, Tailwind CSS and Electron. [Architecture](https://hamurcuabi.github.io/vocus/technical/architecture) is the best place to start.
 
 ## Contributing
 

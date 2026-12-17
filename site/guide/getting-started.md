@@ -40,7 +40,7 @@ If you prefer not to, use the `npx` command above.
 ## From the source code
 
 ```bash
-git clone https://github.com/OWNER/vocus.git
+git clone https://github.com/hamurcuabi/vocus.git
 cd vocus
 npm install
 npm run dev

@@ -16,7 +16,7 @@ For every provider except Gemini you also choose a model from the list it offers
 
 ## What has been tested
 
-Gemini and the OpenAI format are tested with real requests. The OpenAI, Claude and Ollama connections use that same format, but they have not been tried with real accounts by the maintainers yet. If something does not work, please [open an issue](https://github.com/OWNER/vocus/issues).
+Gemini and the OpenAI format are tested with real requests. The OpenAI, Claude and Ollama connections use that same format, but they have not been tried with real accounts by the maintainers yet. If something does not work, please [open an issue](https://github.com/hamurcuabi/vocus/issues).
 
 ## Choosing a model
 
