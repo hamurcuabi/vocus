@@ -114,6 +114,8 @@ if (!app.requestSingleInstanceLock()) {
     server?.kill();
   });
   app.whenReady().then(async () => {
+    // The installed app takes its icon from the bundle; started with `npm run desktop` the Dock would show Electron's.
+    if (process.platform === 'darwin' && !app.isPackaged) app.dock?.setIcon(path.join(__dirname, 'build', 'icon.png'));
     try {
       await connect();
       openWindow();
