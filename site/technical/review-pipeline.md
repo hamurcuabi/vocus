@@ -34,6 +34,7 @@ Jobs for the same app run one after another through a small queue in memory. Aft
 ## When the AI cannot help
 
 - **Busy or failing:** the error appears in the sidebar and the reviews stay `PENDING`.
+- **A review left out of the answer:** it stays `PENDING` for the next batch. If a whole batch comes back without any review, refreshing stops and says so, instead of asking again and again.
 - **No AI connected:** keyword rules choose a category and an urgency. They never write a takeaway or a suggestion, because they cannot know one. These reviews are marked `HEURISTIC` and analyzed again as soon as an AI is connected.
 
 ## Automatic fetching

@@ -511,6 +511,7 @@ export const EN: Record<string, string> = {
   "Kayıt bulunamadı. Sayfayı yenileyin.": "Not found. Reload the page.",
   "En az bir uygulama seçin.": "Choose at least one app.",
   "AI şu an çok yoğun. Bir iki dakika sonra yeniden deneyin.": "The AI is very busy. Try again in a minute or two.",
+  "AI bazı yorumları okuyamadı; bunlar bekliyor. Biraz sonra yeniden deneyin.": "The AI could not read some reviews; they are still waiting. Try again a little later.",
   "Tüm yorumlar ve analiz verileri sıfırlandı.": "All reviews and analyses are deleted.",
   "Kayıt belirtilmedi.": "No entry was given.",
   "Kayıt bulunamadı.": "Entry not found.",
