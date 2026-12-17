@@ -4,6 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Actions > CI > Run workflow, with "Also on macOS" ticked, adds the macOS run.
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also on macOS
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,12 +33,13 @@ jobs:
       - run: npm test
       - run: npm run check:i18n
 
-  # The same screens have to open on every system.
+  # The same screens have to open on every system. macOS runners are often queued for a long
+  # time, so macOS runs only when asked for; the release workflow builds and tests it anyway.
   screens:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.macos && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
