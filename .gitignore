@@ -22,7 +22,16 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.log
+.eslintcache
+
+# editors and local AI assistant settings
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
 
 # debug
 npm-debug.log*
