@@ -49,7 +49,7 @@
     "@types/react-dom": "^19",
     "app-store-scraper": "^0.18.0",
     "clsx": "^2.1.1",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "google-play-scraper": "^10.1.4",
     "lucide-react": "^1.91.0",
