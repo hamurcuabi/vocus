@@ -4,6 +4,15 @@ The important changes of each version, newest first. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Fixed
+
+- A review the AI left out of its answer got keyword labels and was marked as analyzed. It now waits for the next batch, and refreshing stops with a message if the AI keeps leaving reviews out.
+- An empty list from the AI no longer counts as a broken answer.
+
+### Added
+
+- Tests for fetching and analyzing reviews, with made-up stores and a made-up AI.
+
 ## [0.1.0] - 2026-12-17
 
 The first public version.

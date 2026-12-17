@@ -232,7 +232,8 @@ async function analyzeNow(id: string, batchSize: number) {
   saveProjectReviews(id, reviews);
   await sendWebhookAlert(completed, project); // sends only urgent ones, and only when switched on
 
-  return { processed: batch.length, remaining: pending.length - batch.length, totalPending: pending.length };
+  // `processed` counts only the reviews the AI answered for; the others keep waiting.
+  return { processed: completed.length, remaining: pending.length - completed.length, totalPending: pending.length };
 }
 
 /** After an AI is connected: reviews that only have keyword labels wait for a real analysis. */

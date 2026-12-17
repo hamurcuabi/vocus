@@ -72,8 +72,8 @@ export function analyzeReviewOffline(review: RawReview): AnalyzedReview {
 }
 
 /**
- * Analyzes a batch. A busy AI throws, so the reviews stay waiting; keyword labels are only for
- * installations with no AI connected.
+ * Analyzes a batch. A busy AI throws, so the reviews stay waiting; a review missing from the answer
+ * is left out of the result and waits too. Keyword labels are only for installations with no AI.
  * Analyses reviews with AI using the review text, the project's own business context and
  * past human corrections. Never uses the customer's source code or internal documents.
  * Strictly forbids echoing raw user text into PM Takeaway or Dev Insight.
@@ -106,17 +106,12 @@ export async function analyzeReviewsBatch(
 
   const parsedResults: any[] = JSON.parse(responseText);
 
-  if (Array.isArray(parsedResults) && parsedResults.length > 0) {
+  if (Array.isArray(parsedResults)) {
     const resultMap = new Map(parsedResults.map(p => [p.review_id, p]));
 
-    return reviews.map(raw => {
+    // A review the AI left out is not returned, so it keeps waiting for the next batch.
+    return reviews.filter((raw) => resultMap.has(raw.review_id)).map((raw): AnalyzedReview => {
       const llm = resultMap.get(raw.review_id);
-
-      if (!llm) {
-        // Fallback for single missing item in LLM response
-        return analyzeReviewOffline(raw);
-      }
-
       return {
         review_id: raw.review_id,
         platform: raw.platform,

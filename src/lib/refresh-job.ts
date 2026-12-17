@@ -31,9 +31,11 @@ export async function refreshApp(id: string, { analyzeOnly = false } = {}): Prom
       job.stage = 'analyzing';
     }
     for (;;) {
-      const { remaining } = await analyzePendingReviews(id);
+      const { processed, remaining } = await analyzePendingReviews(id);
       job.remaining = remaining;
       if (remaining === 0) break;
+      // The AI answered for none of the batch: asking again at once would not help.
+      if (processed === 0) throw new Error(t('AI bazı yorumları okuyamadı; bunlar bekliyor. Biraz sonra yeniden deneyin.'));
     }
     if (isAiReady()) await getBrandVoice(id).catch(() => null); // relearns only when there are new replies
   } catch (err) {
