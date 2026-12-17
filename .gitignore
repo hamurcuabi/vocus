@@ -50,3 +50,6 @@ next-env.d.ts
 /site/node_modules/
 /site/.vitepress/dist/
 /site/.vitepress/cache/
+
+# the owner's private notes
+/DEVIR-NOTLARI.md
